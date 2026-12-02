@@ -6,15 +6,18 @@ import { ArrowLeft, ArrowRight, Download, ExternalLink } from "lucide-react";
 import { Button } from "../components/ui/button";
 import type { components } from "./api-types";
 import { Workspace } from "./workspace";
+import { FilingAssistantForm } from "./filing-assistant-form";
+import { clearMaturityParams, readMaturityLink } from "./funding-maturity";
 
 type Model = components["schemas"];
 type Mode = Model["Context"]["mode"];
 type Duration = Model["PeerComparison"]["duration"];
-type Page = "overview" | "peers" | "funding" | "data-quality";
+type Page = "overview" | "peers" | "funding" | "data-quality" | "filing-assistant";
 type Metric = Model["Metric"];
 type Filters = { mode: Mode; date: string; version: string };
 
 const views = {
+  "filing-assistant": ["Filing Assistant", "Ask about annual debt maturities and revolving credit in reviewed filings for Illinois Tool Works and Dover."],
   overview: ["Overview", "Compare each company’s latest eligible fiscal quarter and open its filing evidence."],
   peers: ["Peer Comparison", "Compare industrial issuers on aligned periods and a consolidated reporting basis."],
   funding: ["Funding Scenarios", "Estimate the interest impact of a rate shock on USD debt that reprices."],
@@ -238,6 +241,18 @@ function Funding({ query, limit }: { query: string; limit: string }) {
   const parameters = new URLSearchParams(query);
   if (curveDate) parameters.set("curve_date", curveDate);
   const market = useResource<Model["MarketRates"]>(`/funding/curve?${parameters}`);
+  const [debtLink, setDebtLink] = useState(() => readMaturityLink(new URLSearchParams(window.location.search)));
+  const reference = debtLink.reference;
+  const matchesDataset = reference?.dataset_version === parameters.get("expected_dataset_version");
+  const debt = useResource<Model["DebtNotesResponse"]>(reference && matchesDataset
+    ? `/companies/${reference.cik}/debt-notes?${query}` : null);
+  const note = debt.value?.note;
+  const bucket = reference && note?.accession === reference.accession &&
+    debt.value?.scenario_eligible_years.includes(reference.fiscal_year)
+    ? note.maturities.rows.find(({ fiscal_year }) => fiscal_year === reference.fiscal_year) : undefined;
+  const debtError = !debtLink.active ? "" : !reference ? "This maturity link is incomplete."
+    : !matchesDataset ? "This maturity link belongs to a different dataset. Choose its original snapshot or reopen the link from Company Explorer."
+    : debt.error ?? (!bucket && !debt.pending ? "This maturity bucket is unavailable at the selected cutoff." : "");
   const fields = [
     ["principal_usd", "Principal in USD", "100000000"], ["repricing_share", "Share repricing (0 to 1)", "0.25"],
     ["shock_bps", "Rate shock (bps)", "100"], ["horizon_years", "Horizon (years)", "1"],
@@ -247,14 +262,17 @@ function Funding({ query, limit }: { query: string; limit: string }) {
   const [pending, setPending] = useState(false);
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (debtLink.active && !bucket) return;
     const data = Object.fromEntries(new FormData(event.currentTarget));
+    if (reference) delete data.principal_usd;
     setPending(true);
     setScenario(undefined);
     setError("");
     try {
       setScenario(await request<Model["Scenario"]>(`/funding/scenario?${query}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, spread_bps: data.spread_bps || null, curve_date: curveDate || null }),
+        body: JSON.stringify({ ...data, spread_bps: data.spread_bps || null, curve_date: curveDate || null,
+          ...(reference ? { maturity_source: reference } : {}) }),
       }));
     } catch (error) {
       setError(error instanceof Error ? error.message : "Scenario unavailable.");
@@ -263,13 +281,30 @@ function Funding({ query, limit }: { query: string; limit: string }) {
     }
   }
   const curve = market.value?.curve;
+  const source = scenario?.maturity_source;
   return <div className="funding-grid">
     <section className="panel">
       <div className="panel-heading"><div><h2>Scenario inputs</h2><p>Enter the amount and terms you want to model.</p></div></div>
+      {debtLink.active && <div className="research-body funding-debt-source" aria-label="Debt maturity source" role="region">
+        {bucket && note && debt.value ? <>
+          <p><strong>{debt.value.company.ticker} FY{bucket.fiscal_year} maturity · {dollars.format(bucket.amount_usd)}</strong></p>
+          <p>Year ended {date(note.report_end)} · Filed {date(note.filed_on)} · Dataset {debt.value.context.dataset_version}</p>
+          <p>Use the share field to model how much of this bucket refinances.</p>
+          <a className="view-link" href={bucket.url} target="_blank" rel="noreferrer">SEC maturity source <ExternalLink size={14} aria-hidden="true" /></a>
+        </> : <p role={debtError ? "alert" : "status"}>{debtError || "Checking the published maturity bucket…"}</p>}
+        <Button type="button" variant="outline" disabled={pending} onClick={() => {
+          replaceParameters(clearMaturityParams);
+          setDebtLink({ active: false, reference: null });
+          setScenario(undefined);
+          setError("");
+        }}>Use manual principal</Button>
+      </div>}
       <form className="scenario-form" onSubmit={run} onChange={() => { setScenario(undefined); setError(""); }}>
         <fieldset disabled={pending}>
           {fields.map(([key, name, value]) => <div className="field" key={key}><label htmlFor={key}>{name}</label>
-            <input id={key} name={key} defaultValue={value} inputMode="decimal" required /></div>)}
+            {key === "principal_usd" && debtLink.active
+              ? <input key="published-principal" id={key} value={bucket ? String(bucket.amount_usd) : ""} readOnly />
+              : <input key="manual-input" id={key} name={key} defaultValue={value} inputMode="decimal" required />}</div>)}
           <div className="field"><label htmlFor="curve-date">Treasury reference date</label>
             <input type="date" id="curve-date" max={limit} value={curveDate}
               onChange={(event) => { setCurveDate(event.target.value); replaceParameters({ curve_date: event.target.value }); }} /></div>
@@ -279,7 +314,7 @@ function Funding({ query, limit }: { query: string; limit: string }) {
           <div className="field"><label htmlFor="spread_bps">Spread (bps, optional)</label>
             <input id="spread_bps" name="spread_bps" inputMode="decimal" placeholder="For illustrative coupon" /></div>
         </fieldset>
-        <Button type="submit" disabled={pending}>{pending ? "Calculating…" : "Calculate scenario"}</Button>
+        <Button type="submit" disabled={pending || (debtLink.active && !bucket)}>{pending ? "Calculating…" : "Calculate scenario"}</Button>
       </form>
     </section>
     <div>
@@ -308,7 +343,8 @@ function Funding({ query, limit }: { query: string; limit: string }) {
             ["currency", "scenario_methodology", "principal_usd", "repricing_share", "repricing_principal_usd",
               "horizon_years", "shock_bps", "incremental_interest_usd", "reference_maturity", "reference_yield_percent",
               "spread_bps", "baseline_coupon_percent", "shocked_coupon_percent", "baseline_interest_usd",
-              "shocked_interest_usd", "curve_cutoff", "curve_observed", "curve_status", "curve_vintage", "curve_source"],
+              "shocked_interest_usd", "curve_cutoff", "curve_observed", "curve_status", "curve_vintage", "curve_source",
+              ...(source ? ["debt_ticker", "debt_fiscal_year", "debt_report_end", "debt_filed_on", "debt_scope", "debt_accession", "debt_source_url"] : [])],
             scenario.sensitivity.map((point) => {
               const coupon = point.shock_bps === scenario.inputs.shock_bps ? scenario.illustrative_coupon : null;
               return [scenario.currency, scenario.methodology_version, scenario.inputs.principal_usd,
@@ -317,7 +353,8 @@ function Funding({ query, limit }: { query: string; limit: string }) {
                 scenario.illustrative_coupon?.reference_yield_percent, scenario.illustrative_coupon?.spread_bps,
                 coupon?.baseline_coupon_percent, coupon?.shocked_coupon_percent, coupon?.baseline_interest_usd,
                 coupon?.shocked_interest_usd, scenario.curve?.cutoff_date, scenario.curve?.observation_date,
-                scenario.curve?.status, scenario.curve?.vintage_status, scenario.curve?.source_url];
+                scenario.curve?.status, scenario.curve?.vintage_status, scenario.curve?.source_url,
+                ...(source ? [source.ticker, source.fiscal_year, source.report_end, source.filed_on, source.scope, source.accession, source.url] : [])];
             }))} />
         </div>
         <div className="research-body">
@@ -465,6 +502,7 @@ export function ResearchWorkspace({ page }: { page: Page }) {
       {page === "overview" && <Overview query={query} filters={current} />}
       {page === "peers" && <Peers query={query} filters={current} limit={limit} />}
       {page === "funding" && <Funding query={query} limit={limit} />}
+      {page === "filing-assistant" && <FilingAssistantForm query={query} />}
       {page === "data-quality" && chosen && <Filings query={query} dataset={chosen} />}
     </div>}
   </Workspace>;

@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { components } from "./api-types";
 import { FlowChart, fiscalLabel } from "./flow-chart";
+import { DebtNotesView } from "./debt-notes-view";
 import { Workspace } from "./workspace";
 import { Button } from "../components/ui/button";
 
@@ -16,9 +17,13 @@ type Duration = Model["Analysis"]["duration"];
 type Context = Model["Context"];
 type Period = Model["Period"];
 type Metric = Model["Metric"];
-type Settings = { cik: string; mode: Mode; duration: Duration; filedBy: string; version: string; period: string };
+type Section = "statements" | "debt";
+type Settings = {
+  cik: string; mode: Mode; duration: Duration; filedBy: string; version: string; period: string; section: Section;
+};
 type Result = {
   analysis?: Model["Analysis"];
+  company?: Model["Company"];
   companies: Model["Company"][];
   periods: Period[];
   context: Context;
@@ -26,11 +31,12 @@ type Result = {
 };
 const base = "/api/v1";
 const defaultSettings: Settings = {
-  cik: "0000049826", mode: "latest", duration: "quarter", filedBy: "", version: "", period: "",
+  cik: "0000049826", mode: "latest", duration: "quarter", filedBy: "", version: "", period: "", section: "statements",
 };
 const modes: [Mode, string][] = [
   ["latest", "Latest reported"], ["filed_by", "Filed by date"], ["platform_snapshot", "Platform snapshot"],
 ];
+const sections: [Section, string][] = [["statements", "Cash flow & metrics"], ["debt", "Debt & revolvers"]];
 const durations: [Duration, string][] = [["quarter", "Quarter"], ["annual", "Annual"], ["ttm", "Trailing 12 months"]];
 const keyMetrics = ["free_cash_flow", "operating_cash_flow", "fcf_margin", "current_ratio"];
 const metricLabels: Record<string, string> = {
@@ -103,7 +109,7 @@ async function request<T>(path: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 
-function initialSettings() {
+function initialSettings(): Settings {
   const params = new URLSearchParams(window.location.search);
   const mode = params.get("mode");
   const duration = params.get("duration");
@@ -115,6 +121,7 @@ function initialSettings() {
     filedBy: params.get("filed_by") || "",
     version: params.get("dataset_version") || "",
     period: params.get("period") || "",
+    section: params.get("section") === "debt" ? "debt" : "statements",
   };
 }
 
@@ -155,11 +162,26 @@ export default function Explorer() {
       setMessage("");
       try {
         const params = viewParams(selected, published);
-        const available = await request<Model["CompanyList"]>(`${base}/companies?${params}`, signal);
+        // Debt filters select among snapshot members even before their tracked alias history.
+        const debtCutoff = selected.section === "debt" && selected.mode === "filed_by";
+        const available = await request<Model["CompanyList"]>(
+          `${base}/companies?${debtCutoff ? "mode=latest" : params}`, signal,
+        );
         const companies = available.companies;
         const issuer = companies.find(({ cik }) => cik === selected.cik) || companies[0];
         if (!issuer) {
           setResult({ context: available.context, companies, periods: [] });
+          return;
+        }
+        if (signal.aborted) return;
+        if (selected.section === "debt") {
+          params.set("company", issuer.cik);
+          params.set("section", "debt");
+          const context = debtCutoff
+            ? { ...available.context, mode: selected.mode, filed_by: params.get("filed_by") }
+            : available.context;
+          setResult({ context, company: issuer, companies, periods: [] });
+          window.history.replaceState(null, "", `?${params}`);
           return;
         }
         params.set("duration", selected.duration);
@@ -169,7 +191,7 @@ export default function Explorer() {
         const { periods } = await request<Model["PeriodList"]>(`${path}/periods?${params}`, signal);
         const period = periods.find((item) => periodKey(item) === selected.period) || periods[0];
         if (!period) {
-          setResult({ context: available.context, companies, periods });
+          setResult({ context: available.context, company: issuer, companies, periods });
           return;
         }
         share.set("company", issuer.cik);
@@ -178,7 +200,7 @@ export default function Explorer() {
         if (period.quarter) params.set("quarter", String(period.quarter));
         const analysis = await request<Model["Analysis"]>(`${path}/analysis?${params}`, signal);
         if (signal.aborted) return;
-        setResult({ context: analysis.context, companies, periods, analysis, exportUrl: `${path}/export.csv?${params}` });
+        setResult({ context: analysis.context, company: issuer, companies, periods, analysis, exportUrl: `${path}/export.csv?${params}` });
         window.history.replaceState(null, "", `?${share}`);
       } catch (error) {
         if (!signal.aborted) {
@@ -199,12 +221,18 @@ export default function Explorer() {
   const primary = analysis?.metrics.find(({ metric }) => metric === evidenceMetric);
   const evidence = analysis?.sources.filter(({ fact_id }) => primary?.fact_ids.includes(fact_id)) || [];
   const quote = analysis?.metrics.find(({ metric }) => metric === "free_cash_flow");
-  const company = analysis?.company;
+  const company = loading ? undefined : result?.company;
+  const hasDebtNotes = catalog?.versions.some(({ version, reviewed_debt_notes }) =>
+    version === result?.context.dataset_version && reviewed_debt_notes === true) ?? false;
+  function reloadExplorer() {
+    setLoading(true);
+    retry((value) => value + 1);
+  }
   function change(update: Partial<Settings>) {
     setLoading(true);
     setSettings((current) => ({
       ...(current || defaultSettings),
-      cik: result?.analysis?.company.cik || (current || defaultSettings).cik,
+      cik: result?.company?.cik || (current || defaultSettings).cik,
       period: result?.analysis ? periodKey(result.analysis.period) : (current || defaultSettings).period,
       ...update,
     }));
@@ -217,15 +245,22 @@ export default function Explorer() {
         : controls.mode === "platform_snapshot" && (controls.version || active?.version)
           ? `?mode=platform_snapshot&dataset_version=${controls.version || active?.version}` : undefined}>
           <header className="page-heading">
-            <div><h1>Company Explorer</h1><p>Liquidity and cash flow from qualified SEC filings.</p></div>
+            <div><h1>Company Explorer</h1><p>{controls.section === "debt"
+              ? "Annual debt disclosures from qualified SEC filings."
+              : "Liquidity and cash flow from qualified SEC filings."}</p></div>
             {result?.exportUrl && !loading && <Button asChild><a href={result.exportUrl}><Download size={16} /> Export CSV</a></Button>}
           </header>
+
+          <div className="segmented explorer-sections" role="group" aria-label="Company Explorer section">
+            {sections.map(([value, label]) => <button type="button" key={value} aria-pressed={controls.section === value}
+              onClick={() => { if (controls.section !== value) change({ section: value }); }}>{label}</button>)}
+          </div>
 
           <section className="panel controls" aria-label="Explorer filters">
             <div className="controls-row">
               <div className="field">
                 <label htmlFor="company">Company</label>
-                <div className="select-wrap"><select id="company" value={result?.analysis?.company.cik || controls.cik}
+                <div className="select-wrap"><select id="company" value={result?.company?.cik || controls.cik}
                   onChange={(event) => change({ cik: event.target.value, period: "" })}>
                   {(result?.companies || []).map(({ cik, ticker, name }) =>
                     <option key={cik} value={cik}>{ticker} — {name}</option>)}
@@ -252,7 +287,7 @@ export default function Explorer() {
                 </select><ChevronDown size={16} /></div>
               </div>}
             </div>
-            <div className="controls-row period-row">
+            {controls.section === "statements" && <div className="controls-row period-row">
               <div className="field">
                 <label id="duration-label">Period type</label>
                 <div className="segmented" role="group" aria-labelledby="duration-label">
@@ -269,28 +304,34 @@ export default function Explorer() {
                   </option>)}
                 </select><ChevronDown size={16} /></div>
               </div>
-            </div>
+            </div>}
           </section>
 
           {loading && <div className="panel notice" role="status">Loading the selected filing data…</div>}
           {message && !loading && <div className="panel notice error" role="alert"><AlertCircle size={20} />
-            <div>{message}</div><Button onClick={() => { setLoading(true); retry((value) => value + 1); }}>Retry</Button></div>}
-          {!message && !loading && !analysis && <div className="panel notice" role="status">No fiscal periods are available at this cutoff.</div>}
+            <div>{message}</div><Button onClick={reloadExplorer}>Retry</Button></div>}
+          {!message && !loading && controls.section === "statements" && !analysis &&
+            <div className="panel notice" role="status">No fiscal periods are available at this cutoff.</div>}
+          {!message && !loading && controls.section === "debt" && !company &&
+            <div className="panel notice" role="status">No reviewed companies are available at the selected cutoff.</div>}
 
-          {analysis && company && <>
-            <section className="issuer" aria-label="Selected company">
-              <span className="issuer-icon"><Building2 size={24} /></span>
-              <div><div className="issuer-title"><h2>{company.name}</h2><span className="ticker">{company.ticker}</span></div>
-                <p><CalendarDays size={15} />{fiscalLabel(analysis.period.fiscal_year, analysis.period.quarter)}
-                  <span>·</span> Ends {dateLabel(analysis.period.period_end)}</p>
-              </div>
-              <div className="issuer-context"><Layers3 size={16} /><div>
-                <strong>{modes.find(([value]) => value === analysis.context.mode)?.[1]}</strong>
-                <span>{analysis.context.filed_by ? `Through ${dateLabel(analysis.context.filed_by)} · New York` :
-                  `Dataset ${analysis.context.dataset_version} · through ${dateLabel(analysis.context.filing_cutoff)}`}</span>
-              </div></div>
-            </section>
+          {company && result && <section className="issuer" aria-label="Selected company">
+            <span className="issuer-icon"><Building2 size={24} /></span>
+            <div><div className="issuer-title"><h2>{company.name}</h2><span className="ticker">{company.ticker}</span></div>
+              {analysis && <p><CalendarDays size={15} />{fiscalLabel(analysis.period.fiscal_year, analysis.period.quarter)}
+                <span>·</span> Ends {dateLabel(analysis.period.period_end)}</p>}
+            </div>
+            <div className="issuer-context"><Layers3 size={16} /><div>
+              <strong>{modes.find(([value]) => value === result.context.mode)?.[1]}</strong>
+              <span>{result.context.filed_by ? `Through ${dateLabel(result.context.filed_by)} · New York` :
+                `Dataset ${result.context.dataset_version} · through ${dateLabel(result.context.filing_cutoff)}`}</span>
+            </div></div>
+          </section>}
 
+          {controls.section === "debt" && company && result && <DebtNotesView
+            cik={company.cik} context={result.context} included={hasDebtNotes} reloadDataset={reloadExplorer} />}
+
+          {analysis && <>
             <div className="metric-grid" aria-label="Key metrics">
               {keyMetrics.map((name) => {
                 const metric = analysis.metrics.find((item) => item.metric === name);

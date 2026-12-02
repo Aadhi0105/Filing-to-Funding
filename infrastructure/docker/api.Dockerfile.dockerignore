@@ -5,3 +5,8 @@
 !apps/api/requirements.lock.txt
 !pipelines/
 !pipelines/*.py
+!docs/
+!docs/sec_filing_inventory.csv
+!testdata/
+!testdata/reconciled/
+!testdata/reconciled/debt_note_pilot.json

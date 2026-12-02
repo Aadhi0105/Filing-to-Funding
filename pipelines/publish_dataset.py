@@ -15,7 +15,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import uuid4
 
-from pipelines import expand_cohort
+from pipelines import debt_note_publication as debt, debt_note_qualification, expand_cohort
 from pipelines.backfill_sec import CUTOFF, HISTORY_KIND, MANIFEST as SEC_MANIFEST
 from pipelines.load_pilot import ROOT, compose_psql
 from pipelines.qualify_sec import MANIFEST as STATEMENT_MANIFEST
@@ -110,6 +110,11 @@ def capture_identity(captures):
         })
     for kind, content in captures.items():
         if kind == "cohort":
+            continue
+        if kind == "debt_notes":
+            bundle = json.loads(content)
+            debt.expected_notes(bundle)
+            inputs[kind] = digest(bundle)
             continue
         records = (
             [json.loads(line) for line in content.splitlines() if line.strip()]
@@ -217,8 +222,14 @@ def build_snapshot(stage, captures):
     run(tool_command("createdb", "--template=template0", database))
     try:
         cohort = json.loads(captures["cohort"]) if "cohort" in captures else None
+        reviewed = json.loads(captures["debt_notes"]) if "debt_notes" in captures else None
         baseline_id = cohort.get("base_snapshot_id") if cohort else None
-        if baseline_id:
+        if reviewed is not None:
+            archive, baseline = snapshot_details(stage.parent.parent, reviewed["base_snapshot_id"])
+            restore_dump(archive, database)
+            if database_counts(database) != baseline["row_counts"]:
+                raise ValueError("Debt publication base row counts do not match the archive")
+        elif baseline_id:
             archive, baseline = snapshot_details(stage.parent.parent, baseline_id)
             base_inputs, _ = capture_identity({name: captures[name] for name in IMPORTS})
             sql_files = {name: checksum for name, checksum in methodology().items()
@@ -239,14 +250,23 @@ def build_snapshot(stage, captures):
             for module, filename in IMPORTS.values():
                 run([sys.executable, "-B", "-m", module, "--manifest", str(stage / filename), "--database", database],
                     stdout=subprocess.DEVNULL)
-        for check in CHECKS:
+        checks = ("filing_revisions", "treasury_history", "fiscal_period_metrics") if reviewed is not None else CHECKS
+        for check in checks:
             run(psql_command(database, "-f", f"/workspace/database/tests/{check}.sql"), stdout=subprocess.DEVNULL)
         if cohort is not None:
             (stage / COHORT_FILENAME).write_bytes(captures["cohort"])
-            expand_cohort.load(cohort, database)
+            if reviewed is None:
+                expand_cohort.load(cohort, database)
             for check in COHORT_CHECKS:
                 run(psql_command(database, "-f", f"/workspace/database/tests/{check}.sql"),
                     stdout=subprocess.DEVNULL)
+        if reviewed is not None:
+            (stage / debt.FILENAME).write_bytes(captures["debt_notes"])
+            run(psql_command(
+                database, "-q", "-v", "debt_notes=" + canonical(reviewed["notes"]).decode(),
+                "-f", "/workspace/database/publication/debt_notes.sql",
+            ))
+            check_debt_database(database, reviewed)
         counts = database_counts(database)
         with (stage / "snapshot.dump").open("wb") as archive:
             run(tool_command("pg_dump", "--format=custom", "--no-owner", "--no-privileges", database),
@@ -260,14 +280,27 @@ def build_snapshot(stage, captures):
         remove_database(database)
 
 
+def snapshot_manifests(input_hashes):
+    files = {kind: name for kind, (_, name) in IMPORTS.items()}
+    if "cohort" in input_hashes:
+        files["cohort"] = COHORT_FILENAME
+    if "debt_notes" in input_hashes:
+        files["debt_notes"] = debt.FILENAME
+    return files
+
+
+def check_debt_database(database, bundle):
+    output = run(psql_command(database, "-Atq", "-c", debt.READ_SQL), stdout=subprocess.PIPE).stdout
+    debt.verify_database(bundle, output)
+
+
 def snapshot_details(directory, snapshot_id):
     if not re.fullmatch(r"[a-f0-9]{64}", snapshot_id):
         raise ValueError("Invalid dataset snapshot ID")
     folder = directory / "snapshots" / snapshot_id
     details = json.loads((folder / "snapshot.json").read_bytes())
-    captures = {kind: (folder / filename).read_bytes() for kind, (_, filename) in IMPORTS.items()}
-    if "cohort" in details["input_hashes"]:
-        captures["cohort"] = (folder / COHORT_FILENAME).read_bytes()
+    captures = {kind: (folder / filename).read_bytes()
+                for kind, filename in snapshot_manifests(details["input_hashes"]).items()}
     input_hashes, watermarks = capture_identity(captures)
     identity = {key: details[key] for key in (
         "format_version", "input_hashes", "methodology_sha256", "sec_filing_cutoff", "treasury_window",
@@ -298,11 +331,42 @@ def publish(directory, manifests):
 
 
 def publish_locked(directory, manifests, *, prepare=None):
+    captures = {name: path.read_bytes() for name, path in manifests.items()}
+    return publish_captures_locked(directory, captures, prepare=prepare)
+
+
+def publish_debt_notes_locked(directory, *, prepare):
+    review = debt_note_qualification.load_review()
+    reference = review["dataset_reference"]
+    base = catalog_entry(read_catalog(directory), reference["version"])
+    folder, details = snapshot_details(directory, base["snapshot_id"])
+    if details["sec_filing_cutoff"] != reference["filing_cutoff"] or "cohort" not in details["input_hashes"]:
+        raise ValueError("Debt review requires the original expanded reference snapshot")
+    captures = {kind: (folder / name).read_bytes() for kind, name in snapshot_manifests(details["input_hashes"]).items()}
+    captures["debt_notes"] = canonical(debt.prepare_bundle(review, base["snapshot_id"]))
+    return publish_captures_locked(directory, captures, prepare=prepare)
+
+
+def snapshot_methodology(directory, captures, inputs, watermarks):
+    if "debt_notes" not in captures:
+        return methodology()
+    bundle = json.loads(captures["debt_notes"])
+    _, base = snapshot_details(directory, bundle["base_snapshot_id"])
+    if (base["input_hashes"] != {kind: checksum for kind, checksum in inputs.items() if kind != "debt_notes"}
+            or base["sec_filing_cutoff"] != CUTOFF.isoformat()
+            or base["treasury_window"] != [WINDOW_START.isoformat(), WINDOW_END.isoformat()]):
+        raise ValueError("Debt notes must extend the exact original source snapshot")
+    if any(watermarks.get(f"filing:{note['accession']}", {}).get("sha256") != note["evidence"]["source_sha256"]
+           for note in bundle["notes"]):
+        raise ValueError("Debt note capture does not match the reference snapshot")
+    return {**base["methodology_files"], **{name: file_digest(ROOT / name) for name in debt.METHODOLOGY}}
+
+
+def publish_captures_locked(directory, captures, *, prepare=None):
     catalog = read_catalog(directory)
     active = catalog_entry(catalog) if catalog["active_version"] else None
-    captures = {name: path.read_bytes() for name, path in manifests.items()}
     inputs, watermarks = capture_identity(captures)
-    files = methodology()
+    files = snapshot_methodology(directory, captures, inputs, watermarks)
     identity = {
         "format_version": FORMAT_VERSION,
         "input_hashes": inputs,
@@ -320,6 +384,8 @@ def publish_locked(directory, manifests, *, prepare=None):
         # A rollback changes what readers see. It must not lower the ingestion watermark.
         _, previous = snapshot_details(directory, catalog["versions"][-1]["snapshot_id"])
         require_current_sources(previous["source_watermarks"], watermarks)
+        if "debt_notes" in previous["input_hashes"] and "debt_notes" not in inputs:
+            raise ValueError("Candidate would discard published debt evidence")
     if any(entry["snapshot_id"] == snapshot_id for entry in catalog["versions"]):
         raise ValueError("This dataset version has already been superseded")
 
@@ -333,12 +399,14 @@ def publish_locked(directory, manifests, *, prepare=None):
         with TemporaryDirectory(prefix=".candidate-", dir=snapshots) as staging:
             stage = Path(staging)
             counts = build_snapshot(stage, captures)
-            if methodology() != files:
+            if snapshot_methodology(directory, captures, inputs, watermarks) != files:
                 raise ValueError("Project methodology changed during the refresh")
             details = {
                 **identity, "snapshot_id": snapshot_id, "source_watermarks": watermarks,
                 "methodology_files": files, "row_counts": counts,
-                "validation_checks": list(dict.fromkeys(CHECKS + (COHORT_CHECKS if "cohort" in captures else ()))),
+                "validation_checks": list(dict.fromkeys(
+                    CHECKS + (COHORT_CHECKS if "cohort" in captures else ()) + ((debt.CHECK,) if "debt_notes" in captures else ())
+                )),
                 "dump_sha256": file_digest(stage / "snapshot.dump"),
             }
             write_json(stage / "snapshot.json", details)
@@ -377,6 +445,8 @@ def restore_record(directory, record, database):
         restore_dump(folder, database)
         if database_counts(database) != details["row_counts"]:
             raise ValueError("The restored dataset row counts do not match the published snapshot")
+        if "debt_notes" in details["input_hashes"]:
+            check_debt_database(database, json.loads((folder / debt.FILENAME).read_bytes()))
     except BaseException:
         remove_database(database)
         raise

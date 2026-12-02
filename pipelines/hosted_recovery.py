@@ -11,7 +11,7 @@ from time import monotonic
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from pipelines import publish_dataset, refresh_dataset
+from pipelines import debt_note_publication as debt, publish_dataset, refresh_dataset
 
 
 def download_backup(destination):
@@ -48,10 +48,8 @@ def download_backup(destination):
             raise ValueError("Invalid archive snapshot identity")
         root = f"snapshots/{snapshot_id}"
         details = json.loads(download(f"{root}/snapshot.json").read_bytes())
-        for _, filename in publish_dataset.IMPORTS.values():
+        for filename in publish_dataset.snapshot_manifests(details["input_hashes"]).values():
             download(f"{root}/{filename}")
-        if "cohort" in details["input_hashes"]:
-            download(f"{root}/{publish_dataset.COHORT_FILENAME}")
         download(f"{root}/snapshot.dump")
     return refresh_dataset.verify_backup(destination)
 
@@ -85,6 +83,10 @@ def restore(working, backup, catalog):
                 checks += ["cohort_expansion", "sec_statement_conflicts"]
             for check in checks:
                 subprocess.run([*psql, "-q", "-f", f"database/tests/{check}.sql"], check=True, stdout=subprocess.DEVNULL)
+            if "debt_notes" in details["input_hashes"]:
+                output = subprocess.check_output([*psql, "-Atq", "-c", debt.READ_SQL])
+                debt.verify_database(json.loads((folder / debt.FILENAME).read_bytes()), output)
+                checks.append(debt.CHECK)
             refresh_dataset.emit(
                 "snapshot_recovered", version=record["version"], snapshot_id=record["snapshot_id"],
                 row_counts=record["row_counts"], checks=checks,

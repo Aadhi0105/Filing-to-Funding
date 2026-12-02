@@ -181,3 +181,56 @@ tbody tr:last-child > * { border-bottom: 0; }
 .research-footnote { margin-top: 13px; color: var(--muted); font-size: .84rem; }
 .check-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 0; }
 .check-list li { padding: 3px 7px; border-radius: 5px; background: #eef6f4; color: #215c55; font-size: .82rem; }
+
+.assistant-form, .assistant-answer { display: grid; gap: 14px; }
+.assistant-form > button { justify-self: start; }
+.assistant-form > .field:first-child { width: min(100%, 360px); }
+.assistant-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.assistant-model { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: .88rem; }
+.assistant-answer h2 { font-weight: 700; font-size: 1.12rem; }
+.assistant-answer > button { justify-self: start; max-width: 100%; height: auto; white-space: normal; }
+.assistant-citations { list-style: none; padding: 0; margin: 0; }
+.assistant-citations li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 7px 0; border-top: 1px solid var(--border); }
+.assistant-citations span { font-variant-numeric: tabular-nums; }
+
+.explorer-sections { width: fit-content; max-width: 100%; margin-bottom: 12px; }
+.debt-view { display: grid; gap: 14px; }
+.debt-provenance { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 9px 16px; padding: 15px 18px; }
+.debt-provenance h2 { font-size: 1.12rem; font-weight: 715; letter-spacing: -.02em; }
+.debt-provenance p { margin-top: 3px; color: var(--muted); font-size: .84rem; }
+.debt-provenance > a { padding-top: 3px; }
+.debt-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.debt-panel .panel-heading h3 { margin: 0; font-size: 1.08rem; font-weight: 715; letter-spacing: -.02em; }
+.debt-chart { width: 100%; height: 222px; }
+.debt-note { padding: 0 19px 10px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.debt-chart-key { padding-bottom: 12px; }
+.debt-source { display: inline-flex; align-items: baseline; gap: 5px; color: #126958; font-size: .86rem; font-weight: 630; text-underline-offset: 2px; }
+.debt-source:hover, .debt-source:focus-visible { text-decoration: underline; }
+.debt-source svg { flex: 0 0 auto; align-self: center; }
+.debt-total { background: #f6f9fc; }
+.debt-reconciliation { border-top: 1px solid #e8eef4; padding-top: 11px; }
+.debt-credit-summary { display: grid; margin: 0 19px 12px; padding: 4px 11px; background: #f1f7f6; border: 1px solid #e5efed; border-radius: 8px; }
+.debt-credit-summary div, .debt-facilities dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 9px; padding: 6px 0; font-size: .85rem; }
+.debt-credit-summary div + div { border-top: 1px solid #deeae7; }
+.debt-credit-summary dt, .debt-facilities dt { color: #39536a; }
+.debt-credit-summary dd, .debt-facilities dd { margin: 0; text-align: right; font-weight: 690; font-variant-numeric: tabular-nums; }
+.debt-credit-summary small, .debt-facilities small { display: block; color: var(--muted); font-weight: 400; font-size: .77rem; }
+.debt-credit-summary small { margin-top: 2px; }
+.debt-facilities { margin: 0 19px 10px; padding: 0; list-style: none; }
+.debt-facilities li { padding: 9px 0 7px; border-top: 1px solid #e8eef4; }
+.debt-facilities h4 { margin: 0 0 3px; color: #213b52; font-size: .88rem; font-weight: 710; }
+.debt-facilities dl div { padding: 3px 0; }
+.debt-expired { color: #785009; font-size: .79rem; line-height: 1.45; margin-top: 4px; }
+.debt-scope { padding-bottom: 15px; }
+@media (max-width: 930px) {
+  .debt-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 410px) {
+  .debt-provenance { padding-inline: 13px; }
+  .debt-credit-summary, .debt-facilities { margin-inline: 13px; }
+  .debt-note { padding-inline: 13px; }
+}
+
+.funding-debt-source { margin: 0 19px 15px; padding: 12px; background: #f1f7f6; border: 1px solid #e5efed; border-radius: 8px; }
+.funding-debt-source .button { display: flex; margin-top: 9px; }
+.scenario-form input[readonly] { background: #f0f4f8; }

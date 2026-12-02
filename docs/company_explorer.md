@@ -51,6 +51,16 @@ Open [Company Explorer](http://127.0.0.1:3000/) or the [FastAPI reference](http:
 
 The Explorer preserves the company, fiscal period, duration, and reporting mode in its URL. Unavailable values retain their quality status and stay blank in the CSV. Chart lines break at missing values and changes in reporting scope. The accessible chart table shows each point and the exact period. Selected metrics link to their source facts, with the original SEC accession, filing date, and document location. The export carries the same dataset, methodology, cutoff, scopes, statuses, and source accessions. If the active version changes between the chart and export requests, the API asks for a refresh before serving the export.
 
+## Debt and revolving credit
+
+Open **Debt & revolvers** in Company Explorer. The section follows the company and reporting view. Each note shows its own annual period and filing date. The fiscal period controls apply to the cash-flow and statement view.
+
+The maturity chart uses qualified principal amounts. It leaves unquantified years blank and labels the combined thereafter bucket separately. Open **View maturity amounts and citations** for exact dollar values and SEC links. The revolving credit panel shows the stated commitments and expiries, year-end draws, and separately disclosed availability. It retains month-only expiries and flags when a stated expiry has been reached by the selected cutoff.
+
+Try [Illinois Tool Works before its FY2025 filing](http://127.0.0.1:3000/?company=0000049826&section=debt&mode=filed_by&filed_by=2026-02-12) or [Rockwell’s partial maturity coverage](http://127.0.0.1:3000/?company=0001024478&section=debt&mode=platform_snapshot&dataset_version=v0005). Versions before v0005 predate published debt evidence. [Publication and replay](debt_note_publication.md)
+
+Run `FILING_TEST_DEBT_UI=1` for the debt-view browser checks against a local catalog with v0005 active.
+
 ## Verify
 
 With the two services running, run the API and browser checks from the repository root.

@@ -24,6 +24,9 @@ REVOKE ALL ON ALL ROUTINES IN SCHEMA analytics, core, raw, app_snapshot FROM PUB
 
 GRANT SELECT ON core.issuers, core.issuer_aliases, core.reporting_periods, core.filings,
     core.reported_facts, core.treasury_yield_observations, app_snapshot.identity TO :"reader";
+SELECT format('GRANT SELECT ON core.reviewed_debt_notes TO %I', :'reader')
+WHERE to_regclass('core.reviewed_debt_notes') IS NOT NULL
+\gexec
 GRANT SELECT (fetch_id, source_kind, source_url, retrieved_at, payload_sha256)
     ON raw.source_fetches TO :"reader";
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA analytics TO :"reader";

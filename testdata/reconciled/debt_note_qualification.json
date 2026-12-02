@@ -1,0 +1,613 @@
+{
+  "qualification": "g7.1-annual-debt",
+  "dataset_reference": {
+    "version": "v0004",
+    "filing_cutoff": "2026-11-19"
+  },
+  "currency": "USD",
+  "filings": {
+    "AOS": {
+      "cik": "0000091142",
+      "accession": "0000091142-26-000008",
+      "report_end": "2025-12-31",
+      "filed_on": "2026-02-10",
+      "accepted_at_utc": "2026-02-10T21:40:38+00:00",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/91142/000009114226000008/aos-20251231.htm",
+      "source_sha256": "546878f2a92659845e5a4f04bd59234660ee09eece11d5866226f4e3389d1d56",
+      "maturities": {
+        "coverage": "first_five_years",
+        "scope": "long_term_debt_principal",
+        "rows": [
+          {
+            "fiscal_year": 2026,
+            "thereafter": false,
+            "anchor": "f-747",
+            "amount_usd": 42300000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2027,
+            "thereafter": false,
+            "anchor": "f-748",
+            "amount_usd": 39900000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2028,
+            "thereafter": false,
+            "anchor": "f-749",
+            "amount_usd": 24900000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2029,
+            "thereafter": false,
+            "anchor": "f-750",
+            "amount_usd": 24900000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2030,
+            "thereafter": false,
+            "anchor": "f-751",
+            "amount_usd": 10000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFive",
+            "decimals": "-5"
+          }
+        ],
+        "reported_total": null,
+        "coverage_evidence": {
+          "anchor": "f-742",
+          "excerpt": "Scheduled maturities of long-term debt within each of the five years subsequent to December 31, 2025"
+        }
+      },
+      "revolver": {
+        "facilities": [
+          {
+            "name": "Multi-year multicurrency revolving credit agreement",
+            "commitment": {
+              "anchor": "f-742",
+              "amount_usd": 500000000,
+              "tag": "us-gaap:LineOfCreditFacilityMaximumBorrowingCapacity",
+              "decimals": "-6"
+            },
+            "expiry": {
+              "value": "2029-08-23",
+              "precision": "day",
+              "anchor": "f-742",
+              "excerpt": "expiration date of August 23, 2029"
+            }
+          }
+        ],
+        "drawn_at_year_end": {
+          "amount_usd": 0,
+          "unit_multiplier": 1,
+          "anchor": "i1de722994910418ea076e2893b84ba6c_52",
+          "excerpt": "At December 31, 2025, we had no borrowings outstanding under the renewed facility"
+        },
+        "reported_net_availability": {
+          "amount_usd": 500000000,
+          "unit_multiplier": 1,
+          "anchor": "i1de722994910418ea076e2893b84ba6c_52",
+          "excerpt": "an available borrowing capacity of $500.0 million"
+        },
+        "scope_note": "Backs commercial paper and bank credit lines. The conditional accordion is excluded."
+      }
+    },
+    "DOV": {
+      "cik": "0000029905",
+      "accession": "0000029905-26-000009",
+      "report_end": "2025-12-31",
+      "filed_on": "2026-02-13",
+      "accepted_at_utc": "2026-02-13T21:22:04+00:00",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/29905/000002990526000009/dov-20251231.htm",
+      "source_sha256": "d500314389dda114624c2c2d60c11b63e4c26aeada9e87279070c3f099415133",
+      "maturities": {
+        "coverage": "full_schedule",
+        "scope": "long_term_debt_principal",
+        "rows": [
+          {
+            "fiscal_year": 2026,
+            "thereafter": false,
+            "anchor": "f-1225",
+            "amount_usd": 707714000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2027,
+            "thereafter": false,
+            "anchor": "f-1226",
+            "amount_usd": 589762000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2028,
+            "thereafter": false,
+            "anchor": "f-1227",
+            "amount_usd": 200000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2029,
+            "thereafter": false,
+            "anchor": "f-1228",
+            "amount_usd": 300000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2030,
+            "thereafter": false,
+            "anchor": "f-1229",
+            "amount_usd": 0,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFive",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2031,
+            "thereafter": true,
+            "anchor": "f-1230",
+            "amount_usd": 1548738000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalAfterYearFive",
+            "decimals": "-3"
+          }
+        ],
+        "reported_total": {
+          "anchor": "f-1231",
+          "amount_usd": 3346214000,
+          "tag": "us-gaap:DebtLongtermAndShorttermCombinedAmount",
+          "decimals": "-3"
+        }
+      },
+      "revolver": {
+        "facilities": [
+          {
+            "name": "Five-year unsecured revolving credit facility",
+            "commitment": {
+              "anchor": "f-1210",
+              "amount_usd": 1000000000,
+              "tag": "us-gaap:LineOfCreditFacilityMaximumBorrowingCapacity",
+              "decimals": "-8"
+            },
+            "expiry": {
+              "value": "2028-04-06",
+              "precision": "day",
+              "anchor": "f-1210",
+              "excerpt": "will mature on April 6, 2028"
+            }
+          },
+          {
+            "name": "364-day unsecured revolving credit facility",
+            "commitment": {
+              "anchor": "f-1212",
+              "amount_usd": 500000000,
+              "tag": "us-gaap:LineOfCreditFacilityMaximumBorrowingCapacity",
+              "decimals": "-5"
+            },
+            "expiry": {
+              "value": "2026-04-02",
+              "precision": "day",
+              "anchor": "f-1212",
+              "excerpt": "and April 2, 2026, respectively"
+            }
+          }
+        ],
+        "drawn_at_year_end": {
+          "anchor": "f-1220",
+          "amount_usd": 0,
+          "tag": "us-gaap:LineOfCredit",
+          "decimals": "INF"
+        },
+        "reported_net_availability": null,
+        "scope_note": "Draws are disclosed for the facility group. Both are commercial paper backstops. A conditional loan maturity extension is not an extension of the 364-day commitment."
+      }
+    },
+    "IEX": {
+      "cik": "0000832101",
+      "accession": "0000832101-26-000003",
+      "report_end": "2025-12-31",
+      "filed_on": "2026-02-19",
+      "accepted_at_utc": "2026-02-19T21:33:27+00:00",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/832101/000083210126000003/iex-20251231.htm",
+      "source_sha256": "9056db695b336d0ac37753f93f4ccab39f6d4072c57043c888e107980b00f5da",
+      "maturities": {
+        "coverage": "full_schedule",
+        "scope": "total_borrowings_principal",
+        "rows": [
+          {
+            "fiscal_year": 2026,
+            "thereafter": false,
+            "anchor": "f-1014",
+            "amount_usd": 700000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2027,
+            "thereafter": false,
+            "anchor": "f-1015",
+            "amount_usd": 229100000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2028,
+            "thereafter": false,
+            "anchor": "f-1016",
+            "amount_usd": 100000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2029,
+            "thereafter": false,
+            "anchor": "f-1017",
+            "amount_usd": 500000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2030,
+            "thereafter": false,
+            "anchor": "f-1018",
+            "amount_usd": 500000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFive",
+            "decimals": "-5"
+          },
+          {
+            "fiscal_year": 2031,
+            "thereafter": true,
+            "anchor": "f-1019",
+            "amount_usd": 500000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalAfterYearFive",
+            "decimals": "-5"
+          }
+        ],
+        "reported_total": {
+          "anchor": "f-1020",
+          "amount_usd": 1829800000,
+          "tag": "us-gaap:DebtInstrumentCarryingAmount",
+          "decimals": "-5"
+        }
+      },
+      "revolver": {
+        "facilities": [
+          {
+            "name": "Revolving Facility",
+            "commitment": {
+              "anchor": "f-984",
+              "amount_usd": 800000000,
+              "tag": "us-gaap:LineOfCreditFacilityMaximumBorrowingCapacity",
+              "decimals": "INF"
+            },
+            "expiry": {
+              "value": "2027-11-01",
+              "precision": "day",
+              "anchor": "f-984",
+              "excerpt": "final maturity date of November 1, 2027"
+            }
+          }
+        ],
+        "drawn_at_year_end": {
+          "anchor": "f-998",
+          "amount_usd": 228800000,
+          "tag": "us-gaap:DebtInstrumentCarryingAmount",
+          "decimals": "-5"
+        },
+        "reported_net_availability": {
+          "anchor": "f-1000",
+          "amount_usd": 568600000,
+          "tag": "us-gaap:LineOfCreditFacilityRemainingBorrowingCapacity",
+          "decimals": "-5"
+        },
+        "adjustments": [
+          {
+            "kind": "letters_of_credit_using_facility_capacity",
+            "anchor": "f-999",
+            "amount_usd": 2600000,
+            "tag": "us-gaap:LettersOfCreditOutstandingAmount",
+            "decimals": "-5"
+          }
+        ],
+        "scope_note": "The separate term facility, conditional increases and post-year-end borrowing activity are excluded."
+      }
+    },
+    "ITW": {
+      "cik": "0000049826",
+      "accession": "0000049826-26-000008",
+      "report_end": "2025-12-31",
+      "filed_on": "2026-02-13",
+      "accepted_at_utc": "2026-02-13T18:32:44+00:00",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/49826/000004982626000008/itw-20251231.htm",
+      "source_sha256": "bcb89b6ce814ae8ad0be4021672f6fd39f68d0f910443cd045dc3bdcd472889a",
+      "maturities": {
+        "coverage": "full_schedule",
+        "scope": "long_term_debt_principal",
+        "rows": [
+          {
+            "fiscal_year": 2026,
+            "thereafter": false,
+            "anchor": "f-1130",
+            "amount_usd": 999000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2027,
+            "thereafter": false,
+            "anchor": "f-1131",
+            "amount_usd": 1467000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2028,
+            "thereafter": false,
+            "anchor": "f-1132",
+            "amount_usd": 759000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2029,
+            "thereafter": false,
+            "anchor": "f-1133",
+            "amount_usd": 0,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2030,
+            "thereafter": false,
+            "anchor": "f-1134",
+            "amount_usd": 585000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFive",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2031,
+            "thereafter": true,
+            "anchor": "f-1135",
+            "amount_usd": 3872000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalAfterYearFive",
+            "decimals": "-6"
+          }
+        ],
+        "reported_total": {
+          "anchor": "f-1136",
+          "amount_usd": 7682000000,
+          "tag": "us-gaap:LongTermDebt",
+          "decimals": "-6"
+        }
+      },
+      "revolver": {
+        "facilities": [
+          {
+            "name": "Five-year revolving credit facility",
+            "commitment": {
+              "anchor": "f-1006",
+              "amount_usd": 3000000000,
+              "tag": "us-gaap:LineOfCreditFacilityMaximumBorrowingCapacity",
+              "decimals": "INF"
+            },
+            "expiry": {
+              "value": "2027-10-21",
+              "precision": "day",
+              "anchor": "f-1006",
+              "excerpt": "termination date of October 21, 2027"
+            }
+          }
+        ],
+        "drawn_at_year_end": {
+          "anchor": "f-1009",
+          "amount_usd": 0,
+          "tag": "us-gaap:LineOfCredit",
+          "decimals": "INF"
+        },
+        "reported_net_availability": null,
+        "scope_note": "Supports commercial paper. The separate unused capacity under international debt facilities is outside this scope."
+      }
+    },
+    "LECO": {
+      "cik": "0000059527",
+      "accession": "0000059527-26-000006",
+      "report_end": "2025-12-31",
+      "filed_on": "2026-02-25",
+      "accepted_at_utc": "2026-02-25T19:41:16+00:00",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/59527/000005952726000006/leco-20251231x10k.htm",
+      "source_sha256": "4e134088109ceddd8e903ac68d13e1203bc05ba266269ec925da563822aca1e5",
+      "maturities": {
+        "coverage": "full_schedule",
+        "scope": "principal_including_amounts_due_to_banks",
+        "rows": [
+          {
+            "fiscal_year": 2026,
+            "thereafter": false,
+            "anchor": "Narr_0gjUy0Auukqw9N5IViSCVQ",
+            "amount_usd": 143780000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2027,
+            "thereafter": false,
+            "anchor": "Narr_hc22O-ZB_0augg_19U1_cA",
+            "amount_usd": 6000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2028,
+            "thereafter": false,
+            "anchor": "Narr_6Cg4__XpWkK0cskte-iHSA",
+            "amount_usd": 100000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2029,
+            "thereafter": false,
+            "anchor": "Narr_AiK62GQYRka-KcYd4yDLnw",
+            "amount_usd": 75000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2030,
+            "thereafter": false,
+            "anchor": "Narr_zjaC94Tpt02Zkrb9QRRyNw",
+            "amount_usd": 100000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFive",
+            "decimals": "-3"
+          },
+          {
+            "fiscal_year": 2031,
+            "thereafter": true,
+            "anchor": "Narr_QSUvrMfWhUCona2nsxu1FA",
+            "amount_usd": 875000000,
+            "tag": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalAfterYearFive",
+            "decimals": "-3"
+          }
+        ],
+        "reported_total": null,
+        "reconciliation": {
+          "status": "gross_basis_residual_unresolved",
+          "gross_components": [
+            {
+              "anchor": "Tc_-tqv0W9wH0qPvEXnltfR6g_17_6",
+              "amount_usd": 1150010000,
+              "tag": "us-gaap:DebtInstrumentCarryingAmount",
+              "decimals": "-3"
+            },
+            {
+              "anchor": "Tc_LhzXGgGHaUCvmp5P_sl-IA_23_6",
+              "amount_usd": 143780000,
+              "tag": "us-gaap:ShortTermBankLoansAndNotesPayable",
+              "decimals": "-3"
+            }
+          ],
+          "gross_less_schedule_usd": 4000,
+          "carrying_amount": {
+            "anchor": "Tc_GQpC62d9bUOkKFIBnS-nFg_26_6",
+            "amount_usd": 1294008000,
+            "tag": "us-gaap:DebtLongtermAndShorttermCombinedAmount",
+            "decimals": "-3"
+          }
+        }
+      },
+      "revolver": {
+        "facilities": [
+          {
+            "name": "Main revolving credit facility",
+            "commitment": {
+              "anchor": "Narr_M8S2HtTA_kiE4lCUyisTdA",
+              "amount_usd": 1000000000,
+              "tag": "us-gaap:LineOfCreditFacilityCurrentBorrowingCapacity",
+              "decimals": "-9"
+            },
+            "expiry": {
+              "value": "2029-06-20",
+              "precision": "day",
+              "anchor": "Narr_M8S2HtTA_kiE4lCUyisTdA",
+              "excerpt": "revolving credit facility matures on June 20, 2029"
+            }
+          }
+        ],
+        "drawn_at_year_end": {
+          "anchor": "Narr_N3ewnFk5FkqUBh2HkAM-CQ",
+          "amount_usd": 142000000,
+          "tag": "us-gaap:LinesOfCreditCurrent",
+          "decimals": "-3"
+        },
+        "reported_net_availability": {
+          "amount_usd": 858000000,
+          "unit_multiplier": 1000,
+          "anchor": "ITEM7MANAGEMENTSDISCUSSIONANDANALYSISOFF",
+          "excerpt": "$858,000 of availability under the revolving credit facility"
+        },
+        "scope_note": "Other lines of credit and the conditional $300 million increase are outside the main facility scope."
+      }
+    },
+    "ROK": {
+      "cik": "0001024478",
+      "accession": "0001024478-26-000048",
+      "report_end": "2026-09-30",
+      "filed_on": "2026-11-12",
+      "accepted_at_utc": "2026-11-12T16:35:11+00:00",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1024478/000102447826000048/rok-20260930.htm",
+      "source_sha256": "0a273ca1e5a1f61edea928b01e65f818edc07e0218e2e77848c36c7e4718c82a",
+      "maturities": {
+        "coverage": "selected_instruments",
+        "scope": "named_long_term_debt_and_notes_payable",
+        "rows": [
+          {
+            "fiscal_year": 2028,
+            "thereafter": false,
+            "anchor": "f-851",
+            "amount_usd": 250000000,
+            "tag": "us-gaap:LongTermDebt",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2029,
+            "thereafter": false,
+            "anchor": "f-852",
+            "amount_usd": 425000000,
+            "tag": "us-gaap:LongTermDebt",
+            "decimals": "-6"
+          },
+          {
+            "fiscal_year": 2031,
+            "thereafter": false,
+            "anchor": "f-853",
+            "amount_usd": 450000000,
+            "tag": "us-gaap:LongTermDebt",
+            "decimals": "-6"
+          }
+        ],
+        "reported_total": null,
+        "coverage_evidence": {
+          "anchor": "f-818-1",
+          "excerpt": "Our long-term debt and notes payable maturities in the next five years include"
+        },
+        "excluded_schedule": {
+          "anchor": "i4b8653dc64ee49a889ecee0cb1e5eee6_52",
+          "excerpt": "include interest but exclude unamortized discount"
+        }
+      },
+      "revolver": {
+        "facilities": [
+          {
+            "name": "Five-year unsecured revolving credit facility",
+            "commitment": {
+              "anchor": "f-867",
+              "amount_usd": 1500000000,
+              "tag": "us-gaap:LineOfCreditFacilityMaximumBorrowingCapacity",
+              "decimals": "-8"
+            },
+            "expiry": {
+              "value": "2030-11",
+              "precision": "month",
+              "anchor": "f-867",
+              "excerpt": "expiring in November 2030"
+            }
+          }
+        ],
+        "drawn_at_year_end": null,
+        "reported_net_availability": null,
+        "activity_evidence": {
+          "anchor": "f-818-2",
+          "excerpt": "We did not borrow against this credit facility during the quarter ended September 30, 2026"
+        },
+        "scope_note": "Quarter activity does not establish a year-end draw balance. The commitment replaced the prior facility and supports commercial paper. Conditional increases and foreign lines of credit are excluded."
+      }
+    }
+  }
+}

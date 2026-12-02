@@ -1,4 +1,6 @@
-const publicRead = /^(?:datasets|companies|overview|peers|funding\/curve|companies\/[0-9]{10}\/(?:periods|analysis|filings|export\.csv))$/;
+const publicRead = /^(?:datasets|companies|overview|peers|funding\/curve|companies\/[0-9]{10}\/(?:periods|analysis|filings|debt-notes|export\.csv))$/;
+const publicPosts = new Set(["funding/scenario"]);
+if (process.env.NEXT_PUBLIC_FILING_ASSISTANT_ENABLED === "1") publicPosts.add("filing-assistant");
 const providerResource = /^projects\/[0-9]+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/;
 const serviceAccount = /^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/;
 const maxBodySize = 4096;
@@ -73,7 +75,7 @@ async function requestBody(request: Request) {
 async function forward(request: Request) {
   const incoming = new URL(request.url);
   const path = incoming.pathname.slice("/api/v1/".length);
-  if (request.method === "POST" ? path !== "funding/scenario" : !publicRead.test(path)) {
+  if (request.method === "POST" ? !publicPosts.has(path) : !publicRead.test(path)) {
     return Response.json({ detail: "Unknown API route" }, { status: 404 });
   }
   const provider = process.env.FILING_GCP_WIF_PROVIDER ?? "";
