@@ -1,0 +1,214 @@
+{
+  "0000049826-25-000007": {
+    "source_sha256": "9942fd9d95881c9d04b964b5860af42fd690f1d13079bf49c163423d051e64c0",
+    "note": "Note 10. Debt",
+    "maturities": [
+      {
+        "amount_usd": 777000000,
+        "anchor": "f-1137"
+      },
+      {
+        "amount_usd": 998000000,
+        "anchor": "f-1138"
+      },
+      {
+        "amount_usd": 515000000,
+        "anchor": "f-1139"
+      },
+      {
+        "amount_usd": 668000000,
+        "anchor": "f-1140"
+      },
+      {
+        "amount_usd": 0,
+        "anchor": "f-1141"
+      },
+      {
+        "amount_usd": 4127000000,
+        "anchor": "f-1142"
+      }
+    ],
+    "maturity_total": {
+      "amount_usd": 7085000000,
+      "anchor": "f-1143"
+    },
+    "drawn": {
+      "amount_usd": 0,
+      "anchor": "f-995"
+    },
+    "expiry_evidence": "termination date of October 21, 2027",
+    "facilities": [
+      {
+        "name": "Five-year revolving credit facility",
+        "expires_on": "2027-10-21",
+        "commitment": {
+          "amount_usd": 3000000000,
+          "anchor": "f-992"
+        }
+      }
+    ]
+  },
+  "0000049826-26-000008": {
+    "source_sha256": "bcb89b6ce814ae8ad0be4021672f6fd39f68d0f910443cd045dc3bdcd472889a",
+    "note": "Note 10. Debt",
+    "maturities": [
+      {
+        "amount_usd": 999000000,
+        "anchor": "f-1130"
+      },
+      {
+        "amount_usd": 1467000000,
+        "anchor": "f-1131"
+      },
+      {
+        "amount_usd": 759000000,
+        "anchor": "f-1132"
+      },
+      {
+        "amount_usd": 0,
+        "anchor": "f-1133"
+      },
+      {
+        "amount_usd": 585000000,
+        "anchor": "f-1134"
+      },
+      {
+        "amount_usd": 3872000000,
+        "anchor": "f-1135"
+      }
+    ],
+    "maturity_total": {
+      "amount_usd": 7682000000,
+      "anchor": "f-1136"
+    },
+    "drawn": {
+      "amount_usd": 0,
+      "anchor": "f-1009"
+    },
+    "expiry_evidence": "termination date of October 21, 2027",
+    "facilities": [
+      {
+        "name": "Five-year revolving credit facility",
+        "expires_on": "2027-10-21",
+        "commitment": {
+          "amount_usd": 3000000000,
+          "anchor": "f-1006"
+        }
+      }
+    ]
+  },
+  "0000029905-25-000006": {
+    "source_sha256": "ac13b1c98a5ba816ee23073db3dd96177d1ce097d4eb16f50d485dceb615c588",
+    "note": "Note 12. Borrowings",
+    "maturities": [
+      {
+        "amount_usd": 400000000,
+        "anchor": "f-1258"
+      },
+      {
+        "amount_usd": 624350000,
+        "anchor": "f-1259"
+      },
+      {
+        "amount_usd": 520291000,
+        "anchor": "f-1260"
+      },
+      {
+        "amount_usd": 200000000,
+        "anchor": "f-1261"
+      },
+      {
+        "amount_usd": 300000000,
+        "anchor": "f-1262"
+      },
+      {
+        "amount_usd": 900000000,
+        "anchor": "f-1263"
+      }
+    ],
+    "maturity_total": {
+      "amount_usd": 2944641000,
+      "anchor": "f-1264"
+    },
+    "drawn": {
+      "amount_usd": 0,
+      "anchor": "f-1252"
+    },
+    "expiry_evidence": "will mature on April 6, 2028 and April 3, 2025, respectively",
+    "facilities": [
+      {
+        "name": "Five-year revolving credit facility",
+        "expires_on": "2028-04-06",
+        "commitment": {
+          "amount_usd": 1000000000,
+          "anchor": "f-1243"
+        }
+      },
+      {
+        "name": "364-day revolving credit facility",
+        "expires_on": "2025-04-03",
+        "commitment": {
+          "amount_usd": 500000000,
+          "anchor": "f-1245"
+        }
+      }
+    ]
+  },
+  "0000029905-26-000009": {
+    "source_sha256": "d500314389dda114624c2c2d60c11b63e4c26aeada9e87279070c3f099415133",
+    "note": "Note 12. Borrowings",
+    "maturities": [
+      {
+        "amount_usd": 707714000,
+        "anchor": "f-1225"
+      },
+      {
+        "amount_usd": 589762000,
+        "anchor": "f-1226"
+      },
+      {
+        "amount_usd": 200000000,
+        "anchor": "f-1227"
+      },
+      {
+        "amount_usd": 300000000,
+        "anchor": "f-1228"
+      },
+      {
+        "amount_usd": 0,
+        "anchor": "f-1229"
+      },
+      {
+        "amount_usd": 1548738000,
+        "anchor": "f-1230"
+      }
+    ],
+    "maturity_total": {
+      "amount_usd": 3346214000,
+      "anchor": "f-1231"
+    },
+    "drawn": {
+      "amount_usd": 0,
+      "anchor": "f-1220"
+    },
+    "expiry_evidence": "will mature on April 6, 2028 and April 2, 2026, respectively",
+    "facilities": [
+      {
+        "name": "Five-year revolving credit facility",
+        "expires_on": "2028-04-06",
+        "commitment": {
+          "amount_usd": 1000000000,
+          "anchor": "f-1210"
+        }
+      },
+      {
+        "name": "364-day revolving credit facility",
+        "expires_on": "2026-04-02",
+        "commitment": {
+          "amount_usd": 500000000,
+          "anchor": "f-1212"
+        }
+      }
+    ]
+  }
+}
