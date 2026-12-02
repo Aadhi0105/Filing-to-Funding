@@ -1,13 +1,14 @@
 """Prepare read-only application copies of the published local dataset versions."""
 
 import fcntl
+import json
 import os
 import subprocess
 from contextlib import contextmanager
 from secrets import token_hex
 
 from apps.api.dataset_access import PASSWORD_FILE, READER, catalog_datasets, dataset_from_record, reader, reader_password
-from pipelines import publish_dataset as publication
+from pipelines import debt_note_publication as debt, publish_dataset as publication
 
 PERMISSIONS = publication.ROOT / "apps/api/reader_permissions.sql"
 
@@ -87,6 +88,12 @@ def prepare_record(directory, record, details):
     with local_reader_setup():
         dataset = dataset_from_record(record, details)
         setup_database(dataset, lambda database: publication.restore_record(directory, record, database))
+        if dataset.reviewed_debt_notes:
+            bundle = json.loads((directory / "snapshots" / dataset.snapshot_id / debt.FILENAME).read_bytes())
+            with reader(dataset) as connection:
+                (actual,) = connection.execute(debt.READ_SQL).fetchone().values()
+            if actual != debt.expected_notes(bundle):
+                raise ValueError("The prepared API debt evidence does not match the published snapshot")
 
 
 def main():

@@ -185,13 +185,19 @@ def check_sources(directory):
     return run_attempt(directory, "sources", check)
 
 
-def refresh(directory, manifests_from=None):
+def refresh(directory, manifests_from=None, *, reviewed_debt_notes=False):
     from apps.api.prepare_local import prepare_record
+
+    if reviewed_debt_notes and manifests_from is not None:
+        raise ValueError("Choose reviewed debt notes or source manifests")
 
     def apply_reviewed(record):
         if (directory / BACKUP).exists():
             raise ValueError("Use a working catalog to refresh a preserved backup")
-        folder, details = publication.snapshot_details(directory, record["snapshot_id"])
+        if reviewed_debt_notes:
+            outcome, selected = publication.publish_debt_notes_locked(directory, prepare=prepare_record)
+            return "ok", {"active_version": selected["version"], "publication": outcome}
+        _, details = publication.snapshot_details(directory, record["snapshot_id"])
         if manifests_from is None:
             prepare_record(directory, record, details)
             return "ok", {"active_version": record["version"], "publication": "verified"}
@@ -267,7 +273,10 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("check-sources", help="Capture official source signals for review")
     apply = actions.add_parser("refresh", help="Verify the active release or publish reviewed manifests")
-    apply.add_argument("--manifests-from", type=Path)
+    inputs = apply.add_mutually_exclusive_group()
+    inputs.add_argument("--manifests-from", type=Path)
+    inputs.add_argument("--reviewed-debt-notes", action="store_true",
+                        help="Publish the reviewed annual debt notes on the preserved v0004 snapshot")
     save = actions.add_parser("backup", help="Copy and verify all published snapshot archives")
     save.add_argument("--destination", required=True, type=Path)
     recover = actions.add_parser("restore", help="Restore a verified backup into a new database")
@@ -287,7 +296,7 @@ def main():
         if args.action == "check-sources":
             check_sources(directory)
         elif args.action == "refresh":
-            refresh(directory, args.manifests_from)
+            refresh(directory, args.manifests_from, reviewed_debt_notes=args.reviewed_debt_notes)
         elif args.action == "backup":
             emit("backup_completed", **backup(directory, args.destination.resolve()))
         elif args.action == "restore":

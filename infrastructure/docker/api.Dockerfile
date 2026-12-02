@@ -13,6 +13,8 @@ RUN pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements.lock.txt
 
 COPY apps/api/*.py apps/api/
 COPY pipelines/*.py pipelines/
+COPY docs/sec_filing_inventory.csv docs/
+COPY testdata/reconciled/debt_note_pilot.json testdata/reconciled/
 
 USER 65532:65532
 EXPOSE 8080

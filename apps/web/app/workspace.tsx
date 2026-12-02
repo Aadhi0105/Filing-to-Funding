@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, TrendingUp } from "lucide-react";
+import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp } from "lucide-react";
 import type { components } from "./api-types";
+import { filingAssistantEnabled } from "./feature-flags";
+
+const assistantLink = ["/filing-assistant", "Filing Assistant", MessageSquareText] as const;
 
 const links = [
   ["/overview", "Overview", LayoutDashboard],
@@ -40,7 +43,7 @@ export function Workspace({ children, route, version, query, catalog }: {
         <span className="brand-mark"><Landmark size={21} aria-hidden="true" /></span>
         <span>Filing-to-Funding</span>
       </Link>
-      <nav>{links.map(([href, name, Icon]) => <Link key={href}
+      <nav>{(filingAssistantEnabled ? [...links, assistantLink] : links).map(([href, name, Icon]) => <Link key={href}
         className={`nav-link${route === href ? " nav-current" : ""}`}
         href={`${href}${query || ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}

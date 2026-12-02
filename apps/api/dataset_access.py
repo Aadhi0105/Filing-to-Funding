@@ -13,6 +13,7 @@ from typing import Literal
 import psycopg
 from psycopg.rows import dict_row
 
+from pipelines import debt_note_publication
 from pipelines.publish_dataset import DATASETS, FORMAT_VERSION, ROOT, read_catalog
 
 PASSWORD_FILE = ROOT / ".local/phase2-api/password"
@@ -35,6 +36,7 @@ class Dataset:
     annual_and_revisions: bool
     validation_checks: tuple[str, ...]
     row_counts: dict[str, int]
+    reviewed_debt_notes: bool = False
 
     @property
     def database(self):
@@ -54,6 +56,7 @@ def dataset_from_record(entry, details):
         *map(date.fromisoformat, entry["treasury_window"]),
         "database/migrations/008_fiscal_period_metrics.sql" in details["methodology_files"],
         tuple(details["validation_checks"]), details["row_counts"],
+        "debt_notes" in details.get("input_hashes", {}) and debt_note_publication.CHECK in details["validation_checks"],
     )
 
 

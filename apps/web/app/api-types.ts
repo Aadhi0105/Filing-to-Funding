@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/filing-assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Filing Assistant */
+        post: operations["filing_assistant_api_v1_filing_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies": {
         parameters: {
             query?: never;
@@ -30,6 +47,23 @@ export interface paths {
         };
         /** Companies */
         get: operations["companies_api_v1_companies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}/debt-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company Debt Notes */
+        get: operations["company_debt_notes_api_v1_companies__cik__debt_notes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -178,6 +212,38 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Adjustment */
+        Adjustment: {
+            /** Anchor */
+            anchor: string;
+            /** Url */
+            url: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /** Amount Usd */
+            amount_usd: number;
+            /** Tag */
+            tag?: string | null;
+            /** Decimals */
+            decimals?: string | null;
+            /** Kind */
+            kind: string;
+        };
+        /** Amount */
+        Amount: {
+            /** Anchor */
+            anchor: string;
+            /** Url */
+            url: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /** Amount Usd */
+            amount_usd: number;
+            /** Tag */
+            tag?: string | null;
+            /** Decimals */
+            decimals?: string | null;
+        };
         /** Analysis */
         Analysis: {
             context: components["schemas"]["Context"];
@@ -196,6 +262,57 @@ export interface components {
             revisions: components["schemas"]["Revision"][];
             /** Sources */
             sources: components["schemas"]["FilingFact"][];
+        };
+        /** AssistantQuestion */
+        AssistantQuestion: {
+            /**
+             * Ticker
+             * @enum {string}
+             */
+            ticker: "ITW" | "DOV";
+            /** Question */
+            question: string;
+            /**
+             * Use Model
+             * @default false
+             */
+            use_model: boolean;
+        };
+        /** AssistantResponse */
+        AssistantResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "answered" | "unavailable" | "unsupported" | "confirm_topic";
+            /** Message */
+            message: string;
+            /** Topic */
+            topic?: ("maturities" | "two_years" | "revolver" | "net_availability") | null;
+            /** Suggested Question */
+            suggested_question?: string | null;
+            /** Evidence Version */
+            evidence_version?: string | null;
+            /** Basis */
+            basis?: string | null;
+            /** Filed On */
+            filed_on?: string | null;
+            /** Accession */
+            accession?: string | null;
+            /** Filing Url */
+            filing_url?: string | null;
+            /** Citations */
+            citations?: components["schemas"]["Citation"][];
+            context: components["schemas"]["Context"];
+        };
+        /** Citation */
+        Citation: {
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+            /** Amount Usd */
+            amount_usd: number;
         };
         /** Company */
         Company: {
@@ -319,12 +436,50 @@ export interface components {
             published_at: string;
             /** Annual And Revisions */
             annual_and_revisions: boolean;
+            /** Reviewed Debt Notes */
+            reviewed_debt_notes: boolean;
             /** Validation Checks */
             validation_checks: string[];
             /** Row Counts */
             row_counts: {
                 [key: string]: number;
             };
+        };
+        /** DebtNotesResponse */
+        DebtNotesResponse: {
+            context: components["schemas"]["Context"];
+            company: components["schemas"]["Company"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "not_in_snapshot" | "no_reviewed_note_by_cutoff" | "reviewed_note_superseded";
+            note: components["schemas"]["PublishedDebtNote"] | null;
+            /** Scenario Eligible Years */
+            scenario_eligible_years: number[];
+        };
+        /** Expiry */
+        Expiry: {
+            /** Anchor */
+            anchor: string;
+            /** Url */
+            url: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /** Value */
+            value: string;
+            /**
+             * Precision
+             * @enum {string}
+             */
+            precision: "day" | "month";
+        };
+        /** Facility */
+        Facility: {
+            /** Name */
+            name: string;
+            commitment: components["schemas"]["Amount"];
+            expiry: components["schemas"]["Expiry"];
         };
         /** FilingFact */
         FilingFact: {
@@ -406,10 +561,65 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Locator */
+        Locator: {
+            /** Anchor */
+            anchor: string;
+            /** Url */
+            url: string;
+            /** Excerpt */
+            excerpt?: string | null;
+        };
         /** MarketRates */
         MarketRates: {
             context: components["schemas"]["Context"];
             curve: components["schemas"]["Curve"];
+        };
+        /** Maturities */
+        Maturities: {
+            /**
+             * Coverage
+             * @enum {string}
+             */
+            coverage: "full_schedule" | "first_five_years" | "selected_instruments";
+            /** Scope */
+            scope: string;
+            /** Rows */
+            rows: components["schemas"]["MaturityRow"][];
+            reported_total: components["schemas"]["Amount"] | null;
+            coverage_evidence?: components["schemas"]["Locator"] | null;
+            excluded_schedule?: components["schemas"]["Locator"] | null;
+            reconciliation?: components["schemas"]["Reconciliation"] | null;
+        };
+        /** MaturityReference */
+        MaturityReference: {
+            /** Cik */
+            cik: string;
+            /** Accession */
+            accession: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Dataset Version */
+            dataset_version: string;
+        };
+        /** MaturityRow */
+        MaturityRow: {
+            /** Anchor */
+            anchor: string;
+            /** Url */
+            url: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /** Amount Usd */
+            amount_usd: number;
+            /** Tag */
+            tag?: string | null;
+            /** Decimals */
+            decimals?: string | null;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Thereafter */
+            thereafter: boolean;
         };
         /** Metric */
         Metric: {
@@ -530,6 +740,49 @@ export interface components {
             /** Source Accessions */
             source_accessions: string[];
         };
+        /** PublishedDebtNote */
+        PublishedDebtNote: {
+            /** Accession */
+            accession: string;
+            /**
+             * Report End
+             * Format: date
+             */
+            report_end: string;
+            /**
+             * Filed On
+             * Format: date
+             */
+            filed_on: string;
+            /**
+             * Accepted At
+             * Format: date-time
+             */
+            accepted_at: string;
+            /** Filing Url */
+            filing_url: string;
+            /** Review */
+            review: string;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "USD";
+            /** Source Sha256 */
+            source_sha256: string;
+            maturities: components["schemas"]["Maturities"];
+            revolver: components["schemas"]["Revolver"];
+        };
+        /** Reconciliation */
+        Reconciliation: {
+            /** Status */
+            status: string;
+            /** Gross Components */
+            gross_components: components["schemas"]["Amount"][];
+            /** Gross Less Schedule Usd */
+            gross_less_schedule_usd: number;
+            carrying_amount: components["schemas"]["Amount"];
+        };
         /** RefreshStatus */
         RefreshStatus: {
             /**
@@ -609,12 +862,25 @@ export interface components {
             /** Later Fact Ids */
             later_fact_ids: number[];
         };
+        /** Revolver */
+        Revolver: {
+            /** Facilities */
+            facilities: components["schemas"]["Facility"][];
+            drawn_at_year_end: components["schemas"]["Amount"] | null;
+            reported_net_availability: components["schemas"]["Amount"] | null;
+            /** Adjustments */
+            adjustments?: components["schemas"]["Adjustment"][];
+            /** Scope Note */
+            scope_note: string;
+            activity_evidence?: components["schemas"]["Locator"] | null;
+        };
         /** Scenario */
         Scenario: {
             context: components["schemas"]["Context"];
             curve: components["schemas"]["Curve"] | null;
             /** Reference Maturity */
             reference_maturity: ("two_year" | "five_year" | "ten_year") | null;
+            maturity_source?: components["schemas"]["ScenarioDebtSource"] | null;
             /** Methodology Version */
             methodology_version: string;
             /** Currency */
@@ -637,10 +903,40 @@ export interface components {
             /** Sensitivity */
             sensitivity: components["schemas"]["SensitivityPoint"][];
         };
+        /** ScenarioDebtSource */
+        ScenarioDebtSource: {
+            /** Cik */
+            cik: string;
+            /** Accession */
+            accession: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Dataset Version */
+            dataset_version: string;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Report End
+             * Format: date
+             */
+            report_end: string;
+            /**
+             * Filed On
+             * Format: date
+             */
+            filed_on: string;
+            /** Scope */
+            scope: string;
+            /** Amount Usd */
+            amount_usd: number;
+            /** Url */
+            url: string;
+        };
         /** ScenarioInputs */
         ScenarioInputs: {
             /** Principal Usd */
-            principal_usd: string;
+            principal_usd?: string | null;
+            maturity_source?: components["schemas"]["MaturityReference"] | null;
             /** Repricing Share */
             repricing_share: string;
             /** Shock Bps */
@@ -707,6 +1003,44 @@ export interface operations {
             };
         };
     };
+    filing_assistant_api_v1_filing_assistant_post: {
+        parameters: {
+            query?: {
+                mode?: "latest" | "filed_by" | "platform_snapshot";
+                filed_by?: string | null;
+                dataset_version?: string | null;
+                expected_dataset_version?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     companies_api_v1_companies_get: {
         parameters: {
             query?: {
@@ -728,6 +1062,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    company_debt_notes_api_v1_companies__cik__debt_notes_get: {
+        parameters: {
+            query?: {
+                mode?: "latest" | "filed_by" | "platform_snapshot";
+                filed_by?: string | null;
+                dataset_version?: string | null;
+                expected_dataset_version?: string | null;
+            };
+            header?: never;
+            path: {
+                cik: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtNotesResponse"];
                 };
             };
             /** @description Validation Error */

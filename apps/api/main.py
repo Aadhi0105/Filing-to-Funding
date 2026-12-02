@@ -11,9 +11,9 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from apps.api import company_data as company, research
+from apps.api import company_data as company, debt_notes, filing_assistant as assistant, research
 from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, reader
 from apps.api.funding_scenario import CALCULATION_PRECISION, calculate_funding_scenario, decimal_string
 from apps.api.public_boundary import FUNDING_SCENARIO_PATH, PublicBoundary, csv_cell
@@ -39,6 +39,7 @@ class DatasetRecord(BaseModel):
     treasury_end: date
     published_at: datetime
     annual_and_revisions: bool
+    reviewed_debt_notes: bool
     validation_checks: tuple[str, ...]
     row_counts: dict[str, int]
 
@@ -232,11 +233,80 @@ def datasets():
     }
 
 
+class AssistantResponse(assistant.Answer):
+    context: Context
+
+
+@app.post(assistant.ASSISTANT_PATH, response_model=AssistantResponse)
+def filing_assistant(inputs: assistant.AssistantQuestion, selected=Depends(selection)):
+    if not assistant.available():
+        raise HTTPException(404, "Filing assistant is unavailable")
+    dataset, context = selected
+    if context.mode == "platform_snapshot" and not dataset.reviewed_debt_notes:
+        answer = assistant.Answer(status="unavailable", message=(
+            "The reviewed debt notes were added separately from the published snapshots. "
+            "Use Filed by date to check which reviewed notes were eligible at a historical cutoff."
+        ))
+    else:
+        cutoff = context.filed_by or context.filing_cutoff
+        topic = assistant.match_question(inputs.question, inputs.ticker)
+        if topic is None:
+            suggestion = assistant.suggest_topic(inputs.question) if inputs.use_model else None
+            if suggestion is None:
+                answer = assistant.Answer(status="unsupported", message=(
+                    "Use an example question about annual debt maturities, undrawn credit, or net revolver availability."
+                ))
+            else:
+                answer = assistant.Answer(status="confirm_topic", topic=suggestion,
+                                          suggested_question=assistant.QUESTIONS[suggestion],
+                                          message="Confirm this interpretation to see the reviewed filing evidence.")
+        else:
+            with reader(dataset) as connection:
+                if dataset.reviewed_debt_notes:
+                    cik = assistant.ISSUER_CIKS[inputs.ticker]
+                    _, published = debt_notes.read_note(connection, cik, cutoff)
+                    note = assistant.published_report(published, cutoff) if published else None
+                else:
+                    reviewed = assistant.eligible_notes(connection, inputs.ticker, cutoff)
+                    pilot_note = assistant.pilot.report(reviewed, cutoff, (inputs.ticker,))["issuers"][0]
+                    note = pilot_note if pilot_note["status"] == "reviewed" else None
+            if note is not None:
+                answer = assistant.render_answer(topic, note)
+            else:
+                answer = assistant.Answer(status="unavailable", topic=topic, message=(
+                    "No reviewed annual debt note is eligible in this dataset at the selected cutoff."
+                ))
+    return AssistantResponse(**answer.model_dump(), context=context)
+
+
 @app.get(f"{API}/companies", response_model=CompanyList)
 def companies(selected=Depends(selection)):
     dataset, context = selected
     with reader(dataset) as connection:
         return {"context": context, "companies": company.company_rows(connection, context.filed_by)}
+
+
+class DebtNotesResponse(BaseModel):
+    context: Context
+    company: Company
+    status: Literal["available", "not_in_snapshot", "no_reviewed_note_by_cutoff", "reviewed_note_superseded"]
+    note: debt_notes.PublishedDebtNote | None
+    scenario_eligible_years: list[int]
+
+
+@app.get(f"{API}/companies/{{cik}}/debt-notes", response_model=DebtNotesResponse)
+def company_debt_notes(cik: CIK, selected=Depends(selection)):
+    dataset, context = selected
+    cutoff = context.filed_by or context.filing_cutoff
+    with reader(dataset) as connection:
+        # The CIK identifies a member of the selected snapshot, even before its tracked alias history.
+        issuer = company.require_company(connection, cik, None)
+        status, note = (
+            debt_notes.read_note(connection, cik, cutoff) if dataset.reviewed_debt_notes
+            else ("not_in_snapshot", None)
+        )
+    years = [row.fiscal_year for row in debt_notes.eligible_maturities(note, cutoff)] if note else []
+    return DebtNotesResponse(context=context, company=issuer, status=status, note=note, scenario_eligible_years=years)
 
 
 @app.get(f"{API}/companies/{{cik}}/periods", response_model=PeriodList)
@@ -372,10 +442,29 @@ Maturity = Literal["two_year", "five_year", "ten_year"]
 ScenarioDecimal = Annotated[str, StringConstraints(min_length=1, max_length=128)]
 
 
+class MaturityReference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    cik: Annotated[str, StringConstraints(pattern=r"^[0-9]{10}$")]
+    accession: Annotated[str, StringConstraints(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")]
+    fiscal_year: int = Field(ge=1900, le=9999, strict=True)
+    dataset_version: Annotated[str, StringConstraints(pattern=r"^v[0-9]{4,8}$")]
+
+
+class ScenarioDebtSource(MaturityReference):
+    ticker: str
+    report_end: date
+    filed_on: date
+    scope: str
+    amount_usd: int
+    url: str
+
+
 class ScenarioInputs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    principal_usd: ScenarioDecimal
+    principal_usd: ScenarioDecimal | None = None
+    maturity_source: MaturityReference | None = None
     repricing_share: ScenarioDecimal
     shock_bps: ScenarioDecimal
     horizon_years: ScenarioDecimal
@@ -402,6 +491,7 @@ class Scenario(BaseModel):
     context: Context
     curve: Curve | None
     reference_maturity: Maturity | None
+    maturity_source: ScenarioDebtSource | None = None
     methodology_version: str
     currency: str
     inputs: dict[str, str]
@@ -457,22 +547,42 @@ def market_rates(curve_date: date | None = None, selected=Depends(selection)):
         return {"context": context, "curve": research.treasury_curve(connection, cutoff)}
 
 
+def scenario_debt_source(connection, reference: MaturityReference, cutoff: date):
+    _, note = debt_notes.read_note(connection, reference.cik, cutoff)
+    if note is None or reference.accession != note.accession:
+        raise HTTPException(409, "The selected filing is unavailable at this cutoff. Choose a maturity from Company Explorer.")
+    row = next((item for item in debt_notes.eligible_maturities(note, cutoff)
+                if item.fiscal_year == reference.fiscal_year), None)
+    if row is None:
+        raise HTTPException(422, "This maturity bucket is unavailable for a filing-linked scenario.")
+    issuer = company.require_company(connection, reference.cik, None)
+    return ScenarioDebtSource(**reference.model_dump(), ticker=issuer["ticker"], report_end=note.report_end,
+                              filed_on=note.filed_on, scope=note.maturities.scope, amount_usd=row.amount_usd, url=row.url)
+
+
 @app.post(FUNDING_SCENARIO_PATH, response_model=Scenario)
 def funding_scenario(inputs: ScenarioInputs, selected=Depends(selection)):
     dataset, context = selected
-    curve = None
+    curve = source = None
+    reference = inputs.maturity_source
+    if (inputs.principal_usd is None) == (reference is None):
+        raise HTTPException(422, "Supply a manual principal or one published maturity bucket.")
+    if reference and (not dataset.reviewed_debt_notes or reference.dataset_version != dataset.version):
+        raise HTTPException(409, "The selected dataset does not match the maturity source. Open it from Company Explorer.")
     try:
         cutoff = research.treasury_cutoff(context, inputs.curve_date)
-        if inputs.spread_bps is not None:
+        yield_percent = None
+        if reference or inputs.spread_bps is not None:
             with reader(dataset) as connection:
-                curve = research.treasury_curve(connection, cutoff)
-            yield_percent = curve[f"{inputs.maturity}_percent"]
-            if yield_percent is None:
-                raise ValueError("No complete Treasury curve was available on the selected date.")
-        else:
-            yield_percent = None
+                if reference:
+                    source = scenario_debt_source(connection, reference, context.filed_by or context.filing_cutoff)
+                if inputs.spread_bps is not None:
+                    curve = research.treasury_curve(connection, cutoff)
+                    yield_percent = curve[f"{inputs.maturity}_percent"]
+                    if yield_percent is None:
+                        raise ValueError("No complete Treasury curve was available on the selected date.")
         result = calculate_funding_scenario(
-            principal_usd=inputs.principal_usd, repricing_share=inputs.repricing_share,
+            principal_usd=str(source.amount_usd) if source else inputs.principal_usd, repricing_share=inputs.repricing_share,
             shock_bps=inputs.shock_bps, horizon_years=inputs.horizon_years,
             reference_yield_percent=yield_percent, spread_bps=inputs.spread_bps,
         )
@@ -486,4 +596,4 @@ def funding_scenario(inputs: ScenarioInputs, selected=Depends(selection)):
             for shock in (result.shock_bps - 50, result.shock_bps, result.shock_bps + 50)
         ]
     return {"context": context, "curve": curve, "reference_maturity": inputs.maturity if curve else None,
-            "sensitivity": sensitivity, **result.to_dict()}
+            "sensitivity": sensitivity, "maturity_source": source, **result.to_dict()}

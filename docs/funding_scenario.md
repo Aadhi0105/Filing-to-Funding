@@ -16,6 +16,14 @@ Incremental interest = repricing principal × (annual shock in basis points ÷ 1
 
 Positive incremental interest means an increase in interest expense. A negative result means a decrease. The calculation uses simple interest with the same repricing principal and shock throughout the horizon. It assumes unhedged debt with no amortization, fees, tax effects, or staggered repricing.
 
+## Model a published debt maturity
+
+In Company Explorer, open **Debt & revolvers**, expand **View maturity amounts and citations**, and choose **Model refinancing** for an eligible year. Funding Scenarios loads the published amount and links directly to its SEC source. Use **Share repricing** for the fraction you want to refinance. The rate shock and interest horizon remain assumptions you enter. An interest horizon of one year models a full year after refinancing, independently of when the maturity occurs.
+
+Scenario links use positive, single-year buckets beginning after the selected filing cutoff. The eligibility check excludes combined thereafter buckets, selected instruments from an incomplete annual schedule, and schedules with unresolved reconciliation. A. O. Smith’s disclosed annual buckets remain eligible where they meet the date rule. The calculator checks the selected dataset and accession and resolves the principal from the published data again on submission. The export carries the issuer, maturity year, reporting scope, accession, and SEC source alongside the scenario assumptions. Use **Use manual principal** to return to an amount you supply.
+
+For example, the [ITW FY2027 bucket](http://127.0.0.1:3000/funding?mode=platform_snapshot&dataset_version=v0005&debt_cik=0000049826&debt_accession=0000049826-26-000008&debt_year=2027&debt_version=v0005) in local v0005 is **$1.467 billion**. At a 25% repricing share and a 100 bp increase for one year, illustrative incremental interest is **$3,667,500**.
+
 ## Run the documented example
 
 From the repository root, run:

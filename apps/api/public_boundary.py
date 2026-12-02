@@ -9,6 +9,8 @@ from starlette.datastructures import MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from apps.api.filing_assistant import ASSISTANT_PATH
+
 MAX_BODY_BYTES = 4096
 MAX_QUERY_BYTES = 2048
 MAX_PATH_CHARS = 512
@@ -124,7 +126,7 @@ class PublicBoundary:
             response = JSONResponse({"detail": detail}, status_code=status, headers=headers)
             await response(scope, receive, secure_send)
 
-        expects_json = scope["method"] == "POST" and scope["path"] == FUNDING_SCENARIO_PATH
+        expects_json = scope["method"] == "POST" and scope["path"] in (FUNDING_SCENARIO_PATH, ASSISTANT_PATH)
         try:
             check_request(scope, expects_json)
         except RejectedRequest as error:
