@@ -2,11 +2,11 @@
 
 This walkthrough is for a recruiter or interviewer. Open the five linked views in advance for a live presentation, or follow them in order for a self-guided demo. [Portfolio case study](portfolio_case_study.md) · [Technical evidence](technical_evidence.md)
 
-## 0:00–0:25 · Show the six-company overview
+## 0:00–0:25 · Show the ten-company overview
 
-Open Overview on platform snapshot `v0004`. Point to the six company cards and the dataset version. [Open Overview](https://filing-to-funding.vercel.app/overview?mode=platform_snapshot&dataset_version=v0004)
+Open Overview on `v0006`. Point to the ten company cards and the dataset version. [Open Overview](https://filing-to-funding.vercel.app/overview)
 
-> Filing-to-Funding brings liquidity and cash-flow analysis for six U.S. industrial companies into one dashboard. You can select a filing cutoff to see what had been disclosed by that date, or replay a published snapshot.
+> Filing-to-Funding brings liquidity and cash-flow analysis for ten U.S. industrial companies into one dashboard. You can select a filing cutoff to see what had been disclosed by that date, or replay a published snapshot.
 
 ## 0:25–1:00 · Explain Dover’s scope change
 
@@ -28,6 +28,6 @@ Open Funding Scenarios. Use **100000000** principal, **0.25** share repricing, a
 
 ## 2:15–3:00 · Replay an archive and close
 
-Open Overview on `v0003` and show its three companies. Use the **Published dataset** selector to return to `v0004` and its six companies. Close on Overview. [Open the archived v0003 Overview](https://filing-to-funding.vercel.app/overview?mode=platform_snapshot&dataset_version=v0003) · [Recovery rehearsal evidence](performance_and_release_readiness.md#hosted-sign-off)
+Open Overview on `v0004` and show its six companies. Use the **Published dataset** selector to return to `v0006` and its ten companies. Close on Overview. [Open the archived v0004 Overview](https://filing-to-funding.vercel.app/overview?mode=platform_snapshot&dataset_version=v0004) · [Hosted recovery evidence](peer_public_release.md#backup-and-rollback)
 
-> The older snapshot still reproduces the three-company release. In a separate recovery rehearsal, the serving API stayed on the last verified snapshot while the restored datasets and rollback were tested. The case study links to the filings, and the repository documents the setup and test results.
+> The older snapshot still reproduces the six-company release. In a separate recovery rehearsal, the serving API stayed on the last verified snapshot while the restored datasets and rollback were tested. The case study links to the filings, and the repository documents the setup and test results.

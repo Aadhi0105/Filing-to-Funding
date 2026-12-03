@@ -33,7 +33,7 @@ curl -fsS http://127.0.0.1:3000/api/v1/datasets
 npm --prefix apps/web run typecheck
 ```
 
-The release verified here returned active version `v0004` and displayed six companies. Stop the server with Ctrl+C. [Public Overview](https://filing-to-funding.vercel.app/overview)
+The live API now returns active version `v0006` with ten companies. Stop the server with Ctrl+C. [Public Overview](https://filing-to-funding.vercel.app/overview)
 
 ## Reproduce the PostgreSQL pilot
 

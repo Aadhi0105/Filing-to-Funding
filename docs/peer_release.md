@@ -1,6 +1,6 @@
 # G8.4 local ten-company release
 
-Published and activated **v0006** in the local dataset catalog on **3 December 2026**. The release adds Flowserve, Hubbell, Ingersoll Rand, and Xylem to the original six companies. It retains the **19 November 2026** New York filing cutoff and Treasury window, as well as all eight previously reviewed debt notes. The public demo uses its separate hosted release. [Peer evidence and accounting review](peer_expansion_qualification.md) · [Live demo release](performance_and_release_readiness.md#phase-51-production-release)
+Published and activated **v0006** in the local dataset catalog on **3 December 2026**. The release adds Flowserve, Hubbell, Ingersoll Rand, and Xylem to the original six companies. It retains the **19 November 2026** New York filing cutoff and Treasury window, as well as all eight previously reviewed debt notes. The hosted rollout is documented in the public release record. [Peer evidence and accounting review](peer_expansion_qualification.md) · [Live demo release](peer_public_release.md) · [Private hosted rehearsal](peer_hosted_rehearsal.md)
 
 | Coverage | v0005 | v0006 |
 | --- | ---: | ---: |
