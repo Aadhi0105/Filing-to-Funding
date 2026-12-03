@@ -14,10 +14,25 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 import psycopg
+from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from pipelines import refresh_dataset
+from pipelines import backfill_sec, expand_cohort, qualify_peers, refresh_dataset
 from pipelines.sec_http import ACCESS_BLOCKS, BLOCK_COOLDOWN, EdgarDownloadError
+
+
+CATALOG_SCHEMAS = ("ftf_release", "ftf_release_drill")
+
+
+def select_issuers(record):
+    original = backfill_sec.ISSUERS
+    six = (*original, *expand_cohort.ISSUERS)
+    ten = (*six, *qualify_peers.ISSUERS)
+    cohorts = {len(group): group for group in (original, six, ten)}
+    count = record["row_counts"]["issuers"]
+    if count not in cohorts:
+        raise ValueError("Unsupported reviewed SEC issuer cohort")
+    return cohorts[count]
 
 
 def connect():
@@ -34,11 +49,12 @@ def connect():
     )
 
 
-def acquire(simulate_failure):
+def acquire(simulate_failure, catalog_schema):
+    table = sql.Identifier(catalog_schema, 'state')
     with connect() as connection:
         connection.execute("SET LOCAL statement_timeout = '8s'")
         row = connection.execute(
-            "SELECT catalog, refresh_status->'sources' FROM ftf_release.state WHERE singleton FOR UPDATE"
+            sql.SQL("SELECT catalog, refresh_status->'sources' FROM {} WHERE singleton FOR UPDATE").format(table)
         ).fetchone()
         if row is None:
             raise ValueError("No reviewed release is available")
@@ -60,13 +76,15 @@ def acquire(simulate_failure):
             "last_success_at": previous.get("last_success_at"), "result": "running",
         }
         connection.execute(
-            "UPDATE ftf_release.state SET refresh_status = jsonb_set(refresh_status, '{sources}', %s) WHERE singleton",
+            sql.SQL("UPDATE {} SET refresh_status = jsonb_set(refresh_status, '{{sources}}', %s) WHERE singleton")
+            .format(table),
             [Jsonb(attempt)],
         )
         return catalog, attempt
 
 
-def finish(attempt, result, **evidence):
+def finish(attempt, result, catalog_schema, **evidence):
+    table = sql.Identifier(catalog_schema, 'state')
     completed = refresh_dataset.now().isoformat()
     status = dict(attempt, result=result, finished_at=completed, **evidence)
     if result != "failed":
@@ -74,8 +92,8 @@ def finish(attempt, result, **evidence):
     with connect() as connection:
         connection.execute("SET LOCAL statement_timeout = '8s'")
         changed = connection.execute(
-            """UPDATE ftf_release.state SET refresh_status = jsonb_set(refresh_status, '{sources}', %s)
-               WHERE singleton AND refresh_status #>> '{sources,run_id}' = %s""",
+            sql.SQL("""UPDATE {} SET refresh_status = jsonb_set(refresh_status, '{{sources}}', %s)
+                       WHERE singleton AND refresh_status #>> '{{sources,run_id}}' = %s""").format(table),
             (Jsonb(status), attempt["run_id"]),
         ).rowcount
         if changed != 1:
@@ -114,39 +132,53 @@ class CloudArchive:
         return {"sha256": digest, "storage_key": key, "byte_count": len(content)}
 
 
-def check(simulate_failure=False):
-    claim = acquire(simulate_failure)
+def check(simulate_failure=False, *, catalog_schema=CATALOG_SCHEMAS[0]):
+    if catalog_schema not in CATALOG_SCHEMAS:
+        raise ValueError("Unknown hosted catalog")
+    claim = acquire(simulate_failure, catalog_schema)
     if claim is None:
         return
     catalog, attempt = claim
     run_id = attempt["run_id"]
     active = catalog["active_version"]
     refresh_dataset.emit("refresh_started", channel="sources", run_id=run_id, active_version=active)
+    step = "prepare"
     try:
         if simulate_failure:
             raise ValueError("Source-check failure drill")
         newest = catalog["versions"][-1]
         archive = CloudArchive()
-        sec, count = refresh_dataset.check_sec(date.fromisoformat(newest["sec_filing_cutoff"]), archive=archive.payload)
+        step = "sec"
+        issuers = select_issuers(newest)
+        sec, count = refresh_dataset.check_sec(date.fromisoformat(newest["sec_filing_cutoff"]),
+                                               issuers=issuers, archive=archive.payload)
+        step = "treasury"
         cutoff = date.fromisoformat(newest["treasury_window"][1])
         with TemporaryDirectory(prefix="ftf-treasury-") as temp:
             treasury, latest = refresh_dataset.check_treasury(Path(temp), cutoff, archive=archive.payload)
+        step = "archive"
         archive.upload(
             f"sources/checks/{run_id}.json",
             json.dumps({"reviewed_version": newest["version"], "sec": sec, "treasury": treasury}).encode(),
             "application/json",
         )
         result = "review_required" if count or latest > cutoff else "ok"
-        fields = {"active_version": active, "new_sec_filings": count, "treasury_latest": latest.isoformat()}
-        finish(attempt, result, **fields)
+        fields = {"active_version": active, "new_sec_filings": count, "treasury_latest": latest.isoformat(),
+                  "sec_issuers_checked": len(sec)}
+        step = "record"
+        finish(attempt, result, catalog_schema, **fields)
     except Exception as error:
-        status = error.status if isinstance(error, EdgarDownloadError) else None
+        fields = {"failed_step": step, "sec_http_status": (
+            error.status if isinstance(error, EdgarDownloadError) else None
+        )}
+        if isinstance(error, refresh_dataset.TreasuryDownloadError):
+            fields.update(treasury_http_status=error.status, treasury_curl_exit=error.exit_code)
         try:
-            finish(attempt, "failed", active_version=active, sec_http_status=status)
+            finish(attempt, "failed", catalog_schema, active_version=active, **fields)
         finally:
             refresh_dataset.emit(
                 "refresh_failed", "ERROR", channel="sources", run_id=run_id, active_version=active,
-                error_type=type(error).__name__, sec_http_status=status, drill=simulate_failure,
+                error_type=type(error).__name__, drill=simulate_failure, **fields,
             )
         raise RuntimeError("Hosted source check failed") from None
     refresh_dataset.emit(
@@ -158,11 +190,13 @@ def check(simulate_failure=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--simulate-failure", action="store_true", help="Exercise monitoring without contacting a source")
+    parser.add_argument("--catalog-schema", choices=CATALOG_SCHEMAS, default=CATALOG_SCHEMAS[0],
+                        help="Select the live catalog or the isolated rehearsal catalog")
     args = parser.parse_args()
     contact_file = os.environ.get("FILING_SEC_CONTACT_FILE")
     if contact_file:
         os.environ["SEC_CONTACT_EMAIL"] = Path(contact_file).read_text(encoding="ascii").strip()
-    check(args.simulate_failure)
+    check(args.simulate_failure, catalog_schema=args.catalog_schema)
 
 
 if __name__ == "__main__":

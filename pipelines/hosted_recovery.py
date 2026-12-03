@@ -79,7 +79,9 @@ def restore(working, backup, catalog):
             if json.loads(counts) != record["row_counts"] or details["snapshot_id"] != record["snapshot_id"]:
                 raise ValueError(f"Recovered identity or counts differ for {record['version']}")
             checks = ["filing_revisions", "treasury_history", "fiscal_period_metrics"]
-            if "cohort" in details["input_hashes"]:
+            if "peer_expansion" in details["input_hashes"]:
+                checks += ["peer_expansion", "sec_statement_conflicts"]
+            elif "cohort" in details["input_hashes"]:
                 checks += ["cohort_expansion", "sec_statement_conflicts"]
             for check in checks:
                 subprocess.run([*psql, "-q", "-f", f"database/tests/{check}.sql"], check=True, stdout=subprocess.DEVNULL)

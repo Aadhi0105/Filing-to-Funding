@@ -1,6 +1,8 @@
 """Check source coverage, refresh reviewed data, and recover local snapshots."""
 
 import argparse
+import csv
+import io
 import json
 import re
 import shutil
@@ -8,6 +10,7 @@ import signal
 import subprocess
 import sys
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -24,6 +27,8 @@ EASTERN = ZoneInfo("America/New_York")
 COVERAGE_LIMIT_DAYS = 5
 CHECK_LIMIT = timedelta(hours=36)
 RUN_LIMIT = timedelta(minutes=15)
+TREASURY_CSV_ARCHIVE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives"
+TREASURY_CSV_FIELDS = {24: "2 Yr", 60: "5 Yr", 120: "10 Yr"}
 
 
 def now():
@@ -136,6 +141,37 @@ def check_sec(cutoff, *, issuers=(*backfill_sec.ISSUERS, *expand_cohort.ISSUERS)
     return captures, len(later)
 
 
+class TreasuryDownloadError(ValueError):
+    def __init__(self, status, exit_code):
+        self.status = status
+        self.exit_code = exit_code
+        super().__init__(f"Treasury download failed (HTTP {status}, curl exit {exit_code})")
+
+
+def treasury_csv_curves(payload):
+    rows = csv.DictReader(io.StringIO(payload.decode("utf-8-sig"), newline=""), strict=True)
+    columns = rows.fieldnames
+    if not columns or len(columns) != len(set(columns)) or not {"Date", *TREASURY_CSV_FIELDS.values()} <= set(columns):
+        raise ValueError("Expected the Treasury daily par yield CSV schema")
+    curves = {}
+    for row in rows:
+        if None in row or None in row.values():
+            raise ValueError("Incomplete Treasury CSV record")
+        day = datetime.strptime(row["Date"], "%m/%d/%Y").date()
+        if day in curves:
+            raise ValueError(f"Treasury feed repeated {day}")
+        rates = {}
+        for maturity, field in TREASURY_CSV_FIELDS.items():
+            value = row[field]
+            if not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", value):
+                raise ValueError(f"Invalid Treasury yield for {day} / {maturity} months")
+            rates[maturity] = Decimal(value)
+        curves[day] = rates
+    if not curves:
+        raise ValueError("The Treasury feed contains no observation dates")
+    return curves
+
+
 def check_treasury(directory, cutoff, *, archive=archive_payload):
     today = now().astimezone(EASTERN).date()
     if not 0 <= today.year - cutoff.year <= 1:
@@ -143,25 +179,31 @@ def check_treasury(directory, cutoff, *, archive=archive_payload):
     captures = []
     newest = None
     for year in range(cutoff.year, today.year + 1):
-        url = treasury_history.annual_url(year)
+        url = f"{TREASURY_CSV_ARCHIVE}/par-yield-curve-rates-{year}.csv"
         with TemporaryDirectory(prefix=".treasury-", dir=directory) as temp:
-            body = Path(temp) / "response.xml"
-            subprocess.run([
+            body = Path(temp) / "response.csv"
+            response = subprocess.run([
                 "curl", "--disable", "--silent", "--show-error", "--fail", "--proto", "=https",
                 "--connect-timeout", "10", "--max-time", "35", "--retry", "1", "--retry-max-time", "40",
-                "--max-filesize", str(treasury_history.MAX_BYTES), "--output", str(body), "--", url,
-            ], check=True, capture_output=True)
+                "--max-filesize", str(treasury_history.MAX_BYTES), "--output", str(body),
+                "--write-out", "%{http_code}", "--", url,
+            ], capture_output=True, text=True)
+            if response.returncode:
+                status = response.stdout if re.fullmatch(r"[1-5][0-9]{2}", response.stdout) else None
+                raise TreasuryDownloadError(status, response.returncode)
             retrieved_at = now().isoformat()
             content = body.read_bytes()
         if not content or len(content) > treasury_history.MAX_BYTES:
             raise ValueError("Unexpected Treasury response size")
-        curves = treasury_history.treasury_curves(content)
+        curves = treasury_csv_curves(content)
+        if cutoff.year == year and cutoff not in curves:
+            raise ValueError("Treasury feed does not contain the published coverage date")
         if any(day.year != year or day > today for day in curves):
             raise ValueError("Treasury response has an invalid observation date")
         latest = max(curves)
         newest = max(newest, latest) if newest else latest
         captures.append({"year": year, "source_url": url, "retrieved_at": retrieved_at,
-                         **archive(content, "xml")})
+                         **archive(content, "csv")})
     if newest < cutoff:
         raise ValueError("Treasury feed does not reach the published coverage date")
     return captures, newest

@@ -1,6 +1,6 @@
 # Filing-to-Funding technical evidence
 
-The public release combines historical SEC filing analysis, peer comparisons, and a Treasury-based funding scenario for six U.S. industrial companies. The verified release uses snapshot `v0004`, with SEC and Treasury coverage through 19 November 2026. It contains 160 filing records, 1,133 qualified statement observations, and 5,166 Treasury yields across 1,722 observation dates. [Live app](https://filing-to-funding.vercel.app/overview) · [Portfolio case study](portfolio_case_study.md) · [Reproduce locally](reproduce_locally.md) · [Cohort validation](local_release_validation.md)
+The initial public release combined historical SEC filing analysis, peer comparisons, and a Treasury-based funding scenario for six U.S. industrial companies. That release used snapshot `v0004`, with SEC and Treasury coverage through 19 November 2026. It contains 160 filing records, 1,133 qualified statement observations, and 5,166 Treasury yields across 1,722 observation dates. [Live app](https://filing-to-funding.vercel.app/overview) · [Portfolio case study](portfolio_case_study.md) · [Reproduce locally](reproduce_locally.md) · [Cohort validation](local_release_validation.md) · [Current ten-company public release](peer_public_release.md)
 
 ## Hosted architecture
 

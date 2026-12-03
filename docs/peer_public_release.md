@@ -1,0 +1,13 @@
+# Public ten-company release
+
+Filing-to-Funding activated **v0006** in the public demo on **4 December 2026 at 01:35 IST**. The public frontend uses Cloud Run revision `ftf-api-production-00002-rew`. The release adds Flowserve, Hubbell, Ingersoll Rand, and Xylem. It serves **10 companies**, **268 SEC filings**, and **2,192 qualified statement observations**. The reviewed SEC and Treasury cutoff is **19 November 2026**. [Public Overview](https://filing-to-funding.vercel.app/overview) · [Live dataset status](https://filing-to-funding.vercel.app/api/v1/datasets)
+
+## Backup and rollback
+
+- The private Cloud Storage backup contains the exact hosted catalog and five versioned archives. A fresh Cloud Run recovery job restored `v0004` and `v0006` into scratch PostgreSQL, matched the published counts, and passed the expanded-peer, filing, Treasury, and reviewed debt checks. The `v0006` backup is under `backups/v0006-1f0f15a0250e6b67/`. [Hosted recovery execution](https://console.cloud.google.com/run/jobs/executions/details/us-east4/filing-to-funding-recovery-g84-r2r2m?project=541217278254)
+- The isolated hosted catalog switched from `v0006` (ten companies) to `v0004` (six), then back to `v0006`. The inactive version replayed at both steps and a stale pin returned HTTP 409. The first private rollback probe timed out while Cloud Run was starting. The longer probe passed both directions. [Private rehearsal](peer_hosted_rehearsal.md)
+- The new production revision served the existing public `v0004` catalog before the switch. The catalog then activated `v0006` in one transaction. `v0004` and the earlier hosted snapshots remain selectable. [Replay v0004](https://filing-to-funding.vercel.app/overview?mode=platform_snapshot&dataset_version=v0004)
+
+The live API returned all ten issuers and the original SEC citations for the four new peers. It verified their reported Q3 free cash flow, the Xylem export, and the expected blank quarterly cash ratio for Flowserve. IAM denied a direct anonymous request to the Cloud Run service. [Peer methodology](peer_expansion_qualification.md) · [Public peer comparison](https://filing-to-funding.vercel.app/peers)
+
+Chrome displayed ten company cards in the latest Overview and ten rows in Peer Comparison. Replaying `v0004` displayed its six-company Overview. The production source-check job succeeded for all ten SEC issuers, found zero newer SEC filings, and flagged Treasury observations through **2 December 2026** for review. [Production source-check execution](https://console.cloud.google.com/run/jobs/executions/details/us-east4/filing-to-funding-refresh-f9nr5?project=541217278254)
