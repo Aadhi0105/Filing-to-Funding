@@ -1,6 +1,6 @@
 # Local dataset publication
 
-Each publication is a restorable PostgreSQL snapshot of the three-company correctness dataset. Its coverage follows the reviewed SEC filing inventory through November 19, 2026, and the reviewed 2-, 5-, and 10-year Treasury history from January 1, 2020, through November 19, 2026.
+Each publication is a restorable PostgreSQL snapshot of the reviewed dataset at that version. The active local v0006 archive covers ten companies. [G8.4 publication](peer_release.md) Its coverage follows the reviewed SEC filing inventory through November 19, 2026, and the reviewed 2-, 5-, and 10-year Treasury history from January 1, 2020, through November 19, 2026.
 
 **Filed by date** applies the SEC disclosure cutoff to the facts and calculation inputs inside a dataset. **Platform snapshot** restores what Filing-to-Funding actually published, including the source captures and accounting SQL available to the platform at that publication. A later Treasury archive can contain earlier observations. Its retrieval timestamp records when the platform obtained that archive.
 
@@ -14,7 +14,7 @@ python3 -B -m pipelines.publish_dataset publish --treasury-manifest .local/treas
 python3 -B -m pipelines.publish_dataset restore --version v0001 --database ftf_replay_v0001
 ```
 
-The publish example uses the same captures as active `v0003`. The publisher reports `already_active` when the input captures and methodology match the active snapshot. Updated methodology builds a fresh candidate. For a new candidate supply the applicable `--sec-manifest`, `--statement-manifest`, and `--treasury-manifest` paths. Omitted flags use the initial archived captures documented in the [SEC backfill](sec_backfill.md), [filing qualification](historical_correctness.md), and [Treasury backfill](treasury_history.md) guides. Publishing rebuilds from those archives and the checked-out methodology. An older capture is rejected once a newer version is active.
+The publish example uses the original v0003 captures. Use the reviewed G8.4 workflow for the ten-company candidate. The publisher reports `already_active` when the input captures and methodology match the active snapshot. Updated methodology builds a fresh candidate. For a new candidate supply the applicable `--sec-manifest`, `--statement-manifest`, and `--treasury-manifest` paths. Omitted flags use the initial archived captures documented in the [SEC backfill](sec_backfill.md), [filing qualification](historical_correctness.md), and [Treasury backfill](treasury_history.md) guides. Publishing rebuilds from those archives and the checked-out methodology. An older capture is rejected once a newer version is active.
 
 Restore requires a new database name. Omit `--version` to choose the active snapshot. Connect to the named database to query the restored version.
 

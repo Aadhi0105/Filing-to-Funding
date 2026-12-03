@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("navigates the six-company views and retains a pinned cutoff", async ({ page }) => {
+test("navigates the research views and retains a pinned cutoff", async ({ page }) => {
   await page.goto("/overview?mode=filed_by&filed_by=2026-11-19");
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(6);
+  const companies = await (await page.request.get("/api/v1/companies")).json();
+  await expect(page.getByRole("article")).toHaveCount(companies.companies.length);
   await page.getByRole("link", { name: "Peer Comparison" }).click();
   await expect(page).toHaveURL(/filed_by=2026-11-19/);
   await expect(page.getByRole("row", { name: /DOV/ })).toContainText("Different reporting basis");

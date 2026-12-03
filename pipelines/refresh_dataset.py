@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from pipelines import backfill_sec, expand_cohort, treasury_history
+from pipelines import backfill_sec, expand_cohort, qualify_peers, treasury_history
 from pipelines import publish_dataset as publication
 from pipelines.load_pilot import archive_payload
 from pipelines.sec_http import download_edgar, sec_contact
@@ -110,11 +110,11 @@ def run_attempt(directory, channel, operation):
         return attempt
 
 
-def check_sec(cutoff, *, archive=archive_payload):
+def check_sec(cutoff, *, issuers=(*backfill_sec.ISSUERS, *expand_cohort.ISSUERS), archive=archive_payload):
     contact = sec_contact()
     captures = []
     later = set()
-    for cik, *_ in (*backfill_sec.ISSUERS, *expand_cohort.ISSUERS):
+    for cik, *_ in issuers:
         url = backfill_sec.endpoint(cik, "sec_submissions")
         content, retrieved_at = download_edgar(url, contact, backfill_sec.MAX_BYTES)
         document = json.loads(content)
@@ -173,7 +173,11 @@ def check_sources(directory):
         newest = publication.read_catalog(directory)["versions"][-1]
         sec_cutoff = date.fromisoformat(newest["sec_filing_cutoff"])
         treasury_end = date.fromisoformat(newest["treasury_window"][1])
-        sec, pending = check_sec(sec_cutoff)
+        _, details = publication.snapshot_details(directory, newest["snapshot_id"])
+        issuers = (*backfill_sec.ISSUERS, *expand_cohort.ISSUERS)
+        if "peer_expansion" in details["input_hashes"]:
+            issuers += qualify_peers.ISSUERS
+        sec, pending = check_sec(sec_cutoff, issuers=issuers)
         treasury, latest = check_treasury(directory, treasury_end)
         publication.write_json(directory / "latest-source-check.json", {
             "reviewed_version": newest["version"], "sec": sec, "treasury": treasury,

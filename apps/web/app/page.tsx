@@ -55,6 +55,10 @@ const scopeLabels: Record<string, string> = {
   rok_sensia_transition_year: "Consolidated · Sensia transition",
   rok_before_sensia_transition: "Consolidated · before Sensia transition",
 };
+const basisLabels: Record<string, string> = {
+  consolidated: "Consolidated",
+  continuing_operations: "Continuing operations",
+};
 const statusLabels: Record<string, string> = {
   available: "Available",
   unsupported_by_snapshot: "Unavailable in this snapshot",
@@ -339,7 +343,7 @@ export default function Explorer() {
                   onClick={() => { setEvidenceMetric(name); document.getElementById("filing-evidence")?.scrollIntoView({ block: "nearest" }); }}>
                   <span>{labelFor(name)}</span>
                   <strong>{displayValue(metric.value, metric.unit, true)}</strong>
-                  <small>{metric.status === "available" ? scopeLabels[metric.scope_key] || metric.reporting_basis : statusLabel(metric.status)}</small>
+                  <small>{metric.status === "available" ? scopeLabels[metric.scope_key] ?? basisLabels[metric.reporting_basis] ?? metric.reporting_basis : statusLabel(metric.status)}</small>
                 </button>;
               })}
             </div>

@@ -28,8 +28,12 @@ class ExplorerAPIIntegration(unittest.TestCase):
     def test_catalog_and_response_contract(self):
         catalog = self.get("datasets")
         self.assertIn(catalog["active_version"], {entry["version"] for entry in catalog["versions"]})
+        original = self.get("companies", mode="platform_snapshot", dataset_version="v0004")
+        six = {"DOV", "ITW", "ROK", "AOS", "IEX", "LECO"}
+        self.assertEqual({item["ticker"] for item in original["companies"]}, six)
         companies = self.get("companies")
-        self.assertEqual({item["ticker"] for item in companies["companies"]}, {"DOV", "ITW", "ROK", "AOS", "IEX", "LECO"})
+        expected = six | {"FLS", "HUBB", "IR", "XYL"} if catalog["active_version"] == "v0006" else six
+        self.assertEqual({item["ticker"] for item in companies["companies"]}, expected)
         contract = self.client.get("/openapi.json").json()
         self.assertIn("text/csv", contract["paths"]["/api/v1/companies/{cik}/export.csv"]["get"]["responses"]["200"]["content"])
         self.assertEqual(self.client.post("/api/v1/companies").status_code, 405)
@@ -73,6 +77,56 @@ class ExplorerAPIIntegration(unittest.TestCase):
                          [metric["value"] or "" for metric in analysis["metrics"]])
         self.assertEqual([row["value"] for row in rows if row["section"] == "free_cash_flow_history"],
                          [point["value"] or "" for point in analysis["series"]])
+
+    def test_expanded_snapshot_preserves_values_filing_boundaries_and_notes(self):
+        catalog = self.get("datasets")
+        if not any(item["version"] == "v0006" for item in catalog["versions"]):
+            self.skipTest("Publish the reviewed peer candidate to exercise replay")
+        snapshot = {"mode": "platform_snapshot", "dataset_version": "v0006"}
+        expected = (
+            ("0000030625", "2026-10-28", "2026-10-27", "126866000"),
+            ("0000048898", "2026-10-28", "2026-10-27", "280400000"),
+            ("0001699150", "2026-10-30", "2026-10-29", "623300000"),
+            ("0001524472", "2026-10-27", "2026-10-26", "242000000"),
+        )
+        for cik, filed, before, value in expected:
+            with self.subTest(cik=cik):
+                endpoint = f"companies/{cik}/analysis"
+                options = {"fiscal_year": 2026, "quarter": 3, "duration": "quarter"}
+                latest = self.get(endpoint, **options, **snapshot)
+                self.assertEqual(self.flow(latest)["value"], value)
+                self.assertEqual(len(self.flow(latest)["source_accessions"]), 2)
+                for source in latest["sources"]:
+                    self.assertEqual(len(source["payload_sha256"]), 64)
+                    self.assertIn("#", source["source_locator"])
+                if catalog["active_version"] == "v0006":
+                    earlier = self.get(endpoint, **options, mode="filed_by", filed_by=before)
+                    eligible = self.get(endpoint, **options, mode="filed_by", filed_by=filed)
+                    self.assertIsNone(self.flow(earlier)["value"])
+                    self.assertEqual(self.flow(eligible)["value"], value)
+                archived = self.client.get(f"/api/v1/{endpoint}", params={
+                    **options, "mode": "platform_snapshot", "dataset_version": "v0005",
+                })
+                self.assertEqual(archived.status_code, 404)
+                if cik == "0000030625":
+                    cash = next(metric for metric in latest["metrics"] if metric["metric"] == "cash_ratio")
+                    self.assertIsNone(cash["value"])
+                    self.assertEqual(cash["status"], "missing_compatible_operands")
+
+        hubb = self.get("companies/0000048898/analysis", **snapshot, fiscal_year=2024, quarter=4)
+        self.assertEqual(self.flow(hubb)["reporting_basis"], "continuing_operations")
+        self.assertIsNone(self.flow(hubb)["value"])
+        ir = self.get("companies/0001699150/analysis", **snapshot, fiscal_year=2021, duration="annual")
+        self.assertEqual((self.flow(ir)["reporting_basis"], self.flow(ir)["value"]),
+                         ("continuing_operations", "563700000"))
+        peers = self.get("peers", **snapshot, period_end="2026-09-30", duration="quarter", metric="free_cash_flow")
+        self.assertEqual(len(peers["rows"]), 10)
+        xylem = next(row for row in peers["rows"] if row["company"]["ticker"] == "XYL")
+        self.assertEqual(xylem["metric"]["value"], "242000000")
+        inherited = self.get("companies/0000049826/debt-notes", **snapshot)
+        self.assertEqual(inherited["status"], "available")
+        new_peer = self.get("companies/0000030625/debt-notes", **snapshot)
+        self.assertEqual(new_peer["status"], "no_reviewed_note_by_cutoff")
 
     def test_reader_role_cannot_write(self):
         _, snapshots = catalog_datasets()

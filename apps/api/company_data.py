@@ -54,7 +54,7 @@ def period_rows(connection, cik, duration: Duration, cutoff):
     }).fetchall()
 
 
-def flow_scope(cik, period):
+def flow_scope(connection, cik, period, cutoff):
     year, end = period["fiscal_year"], period["period_end"]
     if cik == "0000049826":
         return "consolidated", "itw_from_fifo_change" if year >= 2024 else "itw_before_fifo_change"
@@ -62,6 +62,24 @@ def flow_scope(cik, period):
         return "consolidated", "rok_sensia_transition_year" if year >= 2026 else "rok_before_sensia_transition"
     if cik in COHORT_SCOPES:
         return "consolidated", COHORT_SCOPES[cik]
+    if cik in PEER_TICKERS:
+        reported = connection.execute("""
+            SELECT fact.reporting_basis, fact.scope_key
+            FROM core.filings AS filing
+            JOIN core.reported_facts AS fact USING (accession)
+            WHERE filing.cik = %s AND fact.period_end = %s
+              AND fact.taxonomy = 'filing-statement-v1' AND fact.concept = 'operating_cash_flow'
+              AND fact.unit = 'USD' AND fact.dimensions = '{}'::jsonb
+              AND (%s::date IS NULL OR (
+                  filing.filed_on <= %s AND
+                  filing.accepted_at < ((%s::date + 1)::timestamp AT TIME ZONE 'America/New_York')
+              ))
+            ORDER BY filing.filed_on DESC, filing.accepted_at DESC NULLS LAST, filing.accession DESC
+            LIMIT 1
+        """, (cik, end, cutoff, cutoff, cutoff)).fetchone()
+        if reported:
+            return reported["reporting_basis"], reported["scope_key"]
+        return "consolidated", f"{PEER_TICKERS[cik]}_as_reported"
     if year == 2020:
         return "continuing_operations", "dov_2020_continuing_operations"
     if end >= date(2024, 9, 30):
@@ -73,6 +91,8 @@ COHORT_SCOPES = {
     "0000091142": "aos_reviewed", "0000832101": "iex_reviewed", "0000059527": "leco_reviewed",
 }
 
+PEER_TICKERS = {"0000048898": "hubb", "0001699150": "ir", "0001524472": "xyl", "0000030625": "fls"}
+
 FLOW_FN = {
     "annual": ("historical_annual_cash_flow", "period_start", "period_end"),
     "quarter": ("historical_quarter_cash_flow", "quarter_start", "quarter_end"),
@@ -83,12 +103,13 @@ RATIO_UNITS = {"fcf_margin": "fraction", "cash_conversion": "x"}
 
 
 def cash_flow(connection, dataset, cik, period, duration, cutoff):
+    basis, scope = flow_scope(connection, cik, period, cutoff)
+    metadata = {"reporting_basis": basis, "scope_key": scope}
     if duration == "annual" and not dataset.annual_and_revisions:
         return {metric: None for metric in FLOW_METRICS} | {
             "status": "unsupported_by_snapshot", "fact_ids": [], "source_accessions": [],
             "period_start": period["period_start"], "period_end": period["period_end"],
-        }
-    basis, scope = flow_scope(cik, period)
+        } | metadata
     args = [cik, period["fiscal_year"]]
     if duration != "annual":
         args.append(period["quarter"])
@@ -99,11 +120,11 @@ def cash_flow(connection, dataset, cik, period, duration, cutoff):
         SELECT {starts} AS period_start, {ends} AS period_end, operating_cash_flow,
                cash_capex, free_cash_flow, status, fact_ids, source_accessions
         FROM analytics.{name}({parameters})
-    """, args).fetchone()
+    """, args).fetchone() | metadata
 
 
 def selected_metrics(connection, dataset, cik, period, duration, cutoff, flow):
-    basis, scope = flow_scope(cik, period)
+    basis, scope = flow["reporting_basis"], flow["scope_key"]
     result = [{
         "metric": name, "unit": "USD", "value": flow[name], "status": flow["status"],
         "period_start": flow["period_start"], "period_end": flow["period_end"],
@@ -179,11 +200,11 @@ def analysis(dataset: Dataset, cik, duration, cutoff, fiscal_year, quarter):
         series = []
         for period in reversed(periods[position:position + 9]):
             current = flow if period is selected else cash_flow(connection, dataset, cik, period, duration, cutoff)
-            basis, scope = flow_scope(cik, period)
             series.append({
                 **period, "period_start": current["period_start"], "period_end": period["period_end"],
                 "value": current["free_cash_flow"], "status": current["status"],
-                "reporting_basis": basis, "scope_key": scope, "source_accessions": current["source_accessions"],
+                "reporting_basis": current["reporting_basis"], "scope_key": current["scope_key"],
+                "source_accessions": current["source_accessions"],
             })
         metrics = selected_metrics(connection, dataset, cik, selected, duration, cutoff, flow)
         revisions = revision_rows(connection, dataset, cik, selected["period_end"], cutoff)
