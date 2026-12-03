@@ -28,7 +28,8 @@ test("models the chosen maturity share and exports the official source", async (
 });
 
 test("blocks a stale link and restores manual inputs on request", async ({ page }) => {
-  await page.goto("/funding?mode=filed_by&filed_by=2026-02-12&debt_cik=0000049826&debt_accession=0000049826-26-000008&debt_year=2027&debt_version=v0005");
+  const catalog = await (await page.request.get("/api/v1/datasets")).json();
+  await page.goto(`/funding?mode=filed_by&filed_by=2026-02-12&debt_cik=0000049826&debt_accession=0000049826-26-000008&debt_year=2027&debt_version=${catalog.active_version}`);
   await expect(page.getByRole("alert").filter({ hasText: "This maturity bucket is unavailable" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Calculate scenario" })).toBeDisabled();
   await page.getByRole("button", { name: "Use manual principal" }).click();

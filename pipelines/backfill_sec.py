@@ -214,9 +214,9 @@ def filing_rows(cik, document, expected, history=()):
     return rows
 
 
-def financial_facts(document, filings, first_end):
+def financial_facts(document, filings, first_end, *, tags=TAGS):
     taxonomy = document["facts"]["us-gaap"]
-    for tag in sorted(TAGS & taxonomy.keys()):
+    for tag in sorted(tags & taxonomy.keys()):
         for index, observation in enumerate(taxonomy[tag]["units"].get("USD", [])):
             accession = observation["accn"]
             filing = filings.get(accession)
@@ -238,7 +238,7 @@ def financial_facts(document, filings, first_end):
             }
 
 
-def build_batch(sources, issuers=None):
+def build_batch(sources, issuers=None, *, tags=TAGS):
     by_url = {source["source_url"]: source for source in sources}
     if len(by_url) != len(sources):
         raise ValueError("Duplicate EDGAR source URL in the capture")
@@ -268,7 +268,7 @@ def build_batch(sources, issuers=None):
             history.append((url, columns, bounds))
             archived.append(source)
         inventory = filing_rows(cik, submissions, expected, history)
-        observations = list(financial_facts(company_facts, inventory, min(expected)))
+        observations = list(financial_facts(company_facts, inventory, min(expected), tags=tags))
         batch.append({
             "cik": cik, "ticker": ticker, "legal_name": legal_name,
             "sources": archived, "periods": list(expected.values()),
@@ -279,7 +279,7 @@ def build_batch(sources, issuers=None):
     return batch
 
 
-def load_batch(batch, database):
+def load_batch(batch, database, *, psql=None):
     script = io.StringIO()
     script.write("BEGIN;\nCREATE TEMP TABLE edgar_input (document jsonb NOT NULL);\n")
     script.write("COPY edgar_input FROM STDIN WITH (FORMAT csv);\n")
@@ -287,7 +287,7 @@ def load_batch(batch, database):
     script.write("\\.\n")
     script.write((ROOT / "database/backfill_sec.sql").read_text())
     subprocess.run(
-        [*compose_psql()[:-1], database, "-X", "-v", "ON_ERROR_STOP=1"],
+        psql if psql is not None else [*compose_psql()[:-1], database, "-X", "-v", "ON_ERROR_STOP=1"],
         cwd=ROOT, input=script.getvalue(), text=True, check=True,
     )
 

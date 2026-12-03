@@ -1,4 +1,4 @@
-"""Release checks for the six-company research views."""
+"""Release checks for the company research views."""
 
 import os
 import unittest
@@ -22,7 +22,9 @@ class ResearchAPIIntegration(unittest.TestCase):
     def test_overview_preserves_archive_membership_and_temporal_notes(self):
         current = self.get("/overview")
         rows = {row["company"]["ticker"]: row for row in current["rows"]}
-        self.assertEqual(set(rows), {"AOS", "DOV", "IEX", "ITW", "LECO", "ROK"})
+        six = {"AOS", "DOV", "IEX", "ITW", "LECO", "ROK"}
+        expected = six | {"FLS", "HUBB", "IR", "XYL"} if current["context"]["dataset_version"] == "v0006" else six
+        self.assertEqual(set(rows), expected)
         self.assertEqual(next(metric["value"] for metric in rows["AOS"]["metrics"]
                               if metric["metric"] == "free_cash_flow"), "162900000")
         archived = self.get("/overview", mode="platform_snapshot", dataset_version="v0003")
@@ -79,7 +81,7 @@ class ResearchAPIIntegration(unittest.TestCase):
         self.assertEqual(self.client.get("/funding/curve", params={"curve_date": "2026-11-20"}).status_code, 422)
 
 
-    def test_all_six_overview_metrics_resolve_to_explorer_evidence(self):
+    def test_all_overview_metrics_resolve_to_explorer_evidence(self):
         overview = self.get("/overview", mode="filed_by", filed_by="2026-11-19")
         self.assertEqual(overview["context"]["cutoff_timezone"], "America/New_York")
         for summary in overview["rows"]:

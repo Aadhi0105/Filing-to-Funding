@@ -60,21 +60,26 @@ class PublishedDebtNotesIntegration(unittest.TestCase):
         self.assertEqual(answer["evidence_version"], "g7.1-annual-debt")
         self.assertIn("$2,466,000,000", answer["message"])
 
+    def get_active_version(self):
+        return self.client.get("/datasets").raise_for_status().json()["active_version"]
+
     def test_linked_scenario_uses_verified_principal_and_provenance(self):
         reference = {"cik": "0000049826", "accession": "0000049826-26-000008",
                      "fiscal_year": 2027, "dataset_version": "v0005"}
         terms = {"repricing_share": "0.25", "shock_bps": "100", "horizon_years": "1"}
         request = {**terms, "maturity_source": reference}
-        result = self.client.post("/funding/scenario", json=request).raise_for_status().json()
+        snapshot = {"mode": "platform_snapshot", "dataset_version": "v0005"}
+        result = self.client.post("/funding/scenario", params=snapshot, json=request).raise_for_status().json()
         self.assertEqual((result["inputs"]["principal_usd"], result["incremental_interest_usd"]),
                          ("1467000000", "3667500"))
         self.assertEqual(result["maturity_source"]["filed_on"], "2026-02-13")
         self.assertTrue(result["maturity_source"]["url"].endswith("#f-1131"))
 
         scenarios = (
-            ({}, {**request, "principal_usd": "1"}, 422),
-            ({}, terms, 422),
-            ({"mode": "filed_by", "filed_by": "2026-02-12"}, request, 409),
+            (snapshot, {**request, "principal_usd": "1"}, 422),
+            (snapshot, terms, 422),
+            ({"mode": "filed_by", "filed_by": "2026-02-12"},
+             {**request, "maturity_source": {**reference, "dataset_version": self.get_active_version()}}, 409),
             ({"mode": "platform_snapshot", "dataset_version": "v0004"}, request, 409),
             ({}, {**terms, "maturity_source": {**reference, "dataset_version": "v0004"}}, 409),
         )
@@ -92,8 +97,9 @@ class PublishedDebtNotesIntegration(unittest.TestCase):
         )
         for cik, accession, year in cases:
             with self.subTest(cik=cik, year=year):
-                self.assertNotIn(year, self.get_note(cik)["scenario_eligible_years"])
-                response = self.client.post("/funding/scenario", json={
+                snapshot = {"mode": "platform_snapshot", "dataset_version": "v0005"}
+                self.assertNotIn(year, self.get_note(cik, **snapshot)["scenario_eligible_years"])
+                response = self.client.post("/funding/scenario", params=snapshot, json={
                     "repricing_share": "0.25", "shock_bps": "100", "horizon_years": "1",
                     "maturity_source": {"cik": cik, "accession": accession, "fiscal_year": year,
                                         "dataset_version": "v0005"},

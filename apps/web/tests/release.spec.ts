@@ -21,7 +21,8 @@ test("keeps verified financial data visible when the source check fails", async 
     } } });
   });
   await page.goto("/overview");
-  const notice = page.getByRole("status").filter({ hasText: /Showing verified dataset v0004/ });
+  const catalog = await (await page.request.get("/api/v1/datasets")).json();
+  const notice = page.getByRole("status").filter({ hasText: `Showing verified dataset ${catalog.active_version}` });
   await expect(notice).toContainText("The last source check failed.");
   await expect(notice).toContainText("Treasury coverage ends Nov 19, 2026.");
   await expect(page.getByRole("article").filter({ hasText: "A. O. Smith" })).toContainText("$162.9M");
@@ -35,7 +36,8 @@ test("exports the same overview, peer, and filing rows with the selected cutoff"
   await page.goto(`/overview?${filedBy}`);
   await expect(page.getByRole("article").filter({ hasText: "A. O. Smith" })).toContainText("$162.9M");
   const overview = await exportRows(page);
-  expect(overview).toHaveLength(18);
+  const companies = await (await page.request.get("/api/v1/companies")).json();
+  expect(overview).toHaveLength(companies.companies.length * 3);
   expect(overview.find((row) => row.ticker === "AOS" && row.metric === "free_cash_flow")).toMatchObject({
     value: "162900000", unit: "USD", status: "available", period_end: "2026-09-30",
     mode: "filed_by", filed_by: "2026-11-19",
@@ -118,6 +120,7 @@ test("shows an explicit error and recovers after the selected snapshot can be re
   await expect(page.getByRole("button", { name: "Export CSV" })).toHaveCount(0);
   await page.unroute(overview);
   await page.reload();
-  await expect(page.getByRole("article")).toHaveCount(6);
+  const companies = await (await page.request.get("/api/v1/companies")).json();
+  await expect(page.getByRole("article")).toHaveCount(companies.companies.length);
   await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
 });

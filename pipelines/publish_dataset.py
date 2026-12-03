@@ -35,6 +35,8 @@ IMPORTS = {
     "treasury": ("pipelines.treasury_history", "treasury.json"),
 }
 COHORT_FILENAME = "cohort.json"
+PEER_FILENAME = "peer-candidate.json"
+PEER_CHECKS = ("sec_statement_conflicts", "peer_expansion", "filing_revisions", debt.CHECK)
 COHORT_CHECKS = ("sec_statement_conflicts", "cohort_expansion")
 COUNTS_SQL = """
 SELECT json_build_object(
@@ -92,6 +94,23 @@ def methodology():
     return {path.relative_to(ROOT).as_posix(): file_digest(path) for path in sorted(paths)}
 
 
+def peer_bundle(content):
+    bundle = json.loads(content)
+    packet = bundle["candidate"]
+    evidence = packet["evidence"]
+    if packet["candidate_id"] != digest(evidence):
+        raise ValueError("The peer candidate identity does not match its review packet")
+    artifacts = bundle["artifacts"]
+    if set(artifacts) != set(evidence["files"]) - {"candidate.dump"}:
+        raise ValueError("The peer release is missing reviewed artifacts")
+    for name, text in artifacts.items():
+        data = text.encode("utf-8")
+        checksum = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+        if evidence["files"][name] != checksum:
+            raise ValueError(f"Peer candidate artifact checksum mismatch for {name}")
+    return bundle
+
+
 def capture_identity(captures):
     watermarks = {}
     inputs = {}
@@ -108,8 +127,17 @@ def capture_identity(captures):
             **expanded_hashes, "samples_sha256": bundle["samples_sha256"],
             "inventory_sha256": bundle["inventory_sha256"], "base_snapshot_id": bundle.get("base_snapshot_id"),
         })
+    peer_watermarks = {}
+    if "peer_expansion" in captures:
+        bundle = peer_bundle(captures["peer_expansion"])
+        artifacts = bundle["artifacts"]
+        _, peer_watermarks = capture_identity({
+            "sec": artifacts["sec.json"].encode(),
+            "statements": artifacts["statements.jsonl"].encode(),
+        })
+        inputs["peer_expansion"] = digest(bundle)
     for kind, content in captures.items():
-        if kind == "cohort":
+        if kind in {"cohort", "peer_expansion"}:
             continue
         if kind == "debt_notes":
             bundle = json.loads(content)
@@ -141,6 +169,9 @@ def capture_identity(captures):
         if expanded_watermarks.keys() & watermarks.keys():
             raise ValueError("Expanded and original source captures overlap")
         watermarks.update(expanded_watermarks)
+    if peer_watermarks.keys() & watermarks.keys():
+        raise ValueError("Peer release and baseline captures overlap")
+    watermarks.update(peer_watermarks)
     return inputs, watermarks
 
 
@@ -286,6 +317,8 @@ def snapshot_manifests(input_hashes):
         files["cohort"] = COHORT_FILENAME
     if "debt_notes" in input_hashes:
         files["debt_notes"] = debt.FILENAME
+    if "peer_expansion" in input_hashes:
+        files["peer_expansion"] = PEER_FILENAME
     return files
 
 
@@ -309,8 +342,14 @@ def snapshot_details(directory, snapshot_id):
             or input_hashes != details["input_hashes"] or watermarks != details["source_watermarks"]
             or digest(details["methodology_files"]) != details["methodology_sha256"]):
         raise ValueError("The archived dataset does not match its recorded inputs")
-    if file_digest(folder / "snapshot.dump") != details["dump_sha256"]:
+    dump = folder / "snapshot.dump"
+    if file_digest(dump) != details["dump_sha256"]:
         raise ValueError("The archived dataset does not match its recorded checksum")
+    if "peer_expansion" in captures:
+        evidence = peer_bundle(captures["peer_expansion"])["candidate"]["evidence"]
+        if (evidence["files"]["candidate.dump"] != {"sha256": details["dump_sha256"], "bytes": dump.stat().st_size}
+                or evidence["database_counts"] != details["row_counts"]):
+            raise ValueError("The archived peer dataset does not match its reviewed backup")
     return folder, details
 
 
@@ -348,6 +387,19 @@ def publish_debt_notes_locked(directory, *, prepare):
 
 
 def snapshot_methodology(directory, captures, inputs, watermarks):
+    if "peer_expansion" in captures:
+        bundle = peer_bundle(captures["peer_expansion"])
+        evidence = bundle["candidate"]["evidence"]
+        _, base = snapshot_details(directory, evidence["inputs"]["base_snapshot_id"])
+        if (base["input_hashes"] != {kind: checksum for kind, checksum in inputs.items() if kind != "peer_expansion"}
+                or base["sec_filing_cutoff"] != CUTOFF.isoformat()
+                or base["treasury_window"] != [WINDOW_START.isoformat(), WINDOW_END.isoformat()]):
+            raise ValueError("Peer release must extend the exact reviewed base snapshot")
+        paths = ("pipelines/publish_dataset.py", "pipelines/release_peer_candidate.py",
+                 "pipelines/prepare_peer_candidate.py", "pipelines/qualify_peers.py",
+                 "pipelines/backfill_sec.py", "pipelines/qualify_sec.py", "docs/peer_expansion_filing_inventory.csv",
+                 "database/tests/peer_expansion.sql", "apps/api/company_data.py", "apps/api/research.py")
+        return {**base["methodology_files"], **{name: file_digest(ROOT / name) for name in paths}}
     if "debt_notes" not in captures:
         return methodology()
     bundle = json.loads(captures["debt_notes"])
@@ -362,7 +414,7 @@ def snapshot_methodology(directory, captures, inputs, watermarks):
     return {**base["methodology_files"], **{name: file_digest(ROOT / name) for name in debt.METHODOLOGY}}
 
 
-def publish_captures_locked(directory, captures, *, prepare=None):
+def publish_captures_locked(directory, captures, *, prepare=None, build=None):
     catalog = read_catalog(directory)
     active = catalog_entry(catalog) if catalog["active_version"] else None
     inputs, watermarks = capture_identity(captures)
@@ -383,6 +435,8 @@ def publish_captures_locked(directory, captures, *, prepare=None):
             return "already_active", active
         # A rollback changes what readers see. It must not lower the ingestion watermark.
         _, previous = snapshot_details(directory, catalog["versions"][-1]["snapshot_id"])
+        if "peer_expansion" in previous["input_hashes"] and "peer_expansion" not in inputs:
+            raise ValueError("Candidate would discard published peer evidence")
         require_current_sources(previous["source_watermarks"], watermarks)
         if "debt_notes" in previous["input_hashes"] and "debt_notes" not in inputs:
             raise ValueError("Candidate would discard published debt evidence")
@@ -398,13 +452,14 @@ def publish_captures_locked(directory, captures, *, prepare=None):
     else:
         with TemporaryDirectory(prefix=".candidate-", dir=snapshots) as staging:
             stage = Path(staging)
-            counts = build_snapshot(stage, captures)
+            counts = (build or build_snapshot)(stage, captures)
             if snapshot_methodology(directory, captures, inputs, watermarks) != files:
                 raise ValueError("Project methodology changed during the refresh")
             details = {
                 **identity, "snapshot_id": snapshot_id, "source_watermarks": watermarks,
                 "methodology_files": files, "row_counts": counts,
                 "validation_checks": list(dict.fromkeys(
+                    PEER_CHECKS if "peer_expansion" in captures else
                     CHECKS + (COHORT_CHECKS if "cohort" in captures else ()) + ((debt.CHECK,) if "debt_notes" in captures else ())
                 )),
                 "dump_sha256": file_digest(stage / "snapshot.dump"),

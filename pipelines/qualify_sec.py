@@ -129,7 +129,7 @@ def entity_contexts(document, cik):
     return contexts
 
 
-def statement_rows(document, contexts):
+def statement_rows(document, contexts, *, tags=STATEMENT_TAGS):
     usd = {unit.attrib["id"] for unit in document.iter(INSTANCE + "unit")
            if [child.text for child in unit] == ["iso4217:USD"]}
     hidden = {node.get("id"): node for section in document.iter(IX + "hidden")
@@ -149,7 +149,7 @@ def statement_rows(document, contexts):
                     nodes.append(hidden[reference[1]])
             for node in nodes:
                 context = contexts.get(node.get("contextRef"))
-                if context and node.get("unitRef") in usd and local_name(node) in STATEMENT_TAGS:
+                if context and node.get("unitRef") in usd and local_name(node) in tags:
                     entries.append((label, local_name(node), context, node))
         if entries:
             yield entries
@@ -473,7 +473,7 @@ def report(records):
         ])
 
 
-def load(records, database):
+def load(records, database, *, psql=None):
     script = io.StringIO()
     script.write("BEGIN;\nCREATE TEMP TABLE statement_input (document jsonb NOT NULL);\n")
     script.write("COPY statement_input FROM STDIN WITH (FORMAT csv);\n")
@@ -484,7 +484,7 @@ def load(records, database):
     script.write("\\.\n")
     script.write((ROOT / "database/load_sec_statements.sql").read_text())
     subprocess.run(
-        [*compose_psql()[:-1], database, "-X", "-v", "ON_ERROR_STOP=1"],
+        psql if psql is not None else [*compose_psql()[:-1], database, "-X", "-v", "ON_ERROR_STOP=1"],
         cwd=ROOT, input=script.getvalue(), text=True, check=True,
     )
 

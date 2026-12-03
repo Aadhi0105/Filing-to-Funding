@@ -10,8 +10,12 @@ SCOPE_NOTES = {
     "AOS": (date(2026, 9, 30), "September 2026 includes the China business and reflects the Leonard Valve acquisition."),
     "DOV": (date(2025, 9, 30), "Cash flow uses continuing operations following the Environmental Solutions Group divestiture."),
     "IEX": (date(2026, 9, 30), "September 2026 cash excludes restricted cash. Earnings reflect revised rebate estimates."),
+    "FLS": (date(2024, 12, 31), "MOGAS is included from October 2024. Quarterly cash ratios are unavailable. FY2025 includes the Chart merger termination payment."),
+    "HUBB": (date(2025, 12, 31), "DMC Power is included from October 2025. Earlier reporting basis changes can interrupt trailing comparisons."),
+    "IR": (date(2024, 6, 30), "ILC Dover is included from June 2024."),
     "ITW": (date(2024, 12, 31), "Inventory reporting changed to FIFO in 2024."),
     "LECO": (date(2025, 12, 31), "Recent acquisitions affect comparisons over time. Borrowing ratios require a separate lease review."),
+    "XYL": (date(2023, 6, 30), "Evoqua is included from May 2023."),
     "ROK": (date(2026, 9, 30), "FY2026 includes the Sensia transition. Rockwell's fiscal year ends in September."),
 }
 
