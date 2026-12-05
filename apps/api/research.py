@@ -57,10 +57,20 @@ def overview(connection, dataset, cutoff):
     return result
 
 
-def peers(connection, dataset, cutoff, duration, period_end, metric):
+class UnavailablePeer(ValueError):
+    """A requested issuer is outside the selected dataset or filing cutoff."""
+
+
+def peers(connection, dataset, cutoff, duration, period_end, metric, ciks=None):
+    issuers = company.company_rows(connection, cutoff)
+    if ciks is not None:
+        by_cik = {issuer["cik"]: issuer for issuer in issuers}
+        if any(cik not in by_cik for cik in ciks):
+            raise UnavailablePeer()
+        issuers = [by_cik[cik] for cik in ciks]
     periods_by_issuer = [
         (issuer, reported_periods(connection, issuer["cik"], duration, cutoff))
-        for issuer in company.company_rows(connection, cutoff)
+        for issuer in issuers
     ]
     if period_end is None:
         latest_ends = Counter(periods[0]["period_end"] for _, periods in periods_by_issuer if periods)

@@ -49,6 +49,19 @@ class ResearchAPIIntegration(unittest.TestCase):
         self.assertEqual(rows["IEX"]["metric"]["value"], "616800000")
         self.assertEqual(rows["ROK"]["status"], "different_period_end")
 
+    def test_selected_peers_choose_their_own_period_and_enforce_snapshot_membership(self):
+        itw, rok, fls = "0000049826", "0001024478", "0000030625"
+        options = {"mode": "platform_snapshot", "dataset_version": "v0006", "duration": "annual"}
+        selected = self.get("/peers", **options, company=[itw, rok])
+        self.assertEqual([row["company"]["ticker"] for row in selected["rows"]], ["ITW", "ROK"])
+        self.assertEqual(selected["context"]["dataset_version"], "v0006")
+        self.assertEqual(selected["period_end"], "2026-09-30")
+        self.assertEqual(self.get("/peers", **options)["period_end"], "2025-12-31")
+        self.assertEqual(self.client.get("/peers", params={**options, "company": [itw, itw]}).status_code, 422)
+        self.assertEqual(self.client.get("/peers", params={**options, "company": [itw]}).status_code, 422)
+        archived = {**options, "dataset_version": "v0004", "company": [itw, fls]}
+        self.assertEqual(self.client.get("/peers", params=archived).status_code, 422)
+
     def test_filing_metadata_is_distinct_from_qualified_facts(self):
         route = "/companies/0000091142/filings"
         current = self.get(route)
