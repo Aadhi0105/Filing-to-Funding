@@ -13,10 +13,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from apps.api import change_events, company_data as company, debt_notes, filing_assistant as assistant, research
-from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, reader
+from apps.api import change_events, company_data as company, debt_notes, filing_assistant as assistant, research, research_tools
+from apps.api import research_briefs, research_brief_model
+from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, hosted_runtime, reader
 from apps.api.funding_scenario import CALCULATION_PRECISION, calculate_funding_scenario, decimal_string
-from apps.api.public_boundary import FUNDING_SCENARIO_PATH, PublicBoundary, csv_cell
+from apps.api.public_boundary import FUNDING_SCENARIO_PATH, RESEARCH_BRIEFS_PATH, RESEARCH_TOOLS_PATH, PublicBoundary, csv_cell
 from pipelines import refresh_dataset
 
 public = os.environ.get("FILING_API_PUBLIC") == "1"
@@ -653,3 +654,189 @@ def funding_scenario(inputs: ScenarioInputs, selected=Depends(selection)):
         ]
     return {"context": context, "curve": curve, "reference_maturity": inputs.maturity if curve else None,
             "sensitivity": sensitivity, "maturity_source": source, **result.to_dict()}
+
+
+class ToolRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SearchFilingsCall(ToolRequest):
+    tool: Literal["search_filings"]
+    arguments: research_tools.FilingSearchArguments
+
+
+class GetMetricCall(ToolRequest):
+    tool: Literal["get_metric"]
+    arguments: research_tools.MetricArguments
+
+
+class CalculateFundingCall(ToolRequest):
+    tool: Literal["calculate_funding_scenario"]
+    arguments: ScenarioInputs
+
+
+ResearchToolCall = Annotated[SearchFilingsCall | GetMetricCall | CalculateFundingCall, Field(discriminator="tool")]
+
+
+class ToolDefinition(BaseModel):
+    name: str
+    description: str
+    input_schema: dict
+
+
+TOOL_DEFINITIONS = [
+    ("search_filings", "Find eligible SEC periodic filings or citations from published reviewed annual debt notes.",
+     research_tools.FilingSearchArguments),
+    ("get_metric", "Read one approved financial metric and its filing evidence for an eligible fiscal period.",
+     research_tools.MetricArguments),
+    ("calculate_funding_scenario", "Run the existing funding calculator with explicit scenario assumptions.",
+     ScenarioInputs),
+]
+
+
+class FilingSearchResult(BaseModel):
+    company: Company
+    topic: research_tools.FilingTopic
+    status: Literal["available", "no_results", "not_in_snapshot", "no_reviewed_note_by_cutoff", "reviewed_note_superseded"]
+    filings: list[research_tools.PublishedFiling]
+    citations: list[research_tools.ReviewedCitation]
+    review: str | None
+    coverage: str | None
+    truncated: bool
+
+
+class MetricToolResult(BaseModel):
+    company: Company
+    status: Literal["available", "unavailable", "no_eligible_period"]
+    requested_metric: research_tools.MetricName
+    duration: Duration
+    period: Period | None
+    metric: Metric | None
+    sources: list[FilingFact]
+    sources_truncated: bool
+
+
+class ToolResponse(BaseModel):
+    context: Context
+    snapshot_id: str
+    contract_version: Literal["g10.1"] = "g10.1"
+
+
+class SearchFilingsResponse(ToolResponse):
+    tool: Literal["search_filings"]
+    result: FilingSearchResult
+
+
+class GetMetricResponse(ToolResponse):
+    tool: Literal["get_metric"]
+    result: MetricToolResult
+
+
+class CalculateFundingResponse(ToolResponse):
+    tool: Literal["calculate_funding_scenario"]
+    result: Scenario
+
+
+def require_research_tools(request: Request):
+    if (public or hosted_runtime() or os.environ.get("K_SERVICE")
+            or os.environ.get("FILING_RESEARCH_TOOLS") != "1"
+            or request.client is None or request.client.host not in {"127.0.0.1", "::1"}):
+        raise HTTPException(404, "Research tools are unavailable")
+
+
+@app.get(RESEARCH_TOOLS_PATH, response_model=list[ToolDefinition], dependencies=[Depends(require_research_tools)])
+def list_research_tools():
+    return [ToolDefinition(name=name, description=description, input_schema=arguments.model_json_schema())
+            for name, description, arguments in TOOL_DEFINITIONS]
+
+
+@app.post(
+    RESEARCH_TOOLS_PATH,
+    response_model=Annotated[SearchFilingsResponse | GetMetricResponse | CalculateFundingResponse, Field(discriminator="tool")],
+    dependencies=[Depends(require_research_tools)],
+)
+def run_research_tool(
+    call: ResearchToolCall,
+    dataset_version: Annotated[str, Query(pattern=r"^v[0-9]{4,8}$")],
+    snapshot_id: Annotated[str, Query(pattern=r"^[a-f0-9]{64}$")],
+    filed_by: date | None = None,
+):
+    dataset, context = pin_research_snapshot(dataset_version, snapshot_id, filed_by)
+    return {"tool": call.tool, "context": context, "snapshot_id": dataset.snapshot_id,
+            "result": execute_research_tool(call, dataset, context)}
+
+
+def pin_research_snapshot(dataset_version, snapshot_id, filed_by):
+    dataset, context = selection(mode="platform_snapshot", dataset_version=dataset_version)
+    if dataset.snapshot_id != snapshot_id:
+        raise HTTPException(409, "The selected snapshot identity changed. Select it again.")
+    if filed_by is not None:
+        if filed_by > context.filing_cutoff:
+            raise HTTPException(422, "The selected date is after the dataset's filing coverage")
+        context = context.model_copy(update={"mode": "filed_by", "filed_by": filed_by})
+    return dataset, context
+
+
+def execute_research_tool(call, dataset, context):
+    cutoff = context.filed_by or context.filing_cutoff
+    if isinstance(call, SearchFilingsCall):
+        return research_tools.search_filings(dataset, cutoff, call.arguments)
+    if isinstance(call, GetMetricCall):
+        return research_tools.read_metric(dataset, cutoff, call.arguments)
+    return funding_scenario(call.arguments, selected=(dataset, context))
+
+
+class BriefRow(BaseModel):
+    cik: str
+    current: MetricToolResult | None
+    baseline: MetricToolResult | None
+    change_status: Literal["not_requested", "period_unavailable", "metric_unavailable", "incompatible",
+                           "incomplete_evidence", "unchanged", "changed"]
+    delta: Decimal | None
+    new_sources: list[FilingFact]
+    recent_filings: list[research_tools.PublishedFiling]
+
+
+class BriefHighlight(BaseModel):
+    id: str
+    kind: Literal["value", "change"]
+    cik: str
+
+
+class ResearchBrief(BaseModel):
+    contract_version: Literal["g10.2"] = "g10.2"
+    context: Context
+    snapshot_id: str
+    metric: research_tools.MetricName
+    compare_to: date | None
+    rows: list[BriefRow]
+    highlights: list[BriefHighlight]
+    synthesis: Literal["local", "no_evidence", "model_unavailable", "model_fallback", "model_selected"]
+
+
+@app.post(RESEARCH_BRIEFS_PATH, response_model=ResearchBrief, dependencies=[Depends(require_research_tools)])
+def run_research_brief(
+    inputs: research_briefs.BriefArguments,
+    dataset_version: Annotated[str, Query(pattern=r"^v[0-9]{4,8}$")],
+    snapshot_id: Annotated[str, Query(pattern=r"^[a-f0-9]{64}$")],
+    filed_by: date | None = None,
+):
+    dataset, context = pin_research_snapshot(dataset_version, snapshot_id, filed_by)
+    cutoff = context.filed_by or context.filing_cutoff
+    if inputs.compare_to is not None and inputs.compare_to >= cutoff:
+        raise HTTPException(422, "The earlier filing cutoff must precede the current cutoff.")
+
+    def execute(name, arguments, as_of):
+        scope = context.model_copy(update={"mode": "filed_by", "filed_by": as_of})
+        if name == "get_metric":
+            call = GetMetricCall(tool=name, arguments=research_tools.MetricArguments(**arguments))
+        else:
+            call = SearchFilingsCall(tool=name, arguments=research_tools.FilingSearchArguments(**arguments))
+        return execute_research_tool(call, dataset, scope)
+
+    rows = research_briefs.assemble_brief(inputs, cutoff, execute)
+    highlights, synthesis = research_brief_model.ordered_highlights(
+        research_briefs.highlights_for(rows), rows, inputs.use_model,
+    )
+    return ResearchBrief(context=context, snapshot_id=dataset.snapshot_id, metric=inputs.metric,
+                         compare_to=inputs.compare_to, rows=rows, highlights=highlights, synthesis=synthesis)

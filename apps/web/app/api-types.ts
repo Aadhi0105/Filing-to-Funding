@@ -225,6 +225,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/research-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Research Tools */
+        get: operations["list_research_tools_internal_research_tools_get"];
+        put?: never;
+        /** Run Research Tool */
+        post: operations["run_research_tool_internal_research_tools_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/research-briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Research Brief */
+        post: operations["run_research_brief_internal_research_briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -321,6 +356,90 @@ export interface components {
             /** Citations */
             citations?: components["schemas"]["Citation"][];
             context: components["schemas"]["Context"];
+        };
+        /** BriefArguments */
+        BriefArguments: {
+            /** Companies */
+            companies: string[];
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "free_cash_flow" | "operating_cash_flow" | "cash_capex" | "working_capital" | "current_ratio" | "cash_ratio" | "fcf_margin" | "cash_conversion";
+            /**
+             * Duration
+             * @default quarter
+             * @enum {string}
+             */
+            duration: "quarter" | "annual" | "ttm";
+            /** Fiscal Year */
+            fiscal_year?: number | null;
+            /** Quarter */
+            quarter?: number | null;
+            /** Compare To */
+            compare_to?: string | null;
+            /**
+             * Use Model
+             * @default false
+             */
+            use_model: boolean;
+        };
+        /** BriefHighlight */
+        BriefHighlight: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "value" | "change";
+            /** Cik */
+            cik: string;
+        };
+        /** BriefRow */
+        BriefRow: {
+            /** Cik */
+            cik: string;
+            current: components["schemas"]["MetricToolResult"] | null;
+            baseline: components["schemas"]["MetricToolResult"] | null;
+            /**
+             * Change Status
+             * @enum {string}
+             */
+            change_status: "not_requested" | "period_unavailable" | "metric_unavailable" | "incompatible" | "incomplete_evidence" | "unchanged" | "changed";
+            /** Delta */
+            delta: string | null;
+            /** New Sources */
+            new_sources: components["schemas"]["FilingFact"][];
+            /** Recent Filings */
+            recent_filings: components["schemas"]["PublishedFiling"][];
+        };
+        /** CalculateFundingCall */
+        CalculateFundingCall: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tool: "calculate_funding_scenario";
+            arguments: components["schemas"]["ScenarioInputs"];
+        };
+        /** CalculateFundingResponse */
+        CalculateFundingResponse: {
+            context: components["schemas"]["Context"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Contract Version
+             * @default g10.1
+             * @constant
+             */
+            contract_version: "g10.1";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tool: "calculate_funding_scenario";
+            result: components["schemas"]["Scenario"];
         };
         /** Citation */
         Citation: {
@@ -573,6 +692,80 @@ export interface components {
             /** Qualified Facts */
             qualified_facts: number;
         };
+        /** FilingSearchArguments */
+        FilingSearchArguments: {
+            /** Cik */
+            cik: string;
+            /**
+             * Topic
+             * @default periodic
+             * @enum {string}
+             */
+            topic: "periodic" | "debt_maturities" | "revolving_credit";
+            /** Form */
+            form?: ("10-K" | "10-K/A" | "10-Q" | "10-Q/A") | null;
+            /**
+             * Query
+             * @description Literal search of form, accession, filing date or period end.
+             */
+            query?: string | null;
+            /**
+             * Limit
+             * @default 5
+             */
+            limit: number;
+        };
+        /** FilingSearchResult */
+        FilingSearchResult: {
+            company: components["schemas"]["Company"];
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "periodic" | "debt_maturities" | "revolving_credit";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "no_results" | "not_in_snapshot" | "no_reviewed_note_by_cutoff" | "reviewed_note_superseded";
+            /** Filings */
+            filings: components["schemas"]["PublishedFiling"][];
+            /** Citations */
+            citations: components["schemas"]["ReviewedCitation"][];
+            /** Review */
+            review: string | null;
+            /** Coverage */
+            coverage: string | null;
+            /** Truncated */
+            truncated: boolean;
+        };
+        /** GetMetricCall */
+        GetMetricCall: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tool: "get_metric";
+            arguments: components["schemas"]["MetricArguments"];
+        };
+        /** GetMetricResponse */
+        GetMetricResponse: {
+            context: components["schemas"]["Context"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Contract Version
+             * @default g10.1
+             * @constant
+             */
+            contract_version: "g10.1";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tool: "get_metric";
+            result: components["schemas"]["MetricToolResult"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -666,6 +859,51 @@ export interface components {
             denominator?: string | null;
             /** Debt Basis */
             debt_basis?: string | null;
+        };
+        /** MetricArguments */
+        MetricArguments: {
+            /** Cik */
+            cik: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "free_cash_flow" | "operating_cash_flow" | "cash_capex" | "working_capital" | "current_ratio" | "cash_ratio" | "fcf_margin" | "cash_conversion";
+            /**
+             * Duration
+             * @default quarter
+             * @enum {string}
+             */
+            duration: "quarter" | "annual" | "ttm";
+            /** Fiscal Year */
+            fiscal_year?: number | null;
+            /** Quarter */
+            quarter?: number | null;
+        };
+        /** MetricToolResult */
+        MetricToolResult: {
+            company: components["schemas"]["Company"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable" | "no_eligible_period";
+            /**
+             * Requested Metric
+             * @enum {string}
+             */
+            requested_metric: "free_cash_flow" | "operating_cash_flow" | "cash_capex" | "working_capital" | "current_ratio" | "cash_ratio" | "fcf_margin" | "cash_conversion";
+            /**
+             * Duration
+             * @enum {string}
+             */
+            duration: "annual" | "quarter" | "ttm";
+            period: components["schemas"]["Period"] | null;
+            metric: components["schemas"]["Metric"] | null;
+            /** Sources */
+            sources: components["schemas"]["FilingFact"][];
+            /** Sources Truncated */
+            sources_truncated: boolean;
         };
         /** Overview */
         Overview: {
@@ -799,6 +1037,25 @@ export interface components {
             maturities: components["schemas"]["Maturities"];
             revolver: components["schemas"]["Revolver"];
         };
+        /** PublishedFiling */
+        PublishedFiling: {
+            /** Accession */
+            accession: string;
+            /** Form Type */
+            form_type: string;
+            /**
+             * Filed On
+             * Format: date
+             */
+            filed_on: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Filing Url */
+            filing_url: string;
+        };
         /** PublishedFilingEvent */
         PublishedFilingEvent: {
             /**
@@ -860,6 +1117,43 @@ export interface components {
             filing_coverage_stale: boolean;
             /** Treasury Coverage Stale */
             treasury_coverage_stale: boolean;
+        };
+        /** ResearchBrief */
+        ResearchBrief: {
+            /**
+             * Contract Version
+             * @default g10.2
+             * @constant
+             */
+            contract_version: "g10.2";
+            context: components["schemas"]["Context"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "free_cash_flow" | "operating_cash_flow" | "cash_capex" | "working_capital" | "current_ratio" | "cash_ratio" | "fcf_margin" | "cash_conversion";
+            /** Compare To */
+            compare_to: string | null;
+            /** Rows */
+            rows: components["schemas"]["BriefRow"][];
+            /** Highlights */
+            highlights: components["schemas"]["BriefHighlight"][];
+            /**
+             * Synthesis
+             * @enum {string}
+             */
+            synthesis: "local" | "no_evidence" | "model_unavailable" | "model_fallback" | "model_selected";
+        };
+        /** ReviewedCitation */
+        ReviewedCitation: {
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+            /** Amount Usd */
+            amount_usd: number;
         };
         /** Revision */
         Revision: {
@@ -1005,12 +1299,50 @@ export interface components {
             /** Curve Date */
             curve_date?: string | null;
         };
+        /** SearchFilingsCall */
+        SearchFilingsCall: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tool: "search_filings";
+            arguments: components["schemas"]["FilingSearchArguments"];
+        };
+        /** SearchFilingsResponse */
+        SearchFilingsResponse: {
+            context: components["schemas"]["Context"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Contract Version
+             * @default g10.1
+             * @constant
+             */
+            contract_version: "g10.1";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tool: "search_filings";
+            result: components["schemas"]["FilingSearchResult"];
+        };
         /** SensitivityPoint */
         SensitivityPoint: {
             /** Shock Bps */
             shock_bps: string;
             /** Incremental Interest Usd */
             incremental_interest_usd: string;
+        };
+        /** ToolDefinition */
+        ToolDefinition: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Input Schema */
+            input_schema: {
+                [key: string]: unknown;
+            };
         };
         /** ValidationError */
         ValidationError: {
@@ -1514,6 +1846,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Scenario"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_research_tools_internal_research_tools_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolDefinition"][];
+                };
+            };
+        };
+    };
+    run_research_tool_internal_research_tools_post: {
+        parameters: {
+            query: {
+                dataset_version: string;
+                snapshot_id: string;
+                filed_by?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchFilingsCall"] | components["schemas"]["GetMetricCall"] | components["schemas"]["CalculateFundingCall"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchFilingsResponse"] | components["schemas"]["GetMetricResponse"] | components["schemas"]["CalculateFundingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_research_brief_internal_research_briefs_post: {
+        parameters: {
+            query: {
+                dataset_version: string;
+                snapshot_id: string;
+                filed_by?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefArguments"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchBrief"];
                 };
             };
             /** @description Validation Error */

@@ -9,16 +9,21 @@ export type Company = Model["Company"];
 
 export class ResearchUnavailable extends Error {}
 
-async function readResearch<T>(
-  path: "datasets" | "companies" | "peers" | "funding/scenario" | "change-events",
-  parameters?: URLSearchParams,
-  body?: Model["ScenarioInputs"],
-): Promise<T> {
+export function localResearchOrigin() {
   const origin = new URL(process.env.FILING_API_ORIGIN || "http://127.0.0.1:8000");
   if (origin.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(origin.hostname) ||
       origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) {
     throw new ResearchUnavailable("Configure the loopback research service for this workspace.");
   }
+  return origin;
+}
+
+async function readResearch<T>(
+  path: "datasets" | "companies" | "peers" | "funding/scenario" | "change-events",
+  parameters?: URLSearchParams,
+  body?: Model["ScenarioInputs"],
+): Promise<T> {
+  const origin = localResearchOrigin();
   const url = new URL(`/api/v1/${path}`, origin);
   if (parameters) url.search = parameters.toString();
 
