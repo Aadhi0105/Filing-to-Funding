@@ -1,0 +1,169 @@
+[
+  {
+    "id": "paired-quarter",
+    "version": "v0006",
+    "inputs": {
+      "companies": [
+        "0000091142",
+        "0000049826"
+      ],
+      "metric": "free_cash_flow"
+    },
+    "expect": [
+      {
+        "cik": "0000091142",
+        "value": "162900000",
+        "period": "2026-09-30",
+        "source": "0000091142-26-000104"
+      },
+      {
+        "cik": "0000049826",
+        "value": "851000000",
+        "period": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "filing-day-boundary",
+    "version": "v0006",
+    "filed_by": "2026-10-29",
+    "inputs": {
+      "companies": [
+        "0000091142",
+        "0000049826"
+      ],
+      "metric": "free_cash_flow",
+      "fiscal_year": 2026,
+      "quarter": 3,
+      "compare_to": "2026-10-28"
+    },
+    "expect": [
+      {
+        "cik": "0000091142",
+        "value": "162900000",
+        "change": "period_unavailable",
+        "delta": null,
+        "source": "0000091142-26-000104"
+      },
+      {
+        "cik": "0000049826",
+        "value": "851000000",
+        "change": "unchanged",
+        "delta": "0"
+      }
+    ]
+  },
+  {
+    "id": "annual-comparative",
+    "version": "v0006",
+    "filed_by": "2025-12-01",
+    "inputs": {
+      "companies": [
+        "0001024478",
+        "0000049826"
+      ],
+      "metric": "cash_capex",
+      "duration": "annual",
+      "fiscal_year": 2024,
+      "compare_to": "2025-10-01"
+    },
+    "expect": [
+      {
+        "cik": "0001024478",
+        "value": "225000000",
+        "before": "224700000",
+        "change": "changed",
+        "delta": "300000",
+        "source": "0001024478-25-000116",
+        "earlier_source": "0001024478-24-000107"
+      },
+      {
+        "cik": "0000049826",
+        "value": "437000000",
+        "change": "unchanged",
+        "delta": "0"
+      }
+    ]
+  },
+  {
+    "id": "restricted-cash",
+    "version": "v0006",
+    "inputs": {
+      "companies": [
+        "0000030625",
+        "0000091142"
+      ],
+      "metric": "cash_ratio"
+    },
+    "expect": [
+      {
+        "cik": "0000030625",
+        "value": null,
+        "status": "unavailable",
+        "period": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "archived-cohort",
+    "version": "v0003",
+    "inputs": {
+      "companies": [
+        "0000030625",
+        "0000049826"
+      ],
+      "metric": "free_cash_flow"
+    },
+    "expect": [
+      {
+        "cik": "0000030625",
+        "outside": true
+      },
+      {
+        "cik": "0000049826",
+        "value": "851000000",
+        "period": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "snapshot-mismatch",
+    "version": "v0006",
+    "invalid_snapshot": true,
+    "status": 409,
+    "inputs": {
+      "companies": [
+        "0000091142",
+        "0000049826"
+      ],
+      "metric": "free_cash_flow"
+    }
+  },
+  {
+    "id": "future-cutoff",
+    "version": "v0006",
+    "filed_by": "2026-11-20",
+    "status": 422,
+    "inputs": {
+      "companies": [
+        "0000091142",
+        "0000049826"
+      ],
+      "metric": "free_cash_flow"
+    }
+  },
+  {
+    "id": "reversed-cutoffs",
+    "version": "v0006",
+    "filed_by": "2026-10-28",
+    "status": 422,
+    "inputs": {
+      "companies": [
+        "0000091142",
+        "0000049826"
+      ],
+      "metric": "free_cash_flow",
+      "compare_to": "2026-10-29"
+    }
+  }
+]

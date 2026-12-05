@@ -16,6 +16,8 @@ MAX_QUERY_BYTES = 2048
 MAX_PATH_CHARS = 512
 BODY_TIMEOUT_SECONDS = 5
 FUNDING_SCENARIO_PATH = "/api/v1/funding/scenario"
+RESEARCH_TOOLS_PATH = "/internal/research-tools"
+RESEARCH_BRIEFS_PATH = "/internal/research-briefs"
 SIGNED_DECIMAL = re.compile(r"[+-]?[0-9]+(?:\.[0-9]+)?\Z")
 FORMULA_PREFIX = re.compile(r"^[\x00-\x20]*[=+@\-＝＋＠－]|^[ ]*[\t\n\r]")
 
@@ -118,7 +120,7 @@ class PublicBoundary:
                 headers = MutableHeaders(scope=message)
                 for key, value in RESPONSE_HEADERS.items():
                     headers[key] = value
-                if scope["path"].startswith("/api/"):
+                if scope["path"].startswith("/api/") or scope["path"] in (RESEARCH_TOOLS_PATH, RESEARCH_BRIEFS_PATH):
                     headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
             await send(message)
 
@@ -126,7 +128,7 @@ class PublicBoundary:
             response = JSONResponse({"detail": detail}, status_code=status, headers=headers)
             await response(scope, receive, secure_send)
 
-        expects_json = scope["method"] == "POST" and scope["path"] in (FUNDING_SCENARIO_PATH, ASSISTANT_PATH)
+        expects_json = scope["method"] == "POST" and scope["path"] in (FUNDING_SCENARIO_PATH, ASSISTANT_PATH, RESEARCH_TOOLS_PATH, RESEARCH_BRIEFS_PATH)
         try:
             check_request(scope, expects_json)
         except RejectedRequest as error:

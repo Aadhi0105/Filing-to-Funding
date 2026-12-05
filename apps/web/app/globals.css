@@ -277,3 +277,25 @@ tbody tr:last-child > * { border-bottom: 0; }
 .analyst-alert-types legend { font-weight: 650; margin-bottom: 6px; }
 .analyst-alert-types input { accent-color: var(--teal); }
 .analyst-alert-control { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+.research-tool-form { display: grid; gap: 13px; min-width: 0; }
+form.research-tool-form { margin-top: 14px; }
+.research-tool-result { display: grid; gap: 9px; margin-top: 14px; }
+.research-tool-context { font-size: .82rem; color: var(--teal); font-weight: 650; }
+.research-tool-value { font-size: clamp(1.5rem, 3vw, 2.15rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.research-tool-result details { padding-top: 7px; border-top: 1px solid var(--border); font-size: .84rem; }
+.research-tool-result pre { max-height: 22rem; overflow: auto; padding: 8px; background: var(--bg); }
+
+.brief-grid { grid-template-columns: minmax(0, .95fr) minmax(0, 1.12fr); }
+.brief-companies { display: grid; gap: 5px; margin: 0; padding: 8px 0; border: 0; font-size: .87rem; }
+.brief-companies legend { font-weight: 650; padding: 0 0 4px; }
+.brief-companies label, .brief-model { display: flex; align-items: baseline; gap: 7px; }
+.brief-companies input, .brief-model input { accent-color: var(--teal); }
+.brief-model, .brief-muted, .brief-evidence { font-size: .84rem; }
+.brief-results { display: grid; gap: 12px; margin-top: 12px; }
+.brief-issuer { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 10px; }
+.brief-result h4, .brief-issuer h4 { margin: 5px 0 0; font-size: .85rem; font-weight: 650; }
+.brief-evidence { list-style: none; padding: 0; overflow-wrap: anywhere; }
+.brief-evidence li { margin: 4px 0; }
+.brief-results pre { max-height: 20rem; overflow: auto; padding: 8px; background: var(--bg); }
+@media (max-width: 1000px) { .brief-grid { grid-template-columns: 1fr; } }

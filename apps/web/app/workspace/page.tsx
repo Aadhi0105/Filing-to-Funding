@@ -33,6 +33,10 @@ export default async function AnalystWorkspacePage({ searchParams }: { searchPar
         <div className="analyst-item-actions research-section">
           <Link href="/workspace/funding">Saved funding scenarios</Link>
           <Link href="/workspace/alerts">Research alerts</Link>
+          {process.env.FILING_RESEARCH_TOOLS === "1" && <>
+            <Link href="/workspace/research-tools">Research tools</Link>
+            <Link href="/workspace/research-briefs">Research briefs</Link>
+          </>}
         </div>
         <AnalystResearch owner={session.user.id} selection={await searchParams} />
       </> : <WorkspaceSignIn />}
