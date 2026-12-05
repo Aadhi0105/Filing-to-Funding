@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from apps.api import company_data as company, debt_notes, filing_assistant as assistant, research
+from apps.api import change_events, company_data as company, debt_notes, filing_assistant as assistant, research
 from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, reader
 from apps.api.funding_scenario import CALCULATION_PRECISION, calculate_funding_scenario, decimal_string
 from apps.api.public_boundary import FUNDING_SCENARIO_PATH, PublicBoundary, csv_cell
@@ -27,7 +27,9 @@ app = FastAPI(
 )
 app.add_middleware(PublicBoundary)
 API = "/api/v1"
-CIK = Annotated[str, Path(pattern=r"^[0-9]{10}$")]
+CIK_PATTERN = r"^[0-9]{10}$"
+CIK = Annotated[str, Path(pattern=CIK_PATTERN)]
+PeerCIK = Annotated[str, StringConstraints(pattern=CIK_PATTERN)]
 
 
 class DatasetRecord(BaseModel):
@@ -516,15 +518,69 @@ def peer_comparison(
     duration: Duration = "quarter",
     metric: Literal["free_cash_flow", "working_capital", "current_ratio"] = "free_cash_flow",
     period_end: date | None = None,
+    company: Annotated[list[PeerCIK] | None, Query(min_length=2, max_length=12)] = None,
     selected=Depends(selection),
 ):
     dataset, context = selected
     limit = context.filed_by or context.filing_cutoff
     if period_end and period_end > limit:
         raise HTTPException(422, "The comparison period ends after the selected cutoff")
+    if company is not None and len(set(company)) != len(company):
+        raise HTTPException(422, "Select distinct issuers for comparison")
     with reader(dataset) as connection:
-        return {"context": context, "duration": duration, "metric": metric,
-                **research.peers(connection, dataset, context.filed_by, duration, period_end, metric)}
+        try:
+            comparison = research.peers(connection, dataset, context.filed_by, duration, period_end, metric, company)
+        except research.UnavailablePeer as error:
+            raise HTTPException(422, "A selected issuer is unavailable at this cutoff") from error
+        return {"context": context, "duration": duration, "metric": metric, **comparison}
+
+
+class PublishedFilingEvent(BaseModel):
+    kind: Literal["filing"]
+    key: str
+    cik: str
+    ticker: str
+    accession: str
+    form_type: str
+    filed_on: date
+    filing_url: str
+
+
+class VerifiedMetricEvent(BaseModel):
+    kind: Literal["metric"]
+    key: str
+    cik: str
+    ticker: str
+    metric: Literal["free_cash_flow", "working_capital", "current_ratio"]
+    unit: str
+    before: Decimal
+    after: Decimal
+    period_end: date
+    fiscal_year: int
+    quarter: int
+    source_accessions: list[str]
+
+
+class PublishedChanges(BaseModel):
+    from_snapshot_id: str
+    to_snapshot_id: str
+    events: list[PublishedFilingEvent | VerifiedMetricEvent]
+
+
+@app.get(f"{API}/change-events", response_model=PublishedChanges)
+def published_changes(
+    from_version: Annotated[str, Query(pattern=r"^v[0-9]{4,8}$")],
+    to_version: Annotated[str, Query(pattern=r"^v[0-9]{4,8}$")],
+):
+    _, datasets, _ = current_catalog()
+    versions = {dataset.version: dataset for dataset in datasets}
+    previous, current = versions.get(from_version), versions.get(to_version)
+    if not previous or not current:
+        raise HTTPException(404, "A published dataset is unavailable")
+    if int(from_version[1:]) >= int(to_version[1:]):
+        raise HTTPException(422, "Choose a newer published dataset")
+    events = change_events.published_changes(previous, current, reader)
+    return PublishedChanges(from_snapshot_id=previous.snapshot_id, to_snapshot_id=current.snapshot_id, events=events)
 
 
 @app.get(f"{API}/companies/{{cik}}/filings", response_model=FilingHistory)

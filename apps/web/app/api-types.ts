@@ -157,6 +157,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/change-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published Changes */
+        get: operations["published_changes_api_v1_change_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies/{cik}/filings": {
         parameters: {
             query?: never;
@@ -740,6 +757,15 @@ export interface components {
             /** Source Accessions */
             source_accessions: string[];
         };
+        /** PublishedChanges */
+        PublishedChanges: {
+            /** From Snapshot Id */
+            from_snapshot_id: string;
+            /** To Snapshot Id */
+            to_snapshot_id: string;
+            /** Events */
+            events: (components["schemas"]["PublishedFilingEvent"] | components["schemas"]["VerifiedMetricEvent"])[];
+        };
         /** PublishedDebtNote */
         PublishedDebtNote: {
             /** Accession */
@@ -772,6 +798,31 @@ export interface components {
             source_sha256: string;
             maturities: components["schemas"]["Maturities"];
             revolver: components["schemas"]["Revolver"];
+        };
+        /** PublishedFilingEvent */
+        PublishedFilingEvent: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "filing";
+            /** Key */
+            key: string;
+            /** Cik */
+            cik: string;
+            /** Ticker */
+            ticker: string;
+            /** Accession */
+            accession: string;
+            /** Form Type */
+            form_type: string;
+            /**
+             * Filed On
+             * Format: date
+             */
+            filed_on: string;
+            /** Filing Url */
+            filing_url: string;
         };
         /** Reconciliation */
         Reconciliation: {
@@ -973,6 +1024,42 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VerifiedMetricEvent */
+        VerifiedMetricEvent: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "metric";
+            /** Key */
+            key: string;
+            /** Cik */
+            cik: string;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "free_cash_flow" | "working_capital" | "current_ratio";
+            /** Unit */
+            unit: string;
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Quarter */
+            quarter: number;
+            /** Source Accessions */
+            source_accessions: string[];
         };
     };
     responses: never;
@@ -1266,6 +1353,7 @@ export interface operations {
                 duration?: "annual" | "quarter" | "ttm";
                 metric?: "free_cash_flow" | "working_capital" | "current_ratio";
                 period_end?: string | null;
+                company?: string[] | null;
                 mode?: "latest" | "filed_by" | "platform_snapshot";
                 filed_by?: string | null;
                 dataset_version?: string | null;
@@ -1284,6 +1372,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PeerComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    published_changes_api_v1_change_events_get: {
+        parameters: {
+            query: {
+                from_version: string;
+                to_version: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedChanges"];
                 };
             };
             /** @description Validation Error */

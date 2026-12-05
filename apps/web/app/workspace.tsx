@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp } from "lucide-react";
+import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole } from "lucide-react";
 import type { components } from "./api-types";
-import { filingAssistantEnabled } from "./feature-flags";
+import { analystWorkspaceEnabled, filingAssistantEnabled } from "./feature-flags";
 
 const assistantLink = ["/filing-assistant", "Filing Assistant", MessageSquareText] as const;
 
@@ -19,6 +19,7 @@ const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZo
 export function Workspace({ children, route, version, query, catalog }: {
   children: ReactNode; route: string; version?: string; query?: string; catalog?: components["schemas"]["DatasetList"] | null;
 }) {
+  const privateView = route === "/workspace";
   const active = catalog?.versions.find((entry) => entry.version === catalog.active_version);
   const archived = Boolean(version && active && version !== active.version);
   const refresh = catalog?.refresh;
@@ -47,13 +48,17 @@ export function Workspace({ children, route, version, query, catalog }: {
         className={`nav-link${route === href ? " nav-current" : ""}`}
         href={`${href}${query || ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}
-      </Link>)}</nav>
+      </Link>)}
+      {analystWorkspaceEnabled && <Link href="/workspace" prefetch={false}
+        className={`nav-link${privateView ? " nav-current" : ""}`} aria-current={privateView ? "page" : undefined}>
+        <LockKeyhole size={18} aria-hidden="true" />Private Workspace
+      </Link>}</nav>
       <div className="sidebar-caption"><Database size={16} /><span>Local research workspace</span></div>
     </aside>
     <div className="right-pane">
       <header className="topbar">
-        <span>Research workspace</span>
-        <span className="dataset-badge"><i />{archived ? `Archived dataset ${version}` : version ? `Dataset ${version}` : "Local dataset"}</span>
+        <span>{privateView ? "Analyst account" : "Research workspace"}</span>
+        {!privateView && <span className="dataset-badge"><i />{archived ? `Archived dataset ${version}` : version ? `Dataset ${version}` : "Local dataset"}</span>}
       </header>
       <main id="main-content" className="content">
         <div role="status">

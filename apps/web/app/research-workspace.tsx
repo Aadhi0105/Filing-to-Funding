@@ -5,7 +5,10 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Download, ExternalLink } from "lucide-react";
 import { Button } from "../components/ui/button";
 import type { components } from "./api-types";
+import { peerMetrics as metrics } from "./peer-settings";
 import { Workspace } from "./workspace";
+import { analystWorkspaceEnabled } from "./feature-flags";
+import { SaveFundingForm } from "./workspace/funding-forms";
 import { FilingAssistantForm } from "./filing-assistant-form";
 import { clearMaturityParams, readMaturityLink } from "./funding-maturity";
 
@@ -27,9 +30,6 @@ const modes: Record<Mode, string> = {
   latest: "Latest reported", filed_by: "Filed by date", platform_snapshot: "Platform snapshot",
 };
 const maturities = { two_year: "2-year", five_year: "5-year", ten_year: "10-year" };
-const metrics = {
-  free_cash_flow: "Free cash flow", working_capital: "Working capital", current_ratio: "Current ratio",
-};
 const statusLabels: Record<string, string> = {
   different_period_end: "Different period end", different_period_start: "Different window start",
   different_reporting_basis: "Different reporting basis", no_eligible_filing: "No eligible filing",
@@ -171,7 +171,7 @@ function Overview({ query, filters }: { query: string; filters: Filters }) {
   </>;
 }
 
-function Peers({ query, filters, limit }: { query: string; filters: Filters; limit: string }) {
+function Peers({ query, limit }: { query: string; limit: string }) {
   const saved = new URLSearchParams(window.location.search);
   const [duration, setDuration] = useState<Duration>(() => {
     const value = saved.get("duration");
@@ -212,31 +212,37 @@ function Peers({ query, filters, limit }: { query: string; filters: Filters; lim
       </div>
     </section>
     {!result ? <Notice error={!!resource.error}>{resource.error || "Loading peer comparison…"}</Notice> :
-      <section className="panel research-section">
-        <div className="panel-heading"><div><h2>{metrics[metric]}</h2>
-          <p>Period ended {date(result.period_end)}. {!end && "Default uses the most common period end among the latest reports."}</p>
-        </div><ExportButton action={() => downloadCsv("peer-comparison", result.context,
-          ["ticker", "duration", "requested_period_end", "period_start", "period_end", "metric", "unit", "value", "status", "basis", "accessions"],
-          result.rows.map((row) => [row.company.ticker, result.duration, result.period_end, row.window_start,
-            row.period?.period_end, result.metric, row.metric?.unit, row.metric?.value, row.status,
-            row.reporting_basis, row.metric?.source_accessions.join("|")]))} /></div>
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Peer comparison table"><table>
-          <thead><tr><th>Company</th><th>Fiscal period</th><th>Window start</th><th>Window end</th><th>Reporting basis</th><th>Value</th><th>Evidence</th></tr></thead>
-          <tbody>{result.rows.map((row) => <tr key={row.company.cik}>
-            <th scope="row">{row.company.ticker}</th>
-            <td>{row.period ? `FY${row.period.fiscal_year}${row.period.quarter ? ` Q${row.period.quarter}` : ""}` : "—"}</td>
-            <td>{row.window_start ? date(row.window_start) : "—"}</td>
-            <td>{row.period ? date(row.period.period_end) : "—"}</td>
-            <td>{row.reporting_basis ? label(row.reporting_basis) : "—"}</td>
-            <td>{row.metric?.value != null ? amount(row.metric) : <span className="filing-detail">{label(row.status)}</span>}</td>
-            <td>{row.period && <Link href={explorerLink(row.company.cik, row.period, duration, filters)}>Explorer</Link>}</td>
-          </tr>)}</tbody>
-        </table></div>
-      </section>}
+      <PeerResultTable result={result} defaultPeriod={!end} />}
   </>;
 }
 
-function Funding({ query, limit }: { query: string; limit: string }) {
+export function PeerResultTable({ result, defaultPeriod = false }: { result: Model["PeerComparison"]; defaultPeriod?: boolean }) {
+  const { mode, filed_by, dataset_version } = result.context;
+  const filters = { mode, date: filed_by || "", version: dataset_version };
+  return <section className="panel research-section">
+    <div className="panel-heading"><div><h2>{metrics[result.metric as keyof typeof metrics]}</h2>
+      <p>Period ended {date(result.period_end)}. {defaultPeriod && "Default uses the most common period end among the latest reports."}</p>
+    </div><ExportButton action={() => downloadCsv("peer-comparison", result.context,
+      ["ticker", "duration", "requested_period_end", "period_start", "period_end", "metric", "unit", "value", "status", "basis", "accessions"],
+      result.rows.map((row) => [row.company.ticker, result.duration, result.period_end, row.window_start,
+        row.period?.period_end, result.metric, row.metric?.unit, row.metric?.value, row.status,
+        row.reporting_basis, row.metric?.source_accessions.join("|")]))} /></div>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Peer comparison table"><table>
+      <thead><tr><th>Company</th><th>Fiscal period</th><th>Window start</th><th>Window end</th><th>Reporting basis</th><th>Value</th><th>Evidence</th></tr></thead>
+      <tbody>{result.rows.map((row) => <tr key={row.company.cik}>
+        <th scope="row">{row.company.ticker}</th>
+        <td>{row.period ? `FY${row.period.fiscal_year}${row.period.quarter ? ` Q${row.period.quarter}` : ""}` : "—"}</td>
+        <td>{row.window_start ? date(row.window_start) : "—"}</td>
+        <td>{row.period ? date(row.period.period_end) : "—"}</td>
+        <td>{row.reporting_basis ? label(row.reporting_basis) : "—"}</td>
+        <td>{row.metric?.value != null ? amount(row.metric) : <span className="filing-detail">{label(row.status)}</span>}</td>
+        <td>{row.period && <Link href={explorerLink(row.company.cik, row.period, result.duration, filters)}>Explorer</Link>}</td>
+      </tr>)}</tbody>
+    </table></div>
+  </section>;
+}
+
+function Funding({ query, limit, privateFunding }: { query: string; limit: string; privateFunding: boolean }) {
   const [curveDate, setCurveDate] = useState(() => new URLSearchParams(window.location.search).get("curve_date") || "");
   const parameters = new URLSearchParams(query);
   if (curveDate) parameters.set("curve_date", curveDate);
@@ -257,23 +263,30 @@ function Funding({ query, limit }: { query: string; limit: string }) {
     ["principal_usd", "Principal in USD", "100000000"], ["repricing_share", "Share repricing (0 to 1)", "0.25"],
     ["shock_bps", "Rate shock (bps)", "100"], ["horizon_years", "Horizon (years)", "1"],
   ];
-  const [scenario, setScenario] = useState<Model["Scenario"]>();
+  const [calculation, setCalculation] = useState<{ scenario: Model["Scenario"]; inputs: Model["ScenarioInputs"] }>();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (debtLink.active && !bucket) return;
-    const data = Object.fromEntries(new FormData(event.currentTarget));
-    if (reference) delete data.principal_usd;
+    const form = new FormData(event.currentTarget);
+    const inputs: Model["ScenarioInputs"] = {
+      ...(reference ? { maturity_source: reference } : { principal_usd: String(form.get("principal_usd") ?? "") }),
+      repricing_share: String(form.get("repricing_share") ?? ""),
+      shock_bps: String(form.get("shock_bps") ?? ""),
+      horizon_years: String(form.get("horizon_years") ?? ""),
+      spread_bps: String(form.get("spread_bps") || "") || null,
+      maturity: form.get("maturity") as Model["ScenarioInputs"]["maturity"],
+      curve_date: curveDate || null,
+    };
     setPending(true);
-    setScenario(undefined);
+    setCalculation(undefined);
     setError("");
     try {
-      setScenario(await request<Model["Scenario"]>(`/funding/scenario?${query}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, spread_bps: data.spread_bps || null, curve_date: curveDate || null,
-          ...(reference ? { maturity_source: reference } : {}) }),
-      }));
+      const scenario = await request<Model["Scenario"]>(`/funding/scenario?${query}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(inputs),
+      });
+      setCalculation({ scenario, inputs });
     } catch (error) {
       setError(error instanceof Error ? error.message : "Scenario unavailable.");
     } finally {
@@ -281,10 +294,16 @@ function Funding({ query, limit }: { query: string; limit: string }) {
     }
   }
   const curve = market.value?.curve;
-  const source = scenario?.maturity_source;
   return <div className="funding-grid">
     <section className="panel">
       <div className="panel-heading"><div><h2>Scenario inputs</h2><p>Enter the amount and terms you want to model.</p></div></div>
+      {!privateFunding && analystWorkspaceEnabled && <p className="research-body"><Link className="text-button"
+        href={`/workspace/funding?${new URLSearchParams({
+          dataset_version: parameters.get("expected_dataset_version") ?? "",
+          ...(curveDate ? { curve_date: curveDate } : {}),
+          ...(reference ? { debt_cik: reference.cik, debt_accession: reference.accession,
+            debt_year: String(reference.fiscal_year), debt_version: reference.dataset_version } : {}),
+        })}`}>Open private calculator to save scenarios</Link></p>}
       {debtLink.active && <div className="research-body funding-debt-source" aria-label="Debt maturity source" role="region">
         {bucket && note && debt.value ? <>
           <p><strong>{debt.value.company.ticker} FY{bucket.fiscal_year} maturity · {dollars.format(bucket.amount_usd)}</strong></p>
@@ -295,11 +314,11 @@ function Funding({ query, limit }: { query: string; limit: string }) {
         <Button type="button" variant="outline" disabled={pending} onClick={() => {
           replaceParameters(clearMaturityParams);
           setDebtLink({ active: false, reference: null });
-          setScenario(undefined);
+          setCalculation(undefined);
           setError("");
         }}>Use manual principal</Button>
       </div>}
-      <form className="scenario-form" onSubmit={run} onChange={() => { setScenario(undefined); setError(""); }}>
+      <form className="scenario-form" onSubmit={run} onChange={() => { setCalculation(undefined); setError(""); }}>
         <fieldset disabled={pending}>
           {fields.map(([key, name, value]) => <div className="field" key={key}><label htmlFor={key}>{name}</label>
             {key === "principal_usd" && debtLink.active
@@ -336,46 +355,67 @@ function Funding({ query, limit }: { query: string; limit: string }) {
         </div> : <p className="research-body" role={market.error ? "alert" : "status"}>{market.error || "Loading Treasury curve…"}</p>}
       </section>
       {error && <Notice error>{error}</Notice>}
-      {scenario && <section className="panel research-section" aria-live="polite">
-        <div className="panel-heading"><div><h2>Incremental interest</h2>
-          <p className="scenario-value">{dollars.format(Number(scenario.incremental_interest_usd))}</p></div>
-          <ExportButton action={() => downloadCsv("funding-scenario", scenario.context,
-            ["currency", "scenario_methodology", "principal_usd", "repricing_share", "repricing_principal_usd",
-              "horizon_years", "shock_bps", "incremental_interest_usd", "reference_maturity", "reference_yield_percent",
-              "spread_bps", "baseline_coupon_percent", "shocked_coupon_percent", "baseline_interest_usd",
-              "shocked_interest_usd", "curve_cutoff", "curve_observed", "curve_status", "curve_vintage", "curve_source",
-              ...(source ? ["debt_ticker", "debt_fiscal_year", "debt_report_end", "debt_filed_on", "debt_scope", "debt_accession", "debt_source_url"] : [])],
-            scenario.sensitivity.map((point) => {
-              const coupon = point.shock_bps === scenario.inputs.shock_bps ? scenario.illustrative_coupon : null;
-              return [scenario.currency, scenario.methodology_version, scenario.inputs.principal_usd,
-                scenario.inputs.repricing_share, scenario.repricing_principal_usd, scenario.inputs.horizon_years,
-                point.shock_bps, point.incremental_interest_usd, scenario.reference_maturity,
-                scenario.illustrative_coupon?.reference_yield_percent, scenario.illustrative_coupon?.spread_bps,
-                coupon?.baseline_coupon_percent, coupon?.shocked_coupon_percent, coupon?.baseline_interest_usd,
-                coupon?.shocked_interest_usd, scenario.curve?.cutoff_date, scenario.curve?.observation_date,
-                scenario.curve?.status, scenario.curve?.vintage_status, scenario.curve?.source_url,
-                ...(source ? [source.ticker, source.fiscal_year, source.report_end, source.filed_on, source.scope, source.accession, source.url] : [])];
-            }))} />
-        </div>
-        <div className="research-body">
-          <p>Repricing principal {dollars.format(Number(scenario.repricing_principal_usd))}</p>
-          {scenario.illustrative_coupon && <div>
-            <p>Illustrative coupon {scenario.illustrative_coupon.baseline_coupon_percent}% → {scenario.illustrative_coupon.shocked_coupon_percent}%</p>
-            {scenario.reference_maturity && <p>{maturities[scenario.reference_maturity]} Treasury reference {scenario.illustrative_coupon.reference_yield_percent}% with user spread {scenario.illustrative_coupon.spread_bps} bps</p>}
-            <p>Interest {dollars.format(Number(scenario.illustrative_coupon.baseline_interest_usd))} → {dollars.format(Number(scenario.illustrative_coupon.shocked_interest_usd))}</p>
-          </div>}
-          {scenario.assumptions.map((assumption) => <p key={assumption}>{assumption}</p>)}
-        </div>
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Funding sensitivity table"><table>
-          <caption className="sr-only">Funding shock sensitivity</caption>
-          <thead><tr><th>Annual shock (bps)</th><th>Incremental interest (USD)</th></tr></thead>
-          <tbody>{scenario.sensitivity.map((point) => <tr key={point.shock_bps}>
-            <th scope="row">{point.shock_bps}</th><td>{dollars.format(Number(point.incremental_interest_usd))}</td>
-          </tr>)}</tbody>
-        </table></div>
-      </section>}
+      {calculation && <FundingResult scenario={calculation.scenario}>
+        {privateFunding && <SaveFundingForm inputs={calculation.inputs} dataset={calculation.scenario.context.dataset_version} />}
+      </FundingResult>}
     </div>
   </div>;
+}
+
+export function FundingResult({ scenario, snapshotId, savedInputs, children }: {
+  scenario: Model["Scenario"]; snapshotId?: string; savedInputs?: Model["ScenarioInputs"]; children?: ReactNode;
+}) {
+  const source = scenario.maturity_source;
+  return <section className="panel research-section" aria-live="polite">
+    <div className="panel-heading"><div><h2>Incremental interest</h2>
+      <p className="scenario-value">{dollars.format(Number(scenario.incremental_interest_usd))}</p></div>
+      <ExportButton action={() => downloadCsv("funding-scenario", scenario.context,
+        ["currency", "scenario_methodology", "principal_usd", "repricing_share", "repricing_principal_usd",
+          "horizon_years", "shock_bps", "incremental_interest_usd", "reference_maturity", "reference_yield_percent",
+          "spread_bps", "baseline_coupon_percent", "shocked_coupon_percent", "baseline_interest_usd",
+          "shocked_interest_usd", "curve_cutoff", "curve_observed", "curve_status", "curve_vintage", "curve_source",
+          ...(snapshotId ? ["snapshot_id", "requested_curve_date", "requested_treasury_maturity", "assumptions"] : []),
+          ...(source ? ["debt_ticker", "debt_fiscal_year", "debt_report_end", "debt_filed_on", "debt_scope", "debt_accession", "debt_source_url"] : [])],
+        scenario.sensitivity.map((point) => {
+          const coupon = point.shock_bps === scenario.inputs.shock_bps ? scenario.illustrative_coupon : null;
+          return [scenario.currency, scenario.methodology_version, scenario.inputs.principal_usd,
+            scenario.inputs.repricing_share, scenario.repricing_principal_usd, scenario.inputs.horizon_years,
+            point.shock_bps, point.incremental_interest_usd, scenario.reference_maturity,
+            scenario.illustrative_coupon?.reference_yield_percent, scenario.illustrative_coupon?.spread_bps,
+            coupon?.baseline_coupon_percent, coupon?.shocked_coupon_percent, coupon?.baseline_interest_usd,
+            coupon?.shocked_interest_usd, scenario.curve?.cutoff_date, scenario.curve?.observation_date,
+            scenario.curve?.status, scenario.curve?.vintage_status, scenario.curve?.source_url,
+            ...(snapshotId ? [snapshotId, savedInputs?.curve_date, savedInputs?.maturity, scenario.assumptions.join(" | ")] : []),
+            ...(source ? [source.ticker, source.fiscal_year, source.report_end, source.filed_on, source.scope, source.accession, source.url] : [])];
+        }))} />
+    </div>
+    <div className="research-body">
+      {snapshotId && <dl className="rate-grid">
+        <div><dt>Principal</dt><dd>{dollars.format(Number(scenario.inputs.principal_usd))}</dd></div>
+        <div><dt>Share repricing</dt><dd>{scenario.inputs.repricing_share}</dd></div>
+        <div><dt>Shock</dt><dd>{scenario.inputs.shock_bps} bps</dd></div>
+        <div><dt>Horizon</dt><dd>{scenario.inputs.horizon_years} years</dd></div>
+      </dl>}
+      {snapshotId && scenario.curve?.observation_date && <p>Treasury observed {date(scenario.curve.observation_date)}</p>}
+      {snapshotId && source && <p>{source.ticker} FY{source.fiscal_year} maturity · <a className="text-button"
+        href={source.url} target="_blank" rel="noreferrer">SEC filing {source.accession}</a></p>}
+      <p>Repricing principal {dollars.format(Number(scenario.repricing_principal_usd))}</p>
+      {scenario.illustrative_coupon && <div>
+        <p>Illustrative coupon {scenario.illustrative_coupon.baseline_coupon_percent}% → {scenario.illustrative_coupon.shocked_coupon_percent}%</p>
+        {scenario.reference_maturity && <p>{maturities[scenario.reference_maturity]} Treasury reference {scenario.illustrative_coupon.reference_yield_percent}% with user spread {scenario.illustrative_coupon.spread_bps} bps</p>}
+        <p>Interest {dollars.format(Number(scenario.illustrative_coupon.baseline_interest_usd))} → {dollars.format(Number(scenario.illustrative_coupon.shocked_interest_usd))}</p>
+      </div>}
+      {scenario.assumptions.map((assumption) => <p key={assumption}>{assumption}</p>)}
+    </div>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Funding sensitivity table"><table>
+      <caption className="sr-only">Funding shock sensitivity</caption>
+      <thead><tr><th>Annual shock (bps)</th><th>Incremental interest (USD)</th></tr></thead>
+      <tbody>{scenario.sensitivity.map((point) => <tr key={point.shock_bps}>
+        <th scope="row">{point.shock_bps}</th><td>{dollars.format(Number(point.incremental_interest_usd))}</td>
+      </tr>)}</tbody>
+    </table></div>
+    {children}
+  </section>;
 }
 
 function Filings({ query, dataset }: { query: string; dataset: Model["DatasetRecord"] }) {
@@ -443,17 +483,19 @@ function Filings({ query, dataset }: { query: string; dataset: Model["DatasetRec
   </>;
 }
 
-export function ResearchWorkspace({ page }: { page: Page }) {
+export function ResearchWorkspace({ page, privateFunding = false, children }: {
+  page: Page; privateFunding?: boolean; children?: ReactNode;
+}) {
   const [filters, setFilters] = useState<Filters>();
   const catalog = useResource<Model["DatasetList"]>("/datasets");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode");
     setFilters({
-      mode: mode === "filed_by" || mode === "platform_snapshot" ? mode : "latest",
-      date: params.get("filed_by") || "", version: params.get("dataset_version") || "",
+      mode: privateFunding ? "platform_snapshot" : mode === "filed_by" || mode === "platform_snapshot" ? mode : "latest",
+      date: params.get("filed_by") || "", version: params.get("dataset_version") || (privateFunding ? params.get("debt_version") : "") || "",
     });
-  }, []);
+  }, [privateFunding]);
   const active = catalog.value?.versions.find((entry) => entry.version === catalog.value?.active_version);
   const chosen = filters?.mode === "platform_snapshot"
     ? catalog.value?.versions.find((entry) => entry.version === (filters.version || active?.version)) : active;
@@ -470,17 +512,18 @@ export function ResearchWorkspace({ page }: { page: Page }) {
   }
 
   const [title, description] = views[page];
-  return <Workspace route={`/${page}`} version={chosen?.version} query={share ? `?${share}` : undefined} catalog={catalog.value}>
+  return <Workspace route={privateFunding ? "/workspace" : `/${page}`} version={chosen?.version} query={share ? `?${share}` : undefined} catalog={catalog.value}>
     <header className="page-heading"><div><h1>{title}</h1><p>{description}</p></div></header>
-    {current && active && <section className="panel controls" aria-label="Reporting filters">
+    {children}
+    {current && active && <section className="panel controls research-section" aria-label="Reporting filters">
       <div className="controls-row">
-        <div className="field">
+        {!privateFunding && <div className="field">
           <label id="research-mode">Reporting view</label>
           <div className="segmented" role="group" aria-labelledby="research-mode">
             {Object.entries(modes).map(([mode, name]) => <button type="button" key={mode}
               aria-pressed={mode === current.mode} onClick={() => change({ mode: mode as Mode })}>{name}</button>)}
           </div>
-        </div>
+        </div>}
         {current.mode === "filed_by" && <div className="field">
           <label htmlFor="research-cutoff">Filed by (New York time)</label>
           <input id="research-cutoff" type="date" max={active.filing_cutoff} value={current.date}
@@ -500,8 +543,8 @@ export function ResearchWorkspace({ page }: { page: Page }) {
     {catalog.value && current && !chosen && <Notice error>The requested snapshot is unavailable. Select a published dataset.</Notice>}
     {current && query && limit && <div key={query} className="research-section">
       {page === "overview" && <Overview query={query} filters={current} />}
-      {page === "peers" && <Peers query={query} filters={current} limit={limit} />}
-      {page === "funding" && <Funding query={query} limit={limit} />}
+      {page === "peers" && <Peers query={query} limit={limit} />}
+      {page === "funding" && <Funding query={query} limit={limit} privateFunding={privateFunding} />}
       {page === "filing-assistant" && <FilingAssistantForm query={query} />}
       {page === "data-quality" && chosen && <Filings query={query} dataset={chosen} />}
     </div>}
