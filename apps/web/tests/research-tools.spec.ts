@@ -5,7 +5,7 @@ const enabled = process.env.FILING_TEST_RESEARCH_TOOLS === "1";
 test("the public configuration hides the private research tools", async ({ page, request }) => {
   test.skip(enabled, "Requires the default public configuration");
   await page.goto("/overview");
-  await expect(page.getByRole("link", { name: "Research tools" })).toHaveCount(0);
+  await expect(page.locator('a[href="/workspace/research-tools"]')).toHaveCount(0);
   expect((await request.get("/workspace/research-tools")).status()).toBe(404);
 });
 

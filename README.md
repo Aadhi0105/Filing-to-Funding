@@ -4,7 +4,7 @@
 
 Filing-to-Funding uses regulatory filings to show how companies' cash, debt, working capital, and operating cash flow change over time. It is designed for analysts who need to compare companies, check how a metric was calculated, and reconstruct what had been disclosed by a specific date.
 
-**Live demo.** Explore ten qualified U.S. industrial companies in the current dataset, `v0006`. The public app includes filing evidence, historical cutoff views, five published snapshots, and a funding scenario calculator. [Open Filing-to-Funding](https://filing-to-funding.vercel.app/overview) · [Public release evidence](docs/peer_public_release.md)
+**Live demo.** Explore ten qualified U.S. industrial companies in the current dataset, `v0006`. The public app includes filing evidence, historical cutoff views, five published snapshots, a funding scenario calculator, and public [Research Tools](https://filing-to-funding.vercel.app/research-tools) and [Research Briefs](https://filing-to-funding.vercel.app/research-briefs). [Open Filing-to-Funding](https://filing-to-funding.vercel.app/overview) · [Public release evidence](docs/peer_public_release.md)
 
 [Portfolio case study](docs/portfolio_case_study.md) · [Technical evidence](docs/technical_evidence.md) · [Reproduce locally](docs/reproduce_locally.md) · [Three-minute live demo](docs/demo_walkthrough.md) · [CV project entry](docs/cv_project_entry.md)
 

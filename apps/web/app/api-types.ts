@@ -243,6 +243,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Research Tool */
+        post: operations["run_research_tool_api_v1_research_tools_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research-briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Public Research Brief */
+        post: operations["run_public_research_brief_api_v1_research_briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/research-briefs": {
         parameters: {
             query?: never;
@@ -994,6 +1028,34 @@ export interface components {
             scope_key: string;
             /** Source Accessions */
             source_accessions: string[];
+        };
+        /** PublicBriefArguments */
+        PublicBriefArguments: {
+            /** Companies */
+            companies: string[];
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "free_cash_flow" | "operating_cash_flow" | "cash_capex" | "working_capital" | "current_ratio" | "cash_ratio" | "fcf_margin" | "cash_conversion";
+            /**
+             * Duration
+             * @default quarter
+             * @enum {string}
+             */
+            duration: "quarter" | "annual" | "ttm";
+            /** Fiscal Year */
+            fiscal_year?: number | null;
+            /** Quarter */
+            quarter?: number | null;
+            /** Compare To */
+            compare_to?: string | null;
+            /**
+             * Use Model
+             * @default false
+             * @constant
+             */
+            use_model: false;
         };
         /** PublishedChanges */
         PublishedChanges: {
@@ -1903,6 +1965,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchFilingsResponse"] | components["schemas"]["GetMetricResponse"] | components["schemas"]["CalculateFundingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_research_tool_api_v1_research_tools_post: {
+        parameters: {
+            query: {
+                dataset_version: string;
+                snapshot_id: string;
+                filed_by?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchFilingsCall"] | components["schemas"]["GetMetricCall"] | components["schemas"]["CalculateFundingCall"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchFilingsResponse"] | components["schemas"]["GetMetricResponse"] | components["schemas"]["CalculateFundingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_public_research_brief_api_v1_research_briefs_post: {
+        parameters: {
+            query: {
+                dataset_version: string;
+                snapshot_id: string;
+                filed_by?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicBriefArguments"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchBrief"];
                 };
             };
             /** @description Validation Error */

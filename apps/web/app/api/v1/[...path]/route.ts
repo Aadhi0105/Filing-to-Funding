@@ -1,5 +1,8 @@
+import { publicResearchEnabled } from "../../../feature-flags";
+
 const publicRead = /^(?:datasets|companies|overview|peers|funding\/curve|companies\/[0-9]{10}\/(?:periods|analysis|filings|debt-notes|export\.csv))$/;
 const publicPosts = new Set(["funding/scenario"]);
+if (publicResearchEnabled) for (const tool of ["research-tools", "research-briefs"]) publicPosts.add(tool);
 if (process.env.NEXT_PUBLIC_FILING_ASSISTANT_ENABLED === "1") publicPosts.add("filing-assistant");
 const providerResource = /^projects\/[0-9]+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/;
 const serviceAccount = /^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/;
