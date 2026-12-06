@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/button";
 import type { components } from "../../api-types";
 import { peerDurations } from "../../peer-settings";
 import { EvidenceLink, metricLabels, valueLabel } from "../research-tools/evidence";
-import { buildResearchBrief, type Brief } from "./actions";
+import type { Brief, BriefOutcome } from "../../research-request";
 
 type Model = components["schemas"];
 type SnapshotChoice = Pick<Model["DatasetRecord"], "version" | "snapshot_id" | "filing_cutoff">;
@@ -85,8 +85,8 @@ function BriefContents({ brief }: { brief: Brief }) {
   </div>;
 }
 
-export function BriefBuilder({ catalog, companies, modelOptIn }: {
-  catalog: { active_version: string; versions: SnapshotChoice[] }; companies: Model["Company"][]; modelOptIn: boolean;
+export function BriefBuilder({ catalog, companies, modelOptIn, runBriefAction }: {
+  catalog: { active_version: string; versions: SnapshotChoice[] }; companies: Model["Company"][]; modelOptIn: boolean; runBriefAction: (form: FormData) => Promise<BriefOutcome>;
 }) {
   const [version, setVersion] = useState(catalog.active_version);
   const [selected, setSelected] = useState<string[]>([]);
@@ -100,7 +100,7 @@ export function BriefBuilder({ catalog, companies, modelOptIn }: {
     const form = new FormData(event.currentTarget);
     setOutcome({});
     start(async () => {
-      try { setOutcome(await buildResearchBrief(form)); }
+      try { setOutcome(await runBriefAction(form)); }
       catch { setOutcome({ error: "The brief could not run. Refresh and try again." }); }
     });
   }

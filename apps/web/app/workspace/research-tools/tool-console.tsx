@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/button";
 import type { components } from "../../api-types";
 import { peerDurations } from "../../peer-settings";
 import { EvidenceLink, dollars, metricLabels, valueLabel } from "./evidence";
-import { runResearch, type ResearchResult, type ResearchTool } from "./actions";
+import type { ResearchResult, ResearchTool, ToolOutcome } from "../../research-request";
 
 type Model = components["schemas"];
 type SnapshotChoice = Pick<Model["DatasetRecord"], "version" | "snapshot_id" | "filing_cutoff">;
@@ -129,8 +129,8 @@ function ToolFields({ tool, companies }: { tool: ResearchTool; companies: Issuer
   </>;
 }
 
-export function ToolConsole({ catalog, companies }: {
-  catalog: { active_version: string; versions: SnapshotChoice[] }; companies: Issuer[];
+export function ToolConsole({ catalog, companies, runToolAction }: {
+  catalog: { active_version: string; versions: SnapshotChoice[] }; companies: Issuer[]; runToolAction: (form: FormData) => Promise<ToolOutcome>;
 }) {
   const [version, setVersion] = useState(catalog.active_version);
   const [tool, setTool] = useState<ResearchTool>("search_filings");
@@ -144,7 +144,7 @@ export function ToolConsole({ catalog, companies }: {
     setOutcome({});
     start(async () => {
       try {
-        setOutcome(await runResearch(form));
+        setOutcome(await runToolAction(form));
       } catch {
         setOutcome({ error: "The tool could not run. Refresh the local preview and try again." });
       }

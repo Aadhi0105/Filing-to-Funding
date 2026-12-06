@@ -59,7 +59,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json();
 }
 
-function useResource<T>(path: string | null) {
+export function useResource<T>(path: string | null) {
   const [state, setState] = useState<{ path: string; value?: T; error?: string }>();
   useEffect(() => {
     if (!path) return;

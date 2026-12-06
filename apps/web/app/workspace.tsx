@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole } from "lucide-react";
+import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole, Search, BookOpen } from "lucide-react";
 import type { components } from "./api-types";
-import { analystWorkspaceEnabled, filingAssistantEnabled } from "./feature-flags";
+import { analystWorkspaceEnabled, filingAssistantEnabled, publicResearchEnabled } from "./feature-flags";
 
 const assistantLink = ["/filing-assistant", "Filing Assistant", MessageSquareText] as const;
 
@@ -12,6 +12,11 @@ const links = [
   ["/peers", "Peer Comparison", GitCompareArrows],
   ["/funding", "Funding Scenarios", TrendingUp],
   ["/data-quality", "Data Quality & Filing History", FileText],
+] as const;
+
+const researchLinks = [
+  ["/research-tools", "Research Tools", Search],
+  ["/research-briefs", "Research Briefs", BookOpen],
 ] as const;
 
 const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
@@ -44,7 +49,7 @@ export function Workspace({ children, route, version, query, catalog }: {
         <span className="brand-mark"><Landmark size={21} aria-hidden="true" /></span>
         <span>Filing-to-Funding</span>
       </Link>
-      <nav>{(filingAssistantEnabled ? [...links, assistantLink] : links).map(([href, name, Icon]) => <Link key={href}
+      <nav>{[...links, ...(publicResearchEnabled ? researchLinks : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
         className={`nav-link${route === href ? " nav-current" : ""}`}
         href={`${href}${query || ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}
@@ -53,7 +58,7 @@ export function Workspace({ children, route, version, query, catalog }: {
         className={`nav-link${privateView ? " nav-current" : ""}`} aria-current={privateView ? "page" : undefined}>
         <LockKeyhole size={18} aria-hidden="true" />Private Workspace
       </Link>}</nav>
-      <div className="sidebar-caption"><Database size={16} /><span>Local research workspace</span></div>
+      <div className="sidebar-caption"><Database size={16} /><span>{privateView ? "Local analyst workspace" : "Published research"}</span></div>
     </aside>
     <div className="right-pane">
       <header className="topbar">

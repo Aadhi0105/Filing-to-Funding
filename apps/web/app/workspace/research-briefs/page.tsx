@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { analystSession, workspaceEnabled } from "../../analyst-auth";
 import { Workspace } from "../../workspace";
 import { companyCatalog, datasetCatalog } from "../research-data";
+import { buildResearchBrief } from "./actions";
 import { BriefBuilder } from "./brief-builder";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function ResearchBriefsPage() {
       <Link href="/workspace/research-tools" className="text-button">Research tools</Link>
     </header>
     {catalog && issuers ? <BriefBuilder catalog={catalog} companies={issuers.companies}
-      modelOptIn={process.env.FILING_BRIEF_MODEL_ENABLED === "1"} />
+      modelOptIn={process.env.FILING_BRIEF_MODEL_ENABLED === "1"} runBriefAction={buildResearchBrief} />
       : <p className="panel notice error" role="alert">The local research service is unavailable.</p>}
   </Workspace>;
 }

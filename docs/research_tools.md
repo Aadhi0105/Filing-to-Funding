@@ -8,11 +8,13 @@ The Filing-to-Funding research tools expose three deterministic operations for a
 | `get_metric` | One approved metric for one issuer and eligible fiscal period. Choose a quarter, fiscal year, or trailing period. An omitted period selects the latest eligible report for that view. | Calculation window, unit, reporting basis, availability status, and relevant filing facts. Unsupported values stay unavailable. |
 | `calculate_funding_scenario` | The existing incremental-interest engine, using a manual principal or a published eligible debt maturity. Optional Treasury date, maturity, and spread support the illustrative coupon. | Normalized assumptions, methodology, sensitivity, Treasury observation and vintage status where applicable, and any cited debt maturity source. |
 
+Open [Research Tools](https://filing-to-funding.vercel.app/research-tools) in the public demo to use the same three tools without an account. Each result is tied to a published snapshot and any selected filing cutoff.
+
 The tool server uses the existing read-only snapshot identity and PostgreSQL login. It accepts only the three named calls and bounded schemas. It retrieves filing metadata and reviewed evidence from published snapshots. It has no general SQL, web-fetch, or private-workspace tools. Rates, credit terms, and maturities are returned with the same interpretation and coverage rules used by Company Explorer and Funding Scenarios.
 
 ## Local preview
 
-Set `FILING_RESEARCH_TOOLS=1` when starting both the local API and web app. Configure the [local analyst workspace](analyst_workspace.md), start the [read-only research API](company_explorer.md#start-locally) on loopback, and sign in to the private workspace. Select **Research tools** to run a tool and inspect its JSON response. The public app configuration keeps this preview off.
+Set `FILING_RESEARCH_TOOLS=1` when starting both the local API and web app. Configure the [local analyst workspace](analyst_workspace.md), start the [read-only research API](company_explorer.md#start-locally) on loopback, and sign in to the private workspace. Select **Research tools** to run a tool and inspect its JSON response.
 
 ## Agent integration contract
 

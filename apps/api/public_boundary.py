@@ -18,6 +18,10 @@ BODY_TIMEOUT_SECONDS = 5
 FUNDING_SCENARIO_PATH = "/api/v1/funding/scenario"
 RESEARCH_TOOLS_PATH = "/internal/research-tools"
 RESEARCH_BRIEFS_PATH = "/internal/research-briefs"
+PUBLIC_RESEARCH_TOOLS_PATH = "/api/v1/research-tools"
+PUBLIC_RESEARCH_BRIEFS_PATH = "/api/v1/research-briefs"
+PUBLIC_RESEARCH_PATHS = {PUBLIC_RESEARCH_TOOLS_PATH, PUBLIC_RESEARCH_BRIEFS_PATH}
+JSON_POST_PATHS = {FUNDING_SCENARIO_PATH, ASSISTANT_PATH, RESEARCH_TOOLS_PATH, RESEARCH_BRIEFS_PATH} | PUBLIC_RESEARCH_PATHS
 SIGNED_DECIMAL = re.compile(r"[+-]?[0-9]+(?:\.[0-9]+)?\Z")
 FORMULA_PREFIX = re.compile(r"^[\x00-\x20]*[=+@\-＝＋＠－]|^[ ]*[\t\n\r]")
 
@@ -85,11 +89,8 @@ async def bounded_body(receive: Receive):
         raise RejectedRequest(408, "Request body timed out.") from None
 
 
-class PublicBoundary:
-    """Bound each API process independently of client-supplied proxy headers."""
-
-    def __init__(self, app: ASGIApp, *, rate=20, burst=40, concurrent=4, clock=monotonic):
-        self.app = app
+class RequestBudget:
+    def __init__(self, rate, burst, concurrent, clock):
         self.rate = rate
         self.burst = burst
         self.concurrent = concurrent
@@ -110,6 +111,15 @@ class PublicBoundary:
         self.in_flight += 1
         return None
 
+
+class PublicBoundary:
+    """Bound each API process independently of client-supplied proxy headers."""
+
+    def __init__(self, app: ASGIApp, *, rate=20, burst=40, concurrent=4, clock=monotonic):
+        self.app = app
+        self.general = RequestBudget(rate, burst, concurrent, clock)
+        self.research = RequestBudget(2, 4, 1, clock)
+
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
         if scope["type"] != "http":
             await self.app(scope, receive, send)
@@ -128,19 +138,27 @@ class PublicBoundary:
             response = JSONResponse({"detail": detail}, status_code=status, headers=headers)
             await response(scope, receive, secure_send)
 
-        expects_json = scope["method"] == "POST" and scope["path"] in (FUNDING_SCENARIO_PATH, ASSISTANT_PATH, RESEARCH_TOOLS_PATH, RESEARCH_BRIEFS_PATH)
+        expects_json = scope["method"] == "POST" and scope["path"] in JSON_POST_PATHS
         try:
             check_request(scope, expects_json)
         except RejectedRequest as error:
             await reject(error.status, str(error))
             return
 
-        retry_after = self.admit()
-        if retry_after is not None:
-            await reject(429, "The API is busy. Try again shortly.", {"Retry-After": str(retry_after)})
-            return
+        research = scope["path"] in PUBLIC_RESEARCH_PATHS
+        if research:
+            retry_after = self.research.admit()
+            if retry_after is not None:
+                await reject(429, "The research service is busy. Try again shortly.", {"Retry-After": str(retry_after)})
+                return
 
+        admitted = False
         try:
+            retry_after = self.general.admit()
+            if retry_after is not None:
+                await reject(429, "The API is busy. Try again shortly.", {"Retry-After": str(retry_after)})
+                return
+            admitted = True
             if not expects_json:
                 await self.app(scope, receive, secure_send)
                 return
@@ -162,4 +180,7 @@ class PublicBoundary:
 
             await self.app(scope, replay_body, secure_send)
         finally:
-            self.in_flight -= 1
+            if admitted:
+                self.general.in_flight -= 1
+            if research:
+                self.research.in_flight -= 1

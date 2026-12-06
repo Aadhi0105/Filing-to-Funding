@@ -17,7 +17,10 @@ from apps.api import change_events, company_data as company, debt_notes, filing_
 from apps.api import research_briefs, research_brief_model
 from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, hosted_runtime, reader
 from apps.api.funding_scenario import CALCULATION_PRECISION, calculate_funding_scenario, decimal_string
-from apps.api.public_boundary import FUNDING_SCENARIO_PATH, RESEARCH_BRIEFS_PATH, RESEARCH_TOOLS_PATH, PublicBoundary, csv_cell
+from apps.api.public_boundary import (
+    FUNDING_SCENARIO_PATH, PUBLIC_RESEARCH_BRIEFS_PATH, PUBLIC_RESEARCH_TOOLS_PATH,
+    RESEARCH_BRIEFS_PATH, RESEARCH_TOOLS_PATH, PublicBoundary, csv_cell,
+)
 from pipelines import refresh_dataset
 
 public = os.environ.get("FILING_API_PUBLIC") == "1"
@@ -750,6 +753,16 @@ def list_research_tools():
             for name, description, arguments in TOOL_DEFINITIONS]
 
 
+def require_public_research():
+    if os.environ.get("FILING_PUBLIC_RESEARCH_ENABLED") != "1":
+        raise HTTPException(404, "Public research is unavailable")
+
+
+@app.post(
+    PUBLIC_RESEARCH_TOOLS_PATH,
+    response_model=Annotated[SearchFilingsResponse | GetMetricResponse | CalculateFundingResponse, Field(discriminator="tool")],
+    dependencies=[Depends(require_public_research)],
+)
 @app.post(
     RESEARCH_TOOLS_PATH,
     response_model=Annotated[SearchFilingsResponse | GetMetricResponse | CalculateFundingResponse, Field(discriminator="tool")],
@@ -812,6 +825,20 @@ class ResearchBrief(BaseModel):
     rows: list[BriefRow]
     highlights: list[BriefHighlight]
     synthesis: Literal["local", "no_evidence", "model_unavailable", "model_fallback", "model_selected"]
+
+
+class PublicBriefArguments(research_briefs.BriefArguments):
+    use_model: Literal[False] = False
+
+
+@app.post(PUBLIC_RESEARCH_BRIEFS_PATH, response_model=ResearchBrief, dependencies=[Depends(require_public_research)])
+def run_public_research_brief(
+    inputs: PublicBriefArguments,
+    dataset_version: Annotated[str, Query(pattern=r"^v[0-9]{4,8}$")],
+    snapshot_id: Annotated[str, Query(pattern=r"^[a-f0-9]{64}$")],
+    filed_by: date | None = None,
+):
+    return run_research_brief(inputs, dataset_version, snapshot_id, filed_by)
 
 
 @app.post(RESEARCH_BRIEFS_PATH, response_model=ResearchBrief, dependencies=[Depends(require_research_tools)])

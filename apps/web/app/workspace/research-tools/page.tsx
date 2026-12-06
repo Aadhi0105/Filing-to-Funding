@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { analystSession, workspaceEnabled } from "../../analyst-auth";
 import { Workspace } from "../../workspace";
 import { companyCatalog, datasetCatalog } from "../research-data";
+import { runResearch } from "./actions";
 import { ToolConsole } from "./tool-console";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function ResearchToolsPage() {
       <div><h1>Research tools</h1><p>Search filings, check a financial metric, or calculate a funding scenario against a published snapshot.</p></div>
       <Link href="/workspace" className="text-button">Back to private workspace</Link>
     </header>
-    {catalog && issuers ? <ToolConsole catalog={catalog} companies={issuers.companies} />
+    {catalog && issuers ? <ToolConsole catalog={catalog} companies={issuers.companies} runToolAction={runResearch} />
       : <p className="panel notice error" role="alert">The local research service is unavailable.</p>}
   </Workspace>;
 }
