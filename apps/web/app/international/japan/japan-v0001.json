@@ -1,0 +1,62 @@
+{
+  "version": "jp-v0001",
+  "jurisdiction": "JP",
+  "currency": "JPY",
+  "amountScale": 1000000,
+  "accountingBasis": "IFRS",
+  "scope": "consolidated",
+  "timeZone": "Asia/Tokyo",
+  "filingDatePrecision": "day",
+  "periodStart": "2025-04-01",
+  "periodEnd": "2026-03-31",
+  "coverageEnd": "2026-06-24",
+  "issuers": [
+    {
+      "name": "Hitachi, Ltd.",
+      "ticker": "6501",
+      "sourceFile": "hitachi.pdf",
+      "filing": {
+        "filedOn": "2026-06-22",
+        "url": "https://www.hitachi.com/content/dam/hitachi/global/ja_jp/ir/media/library/stock/hit_sr_fy2025_2_ja.pdf",
+        "coverPage": 2,
+        "basisPage": 119,
+        "sha256": "fbbfc34dc4638dfaeb38b3cfb42c3fd7594c994cb1e7c43d04f7c0c6a72211e3"
+      },
+      "facts": {
+        "cash": { "amount": 1323480, "page": 115, "row": "現金及び現金同等物" },
+        "currentAssets": { "amount": 7867239, "page": 115, "row": "流動資産合計" },
+        "currentLiabilities": { "amount": 7167139, "page": 115, "row": "流動負債合計" },
+        "operatingCashFlow": { "amount": 1668061, "page": 118, "row": "営業活動に関するキャッシュ・フロー" }
+      }
+    },
+    {
+      "name": "Mitsubishi Heavy Industries, Ltd.",
+      "ticker": "7011",
+      "sourceFile": "mhi.pdf",
+      "filing": {
+        "filedOn": "2026-06-24",
+        "url": "https://www.mhi.com/jp/finance/library/financial/pdf/2025/2025_04_all.pdf",
+        "coverPage": 4,
+        "basisPage": 92,
+        "sha256": "61eb34164b8338272a4504f5364d5d532e838d9abdf03b4145cede67017a8010"
+      },
+      "facts": {
+        "cash": { "amount": 1334874, "page": 84, "row": "現金及び現金同等物" },
+        "currentAssets": { "amount": 5440426, "page": 84, "row": "流動資産合計" },
+        "currentLiabilities": { "amount": 4261212, "page": 85, "row": "流動負債合計" },
+        "operatingCashFlow": { "amount": 942619, "page": 89, "row": "営業活動によるキャッシュ・フロー" }
+      },
+      "scopeNote": "Reported current totals include assets held for sale and their associated liabilities. Operating cash flow includes the discontinued operation."
+    }
+  ],
+  "benchmark": {
+    "name": "Japanese government bond yields",
+    "market": "Japan Ministry of Finance",
+    "sourceUrl": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm",
+    "methodUrl": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/qa.htm",
+    "csvUrl": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv",
+    "observedOn": "2026-03-31",
+    "availableOn": "2026-04-01",
+    "yieldsPct": { "2Y": "1.375", "5Y": "1.804", "10Y": "2.366" }
+  }
+}

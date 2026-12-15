@@ -4,3 +4,5 @@ export const filingAssistantEnabled =
 export const analystWorkspaceEnabled = process.env.NEXT_PUBLIC_FILING_ANALYST_WORKSPACE === "1";
 
 export const publicResearchEnabled = process.env.NEXT_PUBLIC_FILING_PUBLIC_RESEARCH_ENABLED !== "0";
+
+export const japanPilotEnabled = process.env.NEXT_PUBLIC_FILING_JAPAN_PILOT_ENABLED === "1";

@@ -6,6 +6,8 @@ Filing-to-Funding uses regulatory filings to show how companies' cash, debt, wor
 
 **Live demo.** Explore ten qualified U.S. industrial companies in the current dataset, `v0006`. The public app includes filing evidence, historical cutoff views, five published snapshots, a funding scenario calculator, and public [Research Tools](https://filing-to-funding.vercel.app/research-tools) and [Research Briefs](https://filing-to-funding.vercel.app/research-briefs). [Open Filing-to-Funding](https://filing-to-funding.vercel.app/overview) · [Public release evidence](docs/peer_public_release.md)
 
+**Japan pilot.** Replays two Japanese annual filings with JPY liquidity metrics and a year-end JGB reference. [Scope, evidence and local setup](docs/japan_pilot.md)
+
 [Portfolio case study](docs/portfolio_case_study.md) · [Technical evidence](docs/technical_evidence.md) · [Reproduce locally](docs/reproduce_locally.md) · [Three-minute live demo](docs/demo_walkthrough.md) · [CV project entry](docs/cv_project_entry.md)
 
 [Private workspaces, saved research and alerts](docs/analyst_workspace.md) · [Read-only research tools](docs/research_tools.md) · [Research brief pilot](docs/research_brief_pilot.md) · [Debt maturities and revolver pilot](docs/debt_note_pilot.md) · [Local Filing Assistant](docs/filing_assistant.md) · [Six-issuer debt qualification](docs/debt_note_qualification.md) · [Local debt snapshot and replay](docs/debt_note_publication.md)
