@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from apps.api import change_events, company_data as company, debt_notes, filing_assistant as assistant, research, research_tools
-from apps.api import research_briefs, research_brief_model
+from apps.api import japan, research_briefs, research_brief_model
 from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, hosted_runtime, reader
 from apps.api.funding_scenario import CALCULATION_PRECISION, calculate_funding_scenario, decimal_string
 from apps.api.public_boundary import (
@@ -30,6 +30,7 @@ app = FastAPI(
     openapi_url=None if public else "/openapi.json",
 )
 app.add_middleware(PublicBoundary)
+app.include_router(japan.router)
 API = "/api/v1"
 CIK_PATTERN = r"^[0-9]{10}$"
 CIK = Annotated[str, Path(pattern=CIK_PATTERN)]

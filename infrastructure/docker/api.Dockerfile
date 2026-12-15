@@ -12,7 +12,9 @@ RUN pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements.lock.txt
     && python -c 'from zoneinfo import ZoneInfo; ZoneInfo("America/New_York")'
 
 COPY apps/api/*.py apps/api/
+COPY apps/api/data/japan/march-2025.json apps/api/data/japan/
 COPY pipelines/*.py pipelines/
+COPY apps/web/app/international/japan/japan-v0001.json apps/web/app/international/japan/
 COPY docs/sec_filing_inventory.csv docs/
 COPY testdata/reconciled/debt_note_pilot.json testdata/reconciled/
 

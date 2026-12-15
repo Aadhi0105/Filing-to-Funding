@@ -1,45 +1,100 @@
 import { notFound } from "next/navigation";
+import type { components } from "../../api-types";
 import { Workspace } from "../../workspace";
-import { japanPilotEnabled } from "../../feature-flags";
+import { japanDatasetsEnabled, japanPilotEnabled } from "../../feature-flags";
+import { japanRead } from "./japan-api";
+import { JapanDatasetControls } from "./japan-dataset-controls";
+import { JapanLiquidityPanels, displayDate } from "./japan-liquidity";
 import pilot from "./japan-v0001.json";
 import styles from "./japan.module.css";
 
 export const metadata = { title: "Japan Pilot | Filing-to-Funding" };
 
 const route = "/international/japan";
-const yenMillions = new Intl.NumberFormat("en-US");
-const ratio = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+const baselinePeriod = { period_start: pilot.periodStart, period_end: pilot.periodEnd, reviewed_through: pilot.coverageEnd };
+const legacyMetrics = {
+  cash: "cash", currentAssets: "current_assets", currentLiabilities: "current_liabilities",
+  operatingCashFlow: "operating_cash_flow",
+} as const;
 
-const reportedMetrics = [
-  ["cash", "Cash and cash equivalents"],
-  ["currentAssets", "Current assets"],
-  ["currentLiabilities", "Current liabilities"],
-  ["operatingCashFlow", "Operating cash flow"],
-] as const;
+type JapanReport = components["schemas"]["JapanLiquidity"];
+type JapanPeriod = components["schemas"]["JapanPeriod"];
+type Selection = { dataset_version?: string | string[]; period_end?: string | string[]; filed_by?: string | string[] };
 
-const displayDate = (day: string) => dateLabel.format(new Date(day + "T00:00:00Z"));
 const pageLink = (url: string, page: number) => url + "#page=" + page;
 
-function validCutoff(value: string | string[] | undefined): value is string {
+function validCutoff(value: string | string[], period: JapanPeriod): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
-      value < pilot.periodEnd || value > pilot.coverageEnd) return false;
+      value < period.period_end || value > period.reviewed_through) return false;
   const day = new Date(value + "T00:00:00Z");
   return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
 }
 
-export default async function JapanPilot({
-  searchParams,
-}: {
-  searchParams: Promise<{ filed_by?: string | string[] }>;
-}) {
-  if (!japanPilotEnabled) notFound();
-  const { filed_by: requested } = await searchParams;
-  const cutoff = requested === undefined ? pilot.coverageEnd : validCutoff(requested) ? requested : null;
-  const visibleIssuers = pilot.issuers.filter(({ filing }) => cutoff !== null && filing.filedOn <= cutoff);
-  const showBenchmark = cutoff !== null && pilot.benchmark.availableOn <= cutoff;
+function bundledReport(cutoff: string): JapanReport {
+  return {
+    dataset_version: pilot.version, snapshot_id: "", period: baselinePeriod, filed_by: cutoff,
+    cutoff_timezone: "Asia/Tokyo", currency: "JPY", amount_scale: 1_000_000,
+    accounting_basis: "IFRS", scope: "consolidated",
+    issuers: pilot.issuers.map(({ name, ticker, filing, facts, scopeNote }) => {
+      const eligible = filing.filedOn <= cutoff;
+      return {
+        name, ticker, scope_note: eligible ? scopeNote : null,
+        filings: eligible ? [{
+          document_id: null, document_type: "annual", filed_on: filing.filedOn, eligible_on: filing.filedOn,
+          evidence_url: pageLink(filing.url, filing.coverPage),
+        }] : [],
+        facts: eligible ? Object.fromEntries(Object.entries(facts).map(([key, fact]) => [
+          legacyMetrics[key as keyof typeof legacyMetrics],
+          { amount_jpy_millions: fact.amount, citation: pageLink(filing.url, fact.page) },
+        ])) : {},
+        working_capital: eligible ? facts.currentAssets.amount - facts.currentLiabilities.amount : null,
+        current_ratio: eligible && facts.currentLiabilities.amount > 0
+          ? (facts.currentAssets.amount / facts.currentLiabilities.amount).toFixed(2) : null,
+      };
+    }),
+    benchmark: {
+      observed_on: pilot.benchmark.observedOn, eligible_on: pilot.benchmark.availableOn,
+      source_url: pilot.benchmark.sourceUrl, method_url: pilot.benchmark.methodUrl,
+      yields_percent: pilot.benchmark.availableOn <= cutoff ? pilot.benchmark.yieldsPct : null,
+    },
+  };
+}
 
-  return <Workspace route={route} snapshotLabel={"Japan pilot · " + pilot.version}>
+export default async function JapanPilot({ searchParams }: { searchParams: Promise<Selection> }) {
+  if (!japanPilotEnabled) notFound();
+  const query = await searchParams;
+  const catalog = japanDatasetsEnabled ? await japanRead("datasets") : null;
+  const version = catalog?.versions.find((entry) => entry.version === (query.dataset_version ?? catalog.active_version));
+  const period = version?.periods.find((entry) => entry.period_end === (query.period_end ?? version.periods[0].period_end));
+  const shownVersion = version ?? catalog?.versions.find((entry) => entry.version === catalog.active_version);
+  const shownPeriod = period ?? shownVersion?.periods[0] ?? baselinePeriod;
+  const cutoff = query.filed_by === undefined ? shownPeriod.reviewed_through
+    : validCutoff(query.filed_by, shownPeriod) ? query.filed_by : null;
+
+  let alert: string | null = null;
+  let report: JapanReport | null = null;
+  if (japanDatasetsEnabled && !catalog) {
+    alert = "The Japan dataset catalog is unavailable. Try again shortly.";
+  } else if (japanDatasetsEnabled && !version) {
+    alert = "Choose an available Japan dataset.";
+  } else if (japanDatasetsEnabled && !period) {
+    alert = "Choose a reporting year available in this Japan dataset.";
+  } else if (cutoff === null) {
+    alert = "Choose one valid cutoff between " + displayDate(shownPeriod.period_end) + " and " +
+      displayDate(shownPeriod.reviewed_through) + ".";
+  } else if (version && period) {
+    const candidate = await japanRead("liquidity", new URLSearchParams({
+      dataset_version: version.version, period_end: period.period_end, filed_by: cutoff,
+      expected_snapshot_id: version.snapshot_id,
+    }));
+    if (candidate?.snapshot_id === version.snapshot_id && candidate.dataset_version === version.version &&
+        candidate.period.period_end === period.period_end && candidate.filed_by === cutoff) report = candidate;
+    else alert = "The selected Japan data is unavailable. Reload to try again.";
+  } else {
+    report = bundledReport(cutoff);
+  }
+
+  return <Workspace route={route} snapshotLabel={"Japan pilot · " + (version?.version ?? (japanDatasetsEnabled ? "datasets" : pilot.version))}>
     <header className="page-heading">
       <div>
         <h1>Japan liquidity pilot</h1>
@@ -48,96 +103,32 @@ export default async function JapanPilot({
     </header>
 
     <section className="panel controls" aria-label="Japan filing replay">
-      <form action={route}>
+      {catalog && shownVersion && <JapanDatasetControls
+        route={route} catalog={catalog} selected={shownVersion} periodEnd={shownPeriod.period_end} />}
+      {(!japanDatasetsEnabled || shownVersion) && <form action={route} className={catalog ? styles.cutoffForm : undefined}>
         <div className="controls-row">
+          {shownVersion && <>
+            <input type="hidden" name="dataset_version" value={shownVersion.version} />
+            <input type="hidden" name="period_end" value={shownPeriod.period_end} />
+          </>}
           <div className="field">
             <label htmlFor="japan-cutoff">Filed by (Tokyo)</label>
-            <input id="japan-cutoff" name="filed_by" type="date" min={pilot.periodEnd} max={pilot.coverageEnd}
+            <input key={shownPeriod.period_end + (cutoff ?? "")} id="japan-cutoff" name="filed_by" type="date"
+              min={shownPeriod.period_end} max={shownPeriod.reviewed_through}
               defaultValue={cutoff ?? ""} required aria-describedby="japan-coverage" />
           </div>
           <button type="submit" className="button button-primary">Apply cutoff</button>
         </div>
-      </form>
-      <p className={styles.coverage} id="japan-coverage">
-        Reviewed period ends {displayDate(pilot.periodEnd)}. Replay through {displayDate(pilot.coverageEnd)},
-        using the end of each Tokyo calendar day.
-      </p>
+        <p className={styles.coverage} id="japan-coverage">
+          Reviewed period ends {displayDate(shownPeriod.period_end)}. Replay through {displayDate(shownPeriod.reviewed_through)},
+          using the end of each Tokyo calendar day.
+        </p>
+      </form>}
+      {catalog && !report && <a className={styles.reset} href={route}>Open the active Japan dataset</a>}
     </section>
 
-    {cutoff === null ? <p className="panel notice error" role="alert">
-      Choose one valid cutoff between {displayDate(pilot.periodEnd)} and {displayDate(pilot.coverageEnd)}.
-    </p> : <>
-      <section className="panel research-section" aria-labelledby="japan-metrics">
-        <div className="panel-heading"><div>
-          <h2 id="japan-metrics">Reported liquidity</h2>
-          <p>{pilot.accountingBasis} consolidated · JPY millions · Year ended {displayDate(pilot.periodEnd)}</p>
-        </div></div>
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Japan liquidity comparison table">
-          <table className={styles.metrics}>
-            <thead>
-              <tr>
-                <th scope="col">Metric</th>
-                {pilot.issuers.map((issuer) => <th scope="col" key={issuer.ticker}>
-                  {issuer.name}<small>TSE {issuer.ticker}</small>
-                </th>)}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Annual filing</th>
-                {pilot.issuers.map(({ ticker, filing }) => <td key={ticker}>
-                  {filing.filedOn <= cutoff
-                    ? <a href={pageLink(filing.url, filing.coverPage)}>Filed {displayDate(filing.filedOn)}</a>
-                    : "Unavailable at this cutoff"}
-                </td>)}
-              </tr>
-              {reportedMetrics.map(([key, label]) => <tr key={key}>
-                <th scope="row">{label}</th>
-                {pilot.issuers.map(({ ticker, name, filing, facts }) => <td key={ticker}>
-                  {filing.filedOn <= cutoff ? <a href={pageLink(filing.url, facts[key].page)}
-                    aria-label={name + " " + label + " evidence, " + yenMillions.format(facts[key].amount) + " JPY million"}>
-                    {yenMillions.format(facts[key].amount)}
-                  </a> : "—"}
-                </td>)}
-              </tr>)}
-              <tr>
-                <th scope="row">Working capital<small>Current assets less current liabilities</small></th>
-                {pilot.issuers.map(({ ticker, filing, facts }) => <td key={ticker}>
-                  {filing.filedOn <= cutoff ? yenMillions.format(facts.currentAssets.amount - facts.currentLiabilities.amount) : "—"}
-                </td>)}
-              </tr>
-              <tr>
-                <th scope="row">Current ratio<small>Current assets divided by current liabilities</small></th>
-                {pilot.issuers.map(({ ticker, filing, facts }) => <td key={ticker}>
-                  {filing.filedOn <= cutoff && facts.currentLiabilities.amount > 0
-                    ? ratio.format(facts.currentAssets.amount / facts.currentLiabilities.amount) + "×" : "—"}
-                </td>)}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        {visibleIssuers.length === 0 && <p className={styles.notes}>Neither annual report was eligible at this cutoff.</p>}
-        {visibleIssuers.map(({ ticker, name, scopeNote, filing, facts }) => scopeNote &&
-          <p className={styles.notes} key={ticker}><strong>{name}</strong> {scopeNote}{" "}
-            <a href={pageLink(filing.url, facts.operatingCashFlow.page)}>Cash-flow statement</a></p>)}
-      </section>
-
-      <section className="panel research-section" aria-labelledby="japan-jgb">
-        <div className="panel-heading"><div>
-          <h2 id="japan-jgb">{pilot.benchmark.name}</h2>
-          <p>Fiscal year-end reference · {displayDate(pilot.benchmark.observedOn)}</p>
-        </div></div>
-        <div className={styles.benchmark}>
-          {showBenchmark ? <dl className="rate-grid">
-            {Object.entries(pilot.benchmark.yieldsPct).map(([maturity, value]) =>
-              <div key={maturity}><dt>{maturity}</dt><dd>{value}%</dd></div>)}
-          </dl> : <p className={styles.unavailable}>The year-end yields were unavailable at this cutoff.</p>}
-          <p>Source: <a href={pilot.benchmark.sourceUrl}>{pilot.benchmark.market}</a>. Filing-to-Funding selected and formatted these tenors.
-            Available from {displayDate(pilot.benchmark.availableOn)} Tokyo time under the ministry’s{" "}
-            <a href={pilot.benchmark.methodUrl}>next-business-day publication schedule</a>.</p>
-        </div>
-      </section>
-    </>}
+    {alert && <p className="panel notice error" role="alert">{alert}</p>}
+    {report && <JapanLiquidityPanels report={report} />}
 
     <section className="panel research-section" aria-labelledby="japan-comparability">
       <div className="panel-heading"><div>

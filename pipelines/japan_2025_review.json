@@ -1,0 +1,125 @@
+{
+  "period_start": "2024-04-01",
+  "period_end": "2025-03-31",
+  "reviewed_through": "2025-07-31",
+  "registry_checked_on": "2026-12-15",
+  "issuers": {
+    "E01737": {
+      "ticker": "6501",
+      "name": "Hitachi, Ltd.",
+      "fiscal_label": "第156期"
+    },
+    "E02126": {
+      "ticker": "7011",
+      "name": "Mitsubishi Heavy Industries, Ltd.",
+      "fiscal_label": "2024年度"
+    }
+  },
+  "filings": [
+    {
+      "document_id": "S100W56G",
+      "issuer_id": "E01737",
+      "document_type": "120",
+      "parent_document_id": null,
+      "filed_at": "2025-06-25T15:18:00+09:00",
+      "eligible_on": "2025-06-25",
+      "disclosure_status": "public",
+      "retrieved_at": "2026-12-15T11:56:45+00:00",
+      "sha256": "961d6341a28027f32ef5721f40b9f7eb4a37420b5c98cce3c75c6ef4e6a60176",
+      "basis_pages": [
+        115,
+        116
+      ],
+      "facts": {
+        "cash": {
+          "amount": 866242,
+          "page": 111,
+          "row": "現金及び現金同等物"
+        },
+        "current_assets": {
+          "amount": 6597843,
+          "page": 111,
+          "row": "流動資産合計"
+        },
+        "current_liabilities": {
+          "amount": 5907845,
+          "page": 111,
+          "row": "流動負債合計"
+        },
+        "operating_cash_flow": {
+          "amount": 1172240,
+          "page": 114,
+          "row": "営業活動に関するキャッシュ・フロー"
+        }
+      },
+      "expected_derived": {
+        "working_capital": 689998,
+        "current_ratio": "1.12"
+      }
+    },
+    {
+      "document_id": "S100W6XE",
+      "issuer_id": "E02126",
+      "document_type": "120",
+      "parent_document_id": null,
+      "filed_at": "2025-06-27T14:13:00+09:00",
+      "eligible_on": "2025-06-27",
+      "disclosure_status": "public",
+      "retrieved_at": "2026-12-15T11:56:44+00:00",
+      "sha256": "7b8dfd28bf03063d50bfa9a2bbd9781080eba7f525d387c2869bcc7cf3d2a650",
+      "basis_pages": [
+        86
+      ],
+      "facts": {
+        "cash": {
+          "amount": 657816,
+          "page": 78,
+          "row": "現金及び現金同等物"
+        },
+        "current_assets": {
+          "amount": 3911632,
+          "page": 78,
+          "row": "流動資産合計"
+        },
+        "current_liabilities": {
+          "amount": 3146299,
+          "page": 79,
+          "row": "流動負債合計"
+        },
+        "operating_cash_flow": {
+          "amount": 530459,
+          "page": 83,
+          "row": "営業活動によるキャッシュ・フロー"
+        }
+      },
+      "expected_derived": {
+        "working_capital": 765333,
+        "current_ratio": "1.24"
+      }
+    },
+    {
+      "document_id": "S100WFSJ",
+      "issuer_id": "E01737",
+      "document_type": "130",
+      "parent_document_id": "S100W56G",
+      "filed_at": "2025-07-31T16:49:00+09:00",
+      "eligible_on": "2025-07-31",
+      "disclosure_status": "public",
+      "retrieved_at": "2026-12-15T11:56:43+00:00",
+      "sha256": "5c42f8d303274ef769235150ab35cf92afe1a9fe52d3b06d75c008a4f4e33fca",
+      "amendment_scope": "executive_remuneration",
+      "facts": {}
+    }
+  ],
+  "benchmark": {
+    "observed_on": "2025-03-31",
+    "eligible_on": "2025-04-01",
+    "retrieved_at": "2026-12-15T11:56:47+00:00",
+    "sha256": "85710e5037db557a8e1a81455f477c0e07738e3b041c7dda6d7c8248eda15908",
+    "yields_percent": {
+      "2Y": "0.854",
+      "5Y": "1.113",
+      "10Y": "1.497"
+    }
+  }
+}

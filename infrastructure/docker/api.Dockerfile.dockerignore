@@ -3,6 +3,14 @@
 !apps/api/
 !apps/api/*.py
 !apps/api/requirements.lock.txt
+!apps/api/data/
+!apps/api/data/japan/
+!apps/api/data/japan/march-2025.json
+!apps/web/
+!apps/web/app/
+!apps/web/app/international/
+!apps/web/app/international/japan/
+!apps/web/app/international/japan/japan-v0001.json
 !pipelines/
 !pipelines/*.py
 !docs/
