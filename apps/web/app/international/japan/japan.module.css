@@ -1,0 +1,28 @@
+.coverage,
+.notes,
+.benchmark p,
+.rules {
+  color: var(--muted);
+  font-size: .87rem;
+  line-height: 1.5;
+}
+
+.coverage { margin-top: 10px; }
+
+.metrics thead th { white-space: normal; }
+.metrics th small { margin-top: 3px; color: var(--muted); font-weight: 450; }
+.metrics tbody td a { text-decoration: underline; text-underline-offset: 3px; }
+.metrics tbody td { min-width: 120px; }
+
+.notes { padding: 12px 19px; border-top: 1px solid var(--border); }
+
+.benchmark { padding: 0 19px 16px; }
+.benchmark a, .notes a { text-decoration: underline; }
+.unavailable { padding-bottom: 8px; }
+
+.rules {
+  display: grid;
+  list-style: disc;
+  padding: 0 19px 17px 37px;
+  gap: 7px;
+}

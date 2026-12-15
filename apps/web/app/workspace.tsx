@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole, Search, BookOpen } from "lucide-react";
+import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole, Search, BookOpen, Globe2 } from "lucide-react";
 import type { components } from "./api-types";
-import { analystWorkspaceEnabled, filingAssistantEnabled, publicResearchEnabled } from "./feature-flags";
+import { analystWorkspaceEnabled, filingAssistantEnabled, japanPilotEnabled, publicResearchEnabled } from "./feature-flags";
 
+const japanLink = ["/international/japan", "Japan Pilot", Globe2] as const;
 const assistantLink = ["/filing-assistant", "Filing Assistant", MessageSquareText] as const;
 
 const links = [
@@ -21,8 +22,8 @@ const researchLinks = [
 
 const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
-export function Workspace({ children, route, version, query, catalog }: {
-  children: ReactNode; route: string; version?: string; query?: string; catalog?: components["schemas"]["DatasetList"] | null;
+export function Workspace({ children, route, version, query, catalog, snapshotLabel }: {
+  children: ReactNode; route: string; version?: string; query?: string; snapshotLabel?: string; catalog?: components["schemas"]["DatasetList"] | null;
 }) {
   const privateView = route === "/workspace";
   const active = catalog?.versions.find((entry) => entry.version === catalog.active_version);
@@ -49,9 +50,9 @@ export function Workspace({ children, route, version, query, catalog }: {
         <span className="brand-mark"><Landmark size={21} aria-hidden="true" /></span>
         <span>Filing-to-Funding</span>
       </Link>
-      <nav>{[...links, ...(publicResearchEnabled ? researchLinks : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
+      <nav>{[...links, ...(publicResearchEnabled ? researchLinks : []), ...(japanPilotEnabled ? [japanLink] : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
         className={`nav-link${route === href ? " nav-current" : ""}`}
-        href={`${href}${query || ""}`} aria-current={route === href ? "page" : undefined}>
+        href={href === japanLink[0] ? href : `${href}${query || ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}
       </Link>)}
       {analystWorkspaceEnabled && <Link href="/workspace" prefetch={false}
@@ -63,7 +64,7 @@ export function Workspace({ children, route, version, query, catalog }: {
     <div className="right-pane">
       <header className="topbar">
         <span>{privateView ? "Analyst account" : "Research workspace"}</span>
-        {!privateView && <span className="dataset-badge"><i />{archived ? `Archived dataset ${version}` : version ? `Dataset ${version}` : "Local dataset"}</span>}
+        {!privateView && <span className="dataset-badge"><i />{snapshotLabel ?? (archived ? `Archived dataset ${version}` : version ? `Dataset ${version}` : "Local dataset")}</span>}
       </header>
       <main id="main-content" className="content">
         <div role="status">
