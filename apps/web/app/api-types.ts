@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/japan/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Japan Datasets */
+        get: operations["japan_datasets_api_v1_japan_datasets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/japan/liquidity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Japan Liquidity */
+        get: operations["japan_liquidity_api_v1_japan_liquidity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets": {
         parameters: {
             query?: never;
@@ -805,6 +839,162 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JapanBenchmark */
+        JapanBenchmark: {
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /**
+             * Eligible On
+             * Format: date
+             */
+            eligible_on: string;
+            /** Yields Percent */
+            yields_percent: {
+                [key: string]: string;
+            } | null;
+            /** Source Url */
+            source_url: string;
+            /** Method Url */
+            method_url: string;
+        };
+        /** JapanCatalog */
+        JapanCatalog: {
+            /** Active Version */
+            active_version: string;
+            /** Versions */
+            versions: components["schemas"]["JapanVersion"][];
+        };
+        /** JapanFact */
+        JapanFact: {
+            /** Amount Jpy Millions */
+            amount_jpy_millions: number;
+            /** Citation */
+            citation: string;
+        };
+        /** JapanFiling */
+        JapanFiling: {
+            /** Document Id */
+            document_id: string | null;
+            /**
+             * Document Type
+             * @enum {string}
+             */
+            document_type: "annual" | "amendment";
+            /**
+             * Filed On
+             * Format: date
+             */
+            filed_on: string;
+            /**
+             * Eligible On
+             * Format: date
+             */
+            eligible_on: string;
+            /** Evidence Url */
+            evidence_url: string;
+            /** Amendment Scope */
+            amendment_scope?: string | null;
+        };
+        /** JapanIssuer */
+        JapanIssuer: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Filings */
+            filings: components["schemas"]["JapanFiling"][];
+            /** Facts */
+            facts: {
+                [key: string]: components["schemas"]["JapanFact"];
+            };
+            /** Working Capital */
+            working_capital: number | null;
+            /** Current Ratio */
+            current_ratio: string | null;
+            /** Scope Note */
+            scope_note?: string | null;
+        };
+        /** JapanLiquidity */
+        JapanLiquidity: {
+            /** Dataset Version */
+            dataset_version: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            period: components["schemas"]["JapanPeriod"];
+            /**
+             * Filed By
+             * Format: date
+             */
+            filed_by: string;
+            /**
+             * Cutoff Timezone
+             * @default Asia/Tokyo
+             * @constant
+             */
+            cutoff_timezone: "Asia/Tokyo";
+            /**
+             * Currency
+             * @default JPY
+             * @constant
+             */
+            currency: "JPY";
+            /**
+             * Amount Scale
+             * @default 1000000
+             * @constant
+             */
+            amount_scale: 1000000;
+            /**
+             * Accounting Basis
+             * @default IFRS
+             * @constant
+             */
+            accounting_basis: "IFRS";
+            /**
+             * Scope
+             * @default consolidated
+             * @constant
+             */
+            scope: "consolidated";
+            /** Issuers */
+            issuers: components["schemas"]["JapanIssuer"][];
+            benchmark: components["schemas"]["JapanBenchmark"];
+        };
+        /** JapanPeriod */
+        JapanPeriod: {
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Reviewed Through
+             * Format: date
+             */
+            reviewed_through: string;
+        };
+        /** JapanVersion */
+        JapanVersion: {
+            /** Version */
+            version: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived" | "candidate";
+            /** Periods */
+            periods: components["schemas"]["JapanPeriod"][];
+        };
         /** Locator */
         Locator: {
             /** Anchor */
@@ -1464,6 +1654,60 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    japan_datasets_api_v1_japan_datasets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JapanCatalog"];
+                };
+            };
+        };
+    };
+    japan_liquidity_api_v1_japan_liquidity_get: {
+        parameters: {
+            query?: {
+                dataset_version?: string | null;
+                period_end?: string | null;
+                filed_by?: string | null;
+                expected_snapshot_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JapanLiquidity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     datasets_api_v1_datasets_get: {
         parameters: {
             query?: never;

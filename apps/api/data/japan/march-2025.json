@@ -1,0 +1,132 @@
+{
+  "accounting_basis": "IFRS",
+  "amount_scale": 1000000,
+  "benchmark": {
+    "availability_basis": "mof_next_business_day_schedule",
+    "eligible_on": "2025-04-01",
+    "historical_vintage_verified": false,
+    "observed_on": "2025-03-31",
+    "publication_time_jst": "09:30",
+    "source": {
+      "publisher": "Japan Ministry of Finance",
+      "retrieved_at": "2026-12-15T11:56:47+00:00",
+      "sha256": "85710e5037db557a8e1a81455f477c0e07738e3b041c7dda6d7c8248eda15908",
+      "url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv"
+    },
+    "yields_percent": {
+      "10Y": "1.497",
+      "2Y": "0.854",
+      "5Y": "1.113"
+    }
+  },
+  "candidate_id": "8ff4b00f10aea601aa27217ba7a72f3112ac86f8fd6ce574a6e58bc217635b7a",
+  "currency": "JPY",
+  "cutoff_timezone": "Asia/Tokyo",
+  "filings": [
+    {
+      "availability_basis": "edinet_public_record_day",
+      "disclosure_status": "public",
+      "document_id": "S100W56G",
+      "document_type": "120",
+      "eligible_on": "2025-06-25",
+      "facts": {
+        "cash": {
+          "amount_jpy_millions": 866242,
+          "pdf_page": 111
+        },
+        "current_assets": {
+          "amount_jpy_millions": 6597843,
+          "pdf_page": 111
+        },
+        "current_liabilities": {
+          "amount_jpy_millions": 5907845,
+          "pdf_page": 111
+        },
+        "operating_cash_flow": {
+          "amount_jpy_millions": 1172240,
+          "pdf_page": 114
+        }
+      },
+      "filed_at": "2025-06-25T15:18:00+09:00",
+      "issuer_id": "E01737",
+      "parent_document_id": null,
+      "source": {
+        "retrieved_at": "2026-12-15T11:56:45+00:00",
+        "sha256": "961d6341a28027f32ef5721f40b9f7eb4a37420b5c98cce3c75c6ef4e6a60176",
+        "url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W56G.pdf"
+      },
+      "submission_precision": "minute"
+    },
+    {
+      "availability_basis": "edinet_public_record_day",
+      "disclosure_status": "public",
+      "document_id": "S100W6XE",
+      "document_type": "120",
+      "eligible_on": "2025-06-27",
+      "facts": {
+        "cash": {
+          "amount_jpy_millions": 657816,
+          "pdf_page": 78
+        },
+        "current_assets": {
+          "amount_jpy_millions": 3911632,
+          "pdf_page": 78
+        },
+        "current_liabilities": {
+          "amount_jpy_millions": 3146299,
+          "pdf_page": 79
+        },
+        "operating_cash_flow": {
+          "amount_jpy_millions": 530459,
+          "pdf_page": 83
+        }
+      },
+      "filed_at": "2025-06-27T14:13:00+09:00",
+      "issuer_id": "E02126",
+      "parent_document_id": null,
+      "source": {
+        "retrieved_at": "2026-12-15T11:56:44+00:00",
+        "sha256": "7b8dfd28bf03063d50bfa9a2bbd9781080eba7f525d387c2869bcc7cf3d2a650",
+        "url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W6XE.pdf"
+      },
+      "submission_precision": "minute"
+    },
+    {
+      "amendment_scope": "executive_remuneration",
+      "availability_basis": "edinet_public_record_day",
+      "disclosure_status": "public",
+      "document_id": "S100WFSJ",
+      "document_type": "130",
+      "eligible_on": "2025-07-31",
+      "facts": {},
+      "filed_at": "2025-07-31T16:49:00+09:00",
+      "issuer_id": "E01737",
+      "parent_document_id": "S100W56G",
+      "source": {
+        "retrieved_at": "2026-12-15T11:56:43+00:00",
+        "sha256": "5c42f8d303274ef769235150ab35cf92afe1a9fe52d3b06d75c008a4f4e33fca",
+        "url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100WFSJ.pdf"
+      },
+      "submission_precision": "minute"
+    }
+  ],
+  "format_version": 1,
+  "issuers": {
+    "E01737": {
+      "fiscal_label": "\u7b2c156\u671f",
+      "name": "Hitachi, Ltd.",
+      "ticker": "6501"
+    },
+    "E02126": {
+      "fiscal_label": "2024\u5e74\u5ea6",
+      "name": "Mitsubishi Heavy Industries, Ltd.",
+      "ticker": "7011"
+    }
+  },
+  "market": "JP",
+  "period_end": "2025-03-31",
+  "period_start": "2024-04-01",
+  "registry_checked_on": "2026-12-15",
+  "reviewed_through": "2025-07-31",
+  "scope": "consolidated"
+}
