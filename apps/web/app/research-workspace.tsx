@@ -50,8 +50,8 @@ const label = (status: string) => statusLabels[status] || status.replaceAll("_",
 const amount = (metric?: Metric | null) => metric?.value == null
   ? "Unavailable" : metric.unit === "x" ? `${Number(metric.value).toFixed(2)}×` : usd.format(Number(metric.value));
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`/api/v1${path}`, { ...options, cache: "no-store" });
+async function request<T>(path: string, options?: RequestInit, base = "/api/v1"): Promise<T> {
+  const response = await fetch(`${base}${path}`, { ...options, cache: "no-store" });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (${response.status}).`);
@@ -59,16 +59,16 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json();
 }
 
-export function useResource<T>(path: string | null) {
+export function useResource<T>(path: string | null, base = "/api/v1") {
   const [state, setState] = useState<{ path: string; value?: T; error?: string }>();
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
-    request<T>(path, { signal: controller.signal })
+    request<T>(path, { signal: controller.signal }, base)
       .then((value) => setState({ path, value }))
       .catch((error: Error) => { if (!controller.signal.aborted) setState({ path, error: error.message }); });
     return () => controller.abort();
-  }, [path]);
+  }, [path, base]);
   const current = state?.path === path ? state : undefined;
   return { value: current?.value, error: current?.error, pending: Boolean(path && !current) };
 }
@@ -216,7 +216,7 @@ function Peers({ query, limit }: { query: string; limit: string }) {
   </>;
 }
 
-export function PeerResultTable({ result, defaultPeriod = false }: { result: Model["PeerComparison"]; defaultPeriod?: boolean }) {
+export function PeerResultTable({ result, defaultPeriod = false, explorerOrigin = "" }: { result: Model["PeerComparison"]; defaultPeriod?: boolean; explorerOrigin?: string }) {
   const { mode, filed_by, dataset_version } = result.context;
   const filters = { mode, date: filed_by || "", version: dataset_version };
   return <section className="panel research-section">
@@ -236,22 +236,22 @@ export function PeerResultTable({ result, defaultPeriod = false }: { result: Mod
         <td>{row.period ? date(row.period.period_end) : "—"}</td>
         <td>{row.reporting_basis ? label(row.reporting_basis) : "—"}</td>
         <td>{row.metric?.value != null ? amount(row.metric) : <span className="filing-detail">{label(row.status)}</span>}</td>
-        <td>{row.period && <Link href={explorerLink(row.company.cik, row.period, result.duration, filters)}>Explorer</Link>}</td>
+        <td>{row.period && <Link href={explorerOrigin + explorerLink(row.company.cik, row.period, result.duration, filters)}>Explorer</Link>}</td>
       </tr>)}</tbody>
     </table></div>
   </section>;
 }
 
-function Funding({ query, limit, privateFunding }: { query: string; limit: string; privateFunding: boolean }) {
+function Funding({ query, limit, privateFunding, base }: { query: string; limit: string; privateFunding: boolean; base: string }) {
   const [curveDate, setCurveDate] = useState(() => new URLSearchParams(window.location.search).get("curve_date") || "");
   const parameters = new URLSearchParams(query);
   if (curveDate) parameters.set("curve_date", curveDate);
-  const market = useResource<Model["MarketRates"]>(`/funding/curve?${parameters}`);
+  const market = useResource<Model["MarketRates"]>(`/funding/curve?${parameters}`, base);
   const [debtLink, setDebtLink] = useState(() => readMaturityLink(new URLSearchParams(window.location.search)));
   const reference = debtLink.reference;
   const matchesDataset = reference?.dataset_version === parameters.get("expected_dataset_version");
   const debt = useResource<Model["DebtNotesResponse"]>(reference && matchesDataset
-    ? `/companies/${reference.cik}/debt-notes?${query}` : null);
+    ? `/companies/${reference.cik}/debt-notes?${query}` : null, base);
   const note = debt.value?.note;
   const bucket = reference && note?.accession === reference.accession &&
     debt.value?.scenario_eligible_years.includes(reference.fiscal_year)
@@ -285,7 +285,7 @@ function Funding({ query, limit, privateFunding }: { query: string; limit: strin
     try {
       const scenario = await request<Model["Scenario"]>(`/funding/scenario?${query}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(inputs),
-      });
+      }, base);
       setCalculation({ scenario, inputs });
     } catch (error) {
       setError(error instanceof Error ? error.message : "Scenario unavailable.");
@@ -483,11 +483,12 @@ function Filings({ query, dataset }: { query: string; dataset: Model["DatasetRec
   </>;
 }
 
-export function ResearchWorkspace({ page, privateFunding = false, children }: {
-  page: Page; privateFunding?: boolean; children?: ReactNode;
+export function ResearchWorkspace({ page, privateFunding = false, hostedAnalyst = false, children }: {
+  page: Page; privateFunding?: boolean; hostedAnalyst?: boolean; children?: ReactNode;
 }) {
   const [filters, setFilters] = useState<Filters>();
-  const catalog = useResource<Model["DatasetList"]>("/datasets");
+  const base = hostedAnalyst ? "/workspace/api/research" : "/api/v1";
+  const catalog = useResource<Model["DatasetList"]>("/datasets", base);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode");
@@ -512,7 +513,7 @@ export function ResearchWorkspace({ page, privateFunding = false, children }: {
   }
 
   const [title, description] = views[page];
-  return <Workspace route={privateFunding ? "/workspace" : `/${page}`} version={chosen?.version} query={share ? `?${share}` : undefined} catalog={catalog.value}>
+  return <Workspace route={privateFunding ? "/workspace" : `/${page}`} hostedAnalyst={hostedAnalyst} version={chosen?.version} query={share ? `?${share}` : undefined} catalog={catalog.value}>
     <header className="page-heading"><div><h1>{title}</h1><p>{description}</p></div></header>
     {children}
     {current && active && <section className="panel controls research-section" aria-label="Reporting filters">
@@ -544,7 +545,7 @@ export function ResearchWorkspace({ page, privateFunding = false, children }: {
     {current && query && limit && <div key={query} className="research-section">
       {page === "overview" && <Overview query={query} filters={current} />}
       {page === "peers" && <Peers query={query} limit={limit} />}
-      {page === "funding" && <Funding query={query} limit={limit} privateFunding={privateFunding} />}
+      {page === "funding" && <Funding query={query} limit={limit} privateFunding={privateFunding} base={base} />}
       {page === "filing-assistant" && <FilingAssistantForm query={query} />}
       {page === "data-quality" && chosen && <Filings query={query} dataset={chosen} />}
     </div>}

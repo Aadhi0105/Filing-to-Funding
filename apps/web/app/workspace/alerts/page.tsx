@@ -1,26 +1,29 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { analystSession, workspaceEnabled } from "../../analyst-auth";
+import { analystSession, hostedAnalystPilot, workspaceEnabled } from "../../analyst-auth";
 import { peerMetrics } from "../../peer-settings";
 import { Workspace } from "../../workspace";
 import { AlertPreferences, CheckAlerts, InboxControl } from "../alerts-forms";
 import { alertInbox, alertSubscription } from "../alerts-store";
 import { workspaceResearch } from "../workspace-research-store";
+import { workspaceAlertsEnabled } from "../research-access";
 
 export const metadata = { title: "Research Alerts | Filing-to-Funding", robots: "noindex, nofollow" };
 export const dynamic = "force-dynamic";
 
 export default async function ResearchAlerts() {
   const request = await headers();
-  if (!workspaceEnabled(request)) notFound();
+  if (!workspaceEnabled(request) || !workspaceAlertsEnabled()) notFound();
   const session = await analystSession(request);
   if (!session) redirect("/workspace");
   const owner = session.user.id;
+  const hosted = hostedAnalystPilot();
+  const evidenceOrigin = hosted ? "https://filing-to-funding.vercel.app" : "";
   const [current, { watchlists }, inbox] = await Promise.all([
     alertSubscription(owner), workspaceResearch(owner), alertInbox(owner),
   ]);
-  return <Workspace route="/workspace">
+  return <Workspace route="/workspace" hostedAnalyst={hosted}>
     <header className="page-heading">
       <div><h1>Research alerts</h1><p>Follow reviewed filing and liquidity updates in your private inbox.</p></div>
       <Link className="text-button" href="/workspace">Back to private workspace</Link>
@@ -55,7 +58,7 @@ export default async function ResearchAlerts() {
             </> : <>
               <p>Quarter ended {event.period_end} · {event.before} → {event.after} {event.unit}</p>
               <p>{item.from_version} → {item.to_version} · Filing evidence {event.source_accessions.join(", ")}</p>
-              <Link className="text-button" href={`/?${new URLSearchParams({
+              <Link className="text-button" href={`${evidenceOrigin}/?${new URLSearchParams({
                 mode: "platform_snapshot", dataset_version: item.to_version, company: event.cik,
                 duration: "quarter", period: `${event.fiscal_year}-${event.quarter}`,
               })}`}>Open verified company evidence</Link>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "../../components/ui/button";
 import { peerDurations, peerMetrics } from "../peer-settings";
 import type { components } from "../api-types";
@@ -69,6 +70,10 @@ export function ComparisonForm({ companies, catalog, seed }: {
   seed?: Watchlist;
 }) {
   const [state, action, pending] = useActionState(writeComparison, {});
+  const router = useRouter();
+  useEffect(() => {
+    if (state.destination) router.push(state.destination);
+  }, [router, state.destination]);
   const [version, setVersion] = useState(catalog.active_version);
   const [draft, setDraft] = useState({ name: "", metric: "free_cash_flow", duration: "quarter", period_end: "" });
   const chosen = catalog.versions.find((item) => item.version === version);

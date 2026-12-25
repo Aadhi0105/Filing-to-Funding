@@ -2,12 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { hostedAnalystPilot } from "../analyst-auth";
 import { peerDurations, peerMetrics, type PeerDuration, type PeerMetric } from "../peer-settings";
 import { ResearchUnavailable, companyCatalog, comparePeers } from "./research-data";
 import { labelFrom, mutationOwner, workspaceUuid } from "./mutation-auth";
 import { deleteWorkspaceItem, saveComparison, saveWatchlist, workspaceResearch } from "./workspace-research-store";
 
-export type ResearchFormState = { message?: string; error?: string };
+export type ResearchFormState = { message?: string; error?: string; destination?: string };
 
 const cikPattern = /^[0-9]{10}$/;
 
@@ -26,7 +27,7 @@ function formError(error: unknown): ResearchFormState {
 
 export async function writeWatchlist(_: ResearchFormState, form: FormData): Promise<ResearchFormState> {
   try {
-    const owner = await mutationOwner();
+    const owner = await mutationOwner("research");
     const name = labelFrom(form);
     const ciks = issuersFrom(form, 1);
     const id = String(form.get("id") || "") || null;
@@ -50,7 +51,7 @@ export async function writeWatchlist(_: ResearchFormState, form: FormData): Prom
 export async function writeComparison(_: ResearchFormState, form: FormData): Promise<ResearchFormState> {
   let id: string;
   try {
-    const owner = await mutationOwner();
+    const owner = await mutationOwner("research");
     const name = labelFrom(form);
     const ciks = issuersFrom(form, 2);
     const dataset_version = String(form.get("dataset_version") ?? "");
@@ -70,12 +71,14 @@ export async function writeComparison(_: ResearchFormState, form: FormData): Pro
   } catch (error) {
     return formError(error);
   }
-  redirect(`/workspace?comparison=${id}#comparison-result`);
+  const destination = `/workspace?comparison=${id}#comparison-result`;
+  if (hostedAnalystPilot()) return { destination };
+  redirect(destination);
 }
 
 export async function removeResearchItem(_: ResearchFormState, form: FormData): Promise<ResearchFormState> {
   try {
-    const owner = await mutationOwner();
+    const owner = await mutationOwner("research");
     const id = String(form.get("id") ?? "");
     const kind = form.get("kind");
     if (!workspaceUuid.test(id) || (kind !== "watchlist" && kind !== "comparison") ||

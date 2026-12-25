@@ -1,5 +1,6 @@
 import { japanDatasetsEnabled, publicResearchEnabled } from "../../../feature-flags";
 import { hostedApiConnection } from "../../../hosted-api";
+import { readBoundedBody } from "../../../request-body";
 
 const publicRead = /^(?:datasets|companies|overview|peers|funding\/curve|companies\/[0-9]{10}\/(?:periods|analysis|filings|debt-notes|export\.csv))$/;
 const japanReads = new Set(["japan/datasets", "japan/liquidity"]);
@@ -7,27 +8,6 @@ const publicPosts = new Set(["funding/scenario"]);
 if (publicResearchEnabled) for (const tool of ["research-tools", "research-briefs"]) publicPosts.add(tool);
 if (process.env.NEXT_PUBLIC_FILING_ASSISTANT_ENABLED === "1") publicPosts.add("filing-assistant");
 const maxBodySize = 4096;
-
-async function requestBody(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return new Uint8Array();
-  const data = new Uint8Array(maxBodySize);
-  let offset = 0;
-  try {
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) return data.subarray(0, offset);
-      if (offset + chunk.value.length > data.length) {
-        await reader.cancel();
-        return null;
-      }
-      data.set(chunk.value, offset);
-      offset += chunk.value.length;
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 async function forward(request: Request) {
   const incoming = new URL(request.url);
@@ -47,7 +27,7 @@ async function forward(request: Request) {
       if (type.split(";")[0].trim().toLowerCase() !== "application/json") {
         return Response.json({ detail: "Expected application/json" }, { status: 415 });
       }
-      const bounded = await requestBody(request);
+      const bounded = await readBoundedBody(request, maxBodySize);
       if (!bounded) return Response.json({ detail: "Request too large" }, { status: 413 });
       body = bounded;
       headers.set("Content-Type", "application/json");

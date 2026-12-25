@@ -3,10 +3,15 @@ import "server-only";
 import { headers } from "next/headers";
 import { analystSession, workspaceSameOrigin } from "../analyst-auth";
 import { ResearchUnavailable } from "./research-data";
+import { workspaceAlertsEnabled, workspaceResearchEnabled } from "./research-access";
 
 export const workspaceUuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
-export async function mutationOwner() {
+export async function mutationOwner(scope: "research" | "alerts") {
+  const enabled = scope === "alerts" ? workspaceAlertsEnabled() : workspaceResearchEnabled();
+  if (!enabled) {
+    throw new ResearchUnavailable("This workspace feature is unavailable.");
+  }
   const request = await headers();
   if (!workspaceSameOrigin(request)) throw new ResearchUnavailable("The request could not be verified.");
   const session = await analystSession(request);
