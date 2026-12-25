@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const development = process.env.NODE_ENV === "development";
-if (process.env.VERCEL && process.env.NEXT_PUBLIC_FILING_ANALYST_WORKSPACE === "1") {
-  throw new Error("The local analyst workspace pilot cannot be enabled on Vercel.");
+const hostedAnalyst = process.env.FILING_ANALYST_HOSTED === "1";
+if (process.env.VERCEL && (hostedAnalyst || process.env.NEXT_PUBLIC_FILING_ANALYST_WORKSPACE === "1")) {
+  throw new Error("The analyst workspace pilot cannot be enabled on Vercel.");
 }
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -17,6 +18,7 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const config: NextConfig = {
+  ...(hostedAnalyst ? { output: "standalone" } : {}),
   devIndicators: false,
   poweredByHeader: false,
   async headers() {
@@ -38,6 +40,7 @@ const config: NextConfig = {
     }];
   },
   async rewrites() {
+    if (hostedAnalyst) return [];
     const configured = process.env.FILING_API_ORIGIN;
     let origin: URL;
     try {

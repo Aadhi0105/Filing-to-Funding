@@ -13,7 +13,7 @@ function failure(error: unknown): AlertState {
 
 export async function saveAlertPreferences(_: AlertState, form: FormData): Promise<AlertState> {
   try {
-    const owner = await mutationOwner();
+    const owner = await mutationOwner("alerts");
     const watchlist_id = String(form.get("watchlist") ?? "");
     const filings = form.has("filings");
     const metrics = form.has("metrics");
@@ -35,7 +35,7 @@ export async function saveAlertPreferences(_: AlertState, form: FormData): Promi
 
 export async function refreshAlerts(_: AlertState, _form: FormData): Promise<AlertState> {
   try {
-    const owner = await mutationOwner();
+    const owner = await mutationOwner("alerts");
     const preference = await alertSubscription(owner);
     if (!preference) return { message: "Enable alerts to check for changes." };
     const catalog = await datasetCatalog();
@@ -66,7 +66,7 @@ export async function refreshAlerts(_: AlertState, _form: FormData): Promise<Ale
 
 export async function changeInbox(_: AlertState, form: FormData): Promise<AlertState> {
   try {
-    const owner = await mutationOwner();
+    const owner = await mutationOwner("alerts");
     if (form.get("intent") === "disable") await disableAlerts(owner);
     else if (form.get("intent") === "read") await markAlertsRead(owner);
     else throw new ResearchUnavailable("Choose an available inbox action.");

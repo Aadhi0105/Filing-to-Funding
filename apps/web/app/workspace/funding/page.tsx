@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { analystSession, workspaceEnabled } from "../../analyst-auth";
+import { analystSession, hostedAnalystPilot, workspaceEnabled } from "../../analyst-auth";
 import { FundingResult, ResearchWorkspace } from "../../research-workspace";
 import { Workspace } from "../../workspace";
 import { RemoveFundingForm } from "../funding-forms";
 import { fundingList, getFunding } from "../funding-store";
 import { workspaceUuid } from "../mutation-auth";
+import { workspaceResearchEnabled } from "../research-access";
 
 export const metadata = { title: "Saved Funding Scenarios | Filing-to-Funding", robots: "noindex, nofollow" };
 export const dynamic = "force-dynamic";
@@ -17,7 +18,8 @@ export default async function WorkspaceFunding({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const request = await headers();
-  if (!workspaceEnabled(request)) notFound();
+  if (!workspaceEnabled(request) || !workspaceResearchEnabled()) notFound();
+  const hosted = hostedAnalystPilot();
   const session = await analystSession(request);
   if (!session) redirect("/workspace");
 
@@ -25,7 +27,7 @@ export default async function WorkspaceFunding({ searchParams }: {
   const owner = session.user.id;
   if (saved !== undefined) {
     const item = typeof saved === "string" && workspaceUuid.test(saved) ? await getFunding(owner, saved) : null;
-    return <Workspace route="/workspace">
+    return <Workspace route="/workspace" hostedAnalyst={hosted}>
       <Link className="text-button" href="/workspace/funding">Back to saved funding scenarios</Link>
       {item ? <>
         <div className="page-heading analyst-replay" id="saved-scenario">
@@ -38,7 +40,7 @@ export default async function WorkspaceFunding({ searchParams }: {
   }
 
   const savedItems = await fundingList(owner);
-  return <ResearchWorkspace page="funding" privateFunding>
+  return <ResearchWorkspace page="funding" privateFunding hostedAnalyst={hosted}>
     <Link className="text-button" href="/workspace">Back to private workspace</Link>
     <section className="panel analyst-research-card research-section" aria-label="Saved funding scenarios">
       <header className="analyst-section-heading"><div><h2>Saved funding scenarios</h2><p>Reopen or export a calculation with its original assumptions.</p></div></header>

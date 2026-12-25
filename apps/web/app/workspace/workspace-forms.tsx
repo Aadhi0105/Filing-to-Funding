@@ -7,6 +7,38 @@ import { renameWorkspace } from "./actions";
 
 const auth = createAuthClient({ basePath: "/workspace/api" });
 
+export function HostedWorkspaceSignIn({ denied }: { denied: boolean }) {
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(denied);
+
+  async function signIn() {
+    setPending(true);
+    setFailed(false);
+    try {
+      const result = await auth.signIn.social({ provider: "google" });
+      if (!result.error && result.data?.url) {
+        window.location.assign(result.data.url);
+        return;
+      }
+    } catch {
+      // Present the same message for an unavailable or denied sign-in.
+    }
+    setFailed(true);
+    setPending(false);
+  }
+
+  return (
+    <section className="panel analyst-card" aria-labelledby="workspace-auth-heading">
+      <h2 id="workspace-auth-heading">Sign in</h2>
+      <p>Use the Google account approved for this pilot.</p>
+      {failed && <p role="alert" className="analyst-error">Sign-in could not be completed. Check your account or contact the pilot owner.</p>}
+      <Button type="button" variant="primary" disabled={pending} onClick={signIn}>
+        {pending ? "Opening Google…" : "Continue with Google"}
+      </Button>
+    </section>
+  );
+}
+
 export function WorkspaceSignIn() {
   const [register, setRegister] = useState(false);
   const [pending, setPending] = useState(false);

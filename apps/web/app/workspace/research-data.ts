@@ -2,6 +2,8 @@ import "server-only";
 
 import type { components } from "../api-types";
 import type { PeerMetric, PeerDuration } from "../peer-settings";
+import { hostedAnalystPilot } from "../analyst-auth";
+import { hostedWorkspaceAlertsEnabled, hostedWorkspaceResearchEnabled } from "./research-access";
 
 type Model = components["schemas"];
 export type PeerResult = Model["PeerComparison"];
@@ -18,19 +20,65 @@ export function localResearchOrigin() {
   return origin;
 }
 
-async function readResearch<T>(
-  path: "datasets" | "companies" | "peers" | "funding/scenario" | "change-events",
+export type WorkspaceResearchPath = "datasets" | "companies" | "peers" | "funding/curve" |
+  "funding/scenario" | "change-events" | `companies/${string}/debt-notes`;
+
+const metadataIdentity = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity";
+let cachedIdentity: { audience: string; token: string; expiresAt: number } | undefined;
+let pendingIdentity: Promise<string> | undefined;
+
+async function requestIdentity(audience: string) {
+  const url = new URL(metadataIdentity);
+  url.searchParams.set("audience", audience);
+  const response = await fetch(url, {
+    headers: { "Metadata-Flavor": "Google" }, cache: "no-store", redirect: "error",
+    signal: AbortSignal.timeout(2000),
+  });
+  if (!response.ok) throw new ResearchUnavailable("Research service identity is unavailable.");
+  const token = (await response.text()).trim();
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) throw new ResearchUnavailable("Research service identity is unavailable.");
+  cachedIdentity = { audience, token, expiresAt: Date.now() + 5 * 60 * 1000 };
+  return token;
+}
+
+function researchIdentity(audience: string) {
+  if (cachedIdentity?.audience === audience && cachedIdentity.expiresAt > Date.now()) {
+    return Promise.resolve(cachedIdentity.token);
+  }
+  pendingIdentity ??= requestIdentity(audience).finally(() => { pendingIdentity = undefined; });
+  return pendingIdentity;
+}
+
+export async function fetchWorkspaceResearch(
+  path: WorkspaceResearchPath,
   parameters?: URLSearchParams,
   body?: Model["ScenarioInputs"],
-): Promise<T> {
-  const origin = localResearchOrigin();
+): Promise<Response> {
+  const headers = new Headers();
+  let origin: URL;
+  if (hostedAnalystPilot()) {
+    const configured = process.env.FILING_ANALYST_RESEARCH_ORIGIN ?? "";
+    if (!hostedWorkspaceResearchEnabled() || (path === "change-events" && !hostedWorkspaceAlertsEnabled()) ||
+        !/^https:\/\/[a-z0-9.-]+\.run\.app\/?$/.test(configured)) {
+      throw new ResearchUnavailable("The hosted research service is unavailable.");
+    }
+    origin = new URL(configured);
+    headers.set("Authorization", "Bearer " + await researchIdentity(origin.origin));
+  } else {
+    origin = localResearchOrigin();
+  }
   const url = new URL(`/api/v1/${path}`, origin);
   if (parameters) url.search = parameters.toString();
+  if (body) headers.set("Content-Type", "application/json");
 
-  const response = await fetch(url, {
-    cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000),
-    ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
-  }).catch(() => null);
+  return fetch(url, {
+    headers, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000),
+    ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+  });
+}
+
+async function readResearch<T>(path: WorkspaceResearchPath, parameters?: URLSearchParams, body?: Model["ScenarioInputs"]): Promise<T> {
+  const response = await fetchWorkspaceResearch(path, parameters, body).catch(() => null);
   if (!response?.ok) {
     if (body && (response?.status === 422 || response?.status === 409)) {
       const error = await response.json().catch(() => null);
@@ -39,7 +87,7 @@ async function readResearch<T>(
     if (response?.status === 422) {
       throw new ResearchUnavailable("Check that the selected issuers and period are covered by this snapshot.");
     }
-    throw new ResearchUnavailable("The requested research data is unavailable. Try again with the local research service running.");
+    throw new ResearchUnavailable("The requested research data is unavailable. Try again shortly.");
   }
   return response.json();
 }

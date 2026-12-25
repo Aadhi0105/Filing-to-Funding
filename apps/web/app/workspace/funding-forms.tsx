@@ -1,13 +1,22 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "../../components/ui/button";
 import type { components } from "../api-types";
 import { removeFunding, saveFunding } from "./funding-actions";
 
+function useSavedDestination(destination?: string) {
+  const router = useRouter();
+  useEffect(() => {
+    if (destination) router.push(destination);
+  }, [destination, router]);
+}
+
 export function SaveFundingForm({ inputs, dataset }: { inputs: components["schemas"]["ScenarioInputs"]; dataset: string }) {
   const [name, setName] = useState("");
   const [state, action, pending] = useActionState(saveFunding, {});
+  useSavedDestination(state.destination);
   return <form className="research-body analyst-funding-save" action={action}>
     <input type="hidden" name="inputs" value={JSON.stringify(inputs)} />
     <input type="hidden" name="dataset" value={dataset} />
@@ -23,6 +32,7 @@ export function SaveFundingForm({ inputs, dataset }: { inputs: components["schem
 export function RemoveFundingForm({ id }: { id: string }) {
   const [confirm, setConfirm] = useState(false);
   const [state, action, pending] = useActionState(removeFunding, {});
+  useSavedDestination(state.destination);
   return <form action={action} className="analyst-remove">
     <input type="hidden" name="id" value={id} />
     {confirm ? <>

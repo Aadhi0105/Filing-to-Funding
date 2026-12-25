@@ -90,7 +90,7 @@ Choose an existing watchlist and opt into filing alerts, liquidity alerts, or bo
 - Liquidity alerts identify supported changes to free cash flow, working capital or current ratio for the same fiscal quarter, calculation window, unit, and consolidated scope. The new value must cite a newly published filing. A basis change, methodology-only movement, or a new reporting period alone does not qualify.
 - The check compares the last processed version with the active reviewed version. It deduplicates events and stores the inbox and cursor together in one transaction. The comparison surfaces net changes across that interval. A temporary rollback preserves the previous baseline. Restart from active snapshot re-establishes the baseline if a referenced archive is unavailable.
 
-This local inbox fetches updates during signed-in use. Background delivery and email require separate hosting and delivery decisions.
+The local inbox and the private hosted pilot fetch updates during signed-in use. Background delivery and email require separate hosting and delivery decisions. [Phase 13.4 hosted verification](hosted_alert_inbox.md)
 
 ## Verify the pilot
 

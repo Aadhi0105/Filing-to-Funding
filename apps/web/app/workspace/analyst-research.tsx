@@ -16,7 +16,7 @@ function readableDate(value: string) {
   return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 }
 
-export async function AnalystResearch({ owner, selection }: { owner: string; selection: Selection }) {
+export async function AnalystResearch({ owner, selection, hosted }: { owner: string; selection: Selection; hosted?: boolean }) {
   const [{ watchlists, comparisons }, companyResponse, catalog] = await Promise.all([
     workspaceResearch(owner), companyCatalog().catch(() => null), datasetCatalog().catch(() => null),
   ]);
@@ -41,7 +41,7 @@ export async function AnalystResearch({ owner, selection }: { owner: string; sel
           </div>
           <Link className="text-button" href="/workspace#comparisons">Back to saved comparisons</Link>
         </div>
-        {matchesPin ? <PeerResultTable result={result} /> : <p className="panel notice error" role="status">
+        {matchesPin ? <PeerResultTable result={result} explorerOrigin={hosted ? "https://filing-to-funding.vercel.app" : undefined} /> : <p className="panel notice error" role="status">
           The saved snapshot or its original methodology is currently unavailable.
         </p>}
       </> : <p className="panel notice" role="status">This saved comparison is unavailable.</p>}
@@ -65,7 +65,7 @@ export async function AnalystResearch({ owner, selection }: { owner: string; sel
           </ul>
         )}
         {companyResponse ? <WatchlistForm key={edit?.id ?? "new"} companies={withRetainedIssuers(edit?.ciks)} watchlist={edit} />
-          : <p className="analyst-empty">The local company catalog is unavailable. Stored watchlists can still be viewed or removed.</p>}
+          : <p className="analyst-empty">The company catalog is unavailable. Stored watchlists can still be viewed or removed.</p>}
       </section>
       <section className="panel analyst-research-card" id="comparisons" aria-labelledby="comparisons-heading">
         <header className="analyst-section-heading">
@@ -85,7 +85,7 @@ export async function AnalystResearch({ owner, selection }: { owner: string; sel
         <div id="new-comparison">
           {companyResponse && catalog ? <ComparisonForm key={seed?.id ?? "new"} companies={withRetainedIssuers(seed?.ciks)}
             catalog={catalog} seed={seed} />
-            : <p className="analyst-empty">Start the local research service to create or replay comparisons.</p>}
+            : <p className="analyst-empty">The research catalog is unavailable. Try again shortly.</p>}
         </div>
       </section>
     </div>
