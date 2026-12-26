@@ -76,7 +76,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.2 · Serve metric history by selection
 
-**Status: Complete, 26 December 2026.** [PR 35](https://github.com/Aadhi0105/Filing-to-Funding/pull/35) The API has not been deployed, so the public site does not serve metric history yet.
+**Status: Complete, 26 December 2026.** [PR 35](https://github.com/Aadhi0105/Filing-to-Funding/pull/35) The API went live on 26 December 2026. The release record is under 14A.3.
 
 - **Result.** `analysis` and `export.csv` accept an optional `history_metric` for the 12 audited keys. It adds up to nine periods with units, exact values, statuses, scope, and filing facts. No route, proxy rule, stored data, or SQL calculation changed. [Contract](docs/company_explorer.md#metric-history)
 - **Prepared snapshots.** On the owner's Mac, all six local versions passed preparation on PostgreSQL 17.12. All 11 metric history tests then passed with none skipped, using `v0001` and `v0006`. Five trailing cash conversion requests for Flowserve took a median of 1.06 seconds, against 1.03 seconds without history. The owner ran these checks and shared the output.
@@ -87,7 +87,11 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 - **JIT.** With PostgreSQL's default JIT setting, trailing requests took about 2 seconds on the test database, before and after this change. The history query turns JIT off for its own transaction. Three hosted trailing reads for each of two issuers took 0.5 to 0.7 seconds, so the hosted database did not show this delay.
 - **Other checks.** 150 offline Python tests ran, with 119 passed and 31 skipped. The new integration tests, the web typecheck, and the web build passed. The SQL suites and browser tests were not run.
 - **Limitations.** Query counts, payload sizes, and the timing after a database restart come only from the rebuilt database. Hosted latency with history is unmeasured.
-- **Follow-ups.** Deploy the API, with owner approval, before 14A.3 uses history on the public site, then measure it there.
+- **API release, 26 December 2026.** With the owner's approval at each stage, the image built from `74df4f4` ran on the private rehearsal service, in a protected preview, on production with no public traffic, and then live. Production serves `ftf-api-production-g14a-history`, image digest `sha256:8668b5664272e1f732823151a5c3b05f1a7b782c02f618c6a413983bd6ec9857`. No setting, access rule, or database changed. The rehearsal service serves the same image.
+- **Release checks.** On both services, 25 existing requests returned the same responses as the previous revision, all 12 metrics matched the CSV for two companies, and anonymous access was blocked. The owner ran these checks and shared the output. Afterwards all 13 Explorer browser tests passed on the public site.
+- **Speed.** The last check on production measured a median of 0.62 s with history and 0.52 s on the previous revision. The p95 was 0.76 s and 0.69 s.
+- **Rollback.** Run `bash infrastructure/release_api.sh rollback` to return traffic to `ftf-api-production-g12-jp2`. The page then shows only free cash flow. This rollback was not exercised on production. [Release script](infrastructure/release_api.sh) · [Release check](infrastructure/release_check.py)
+- **Release order.** The owner approved releasing this API before the joint 14A.4 and 14B.4 gate. That gate still applies to the Japan chart and daily data work.
 - **Mac checkout.** On 26 December 2026 the owner's checkout was copied from the iCloud-synced Desktop to `~/Developer/Filing-to-Funding`. iCloud had offloaded the old database files, so PostgreSQL could not read them. In the new folder, all six snapshots passed preparation, the 11 metric history tests passed, and the web build passed. Use the new folder for local work. The Desktop copy is kept for now and its database does not start.
 
 **Deliverable.** A bounded, typed history response for one selected metric, with a matching export path and filing provenance.
@@ -101,7 +105,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.3 · Build the chart and metric selection
 
-**Status: Complete, 26 December 2026.** [PR 38](https://github.com/Aadhi0105/Filing-to-Funding/pull/38) The page is live. The public site shows only free cash flow until the API that serves metric history is deployed.
+**Status: Complete, 26 December 2026.** [PR 38](https://github.com/Aadhi0105/Filing-to-Funding/pull/38) The page and the API that serves its metric history are live on the public site.
 
 - **Result.** Company Explorer has one chart with a switch for the 12 audited metrics, starting on free cash flow. The chart, data table, filing evidence, and CSV use the same version, cutoff, and period. The metric stays in the shared link. No API, SQL, or published data changed. [How it works](docs/company_explorer.md#metric-history)
 - **Points and gaps.** Choosing a chart point or table row shows that period's filings. The chart states how many periods have a value and explains an empty chart. Lines break at withheld values, missing fiscal periods, and changes of reporting or debt basis.
