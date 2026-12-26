@@ -5,7 +5,7 @@ import os
 import re
 import stat
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -20,6 +20,12 @@ PASSWORD_FILE = ROOT / ".local/phase2-api/password"
 READER = "ftf_phase2_reader"
 API_LOGIN = r"(?:ftf_phase2_reader|ftf_api_reader_[ab])"
 HEARTBEAT_LOGIN = r"(?:ftf_phase2_reader|ftf_heartbeat_reader_[ab])"
+COVERAGE_COLUMN = """, (
+    SELECT jsonb_object_agg(latest.snapshot_id, to_jsonb(latest)) FROM (
+        SELECT DISTINCT ON (snapshot_id) snapshot_id, version, verified_through, outcome, checked_at
+        FROM {schema}.coverage_log ORDER BY snapshot_id, sequence DESC
+    ) AS latest
+) AS coverage"""
 Mode = Literal["latest", "filed_by", "platform_snapshot"]
 Duration = Literal["annual", "quarter", "ttm"]
 
@@ -37,6 +43,14 @@ class Dataset:
     validation_checks: tuple[str, ...]
     row_counts: dict[str, int]
     reviewed_debt_notes: bool = False
+    # Set only when a coverage record extends this snapshot. The archived filing_cutoff never changes.
+    verified_through: date | None = None
+    coverage_outcome: str | None = None
+    coverage_checked_at: str | None = None
+
+    @property
+    def coverage_end(self):
+        return self.verified_through or self.filing_cutoff
 
     @property
     def database(self):
@@ -72,14 +86,25 @@ def catalog_datasets():
     return catalog["active_version"], datasets
 
 
+def with_coverage(dataset, record):
+    if record is None:
+        return dataset
+    verified = date.fromisoformat(record["verified_through"])
+    if record["version"] != dataset.version or verified < dataset.filing_cutoff:
+        raise ValueError("Coverage record does not match the published snapshot")
+    return replace(dataset, verified_through=verified, coverage_outcome=record["outcome"],
+                   coverage_checked_at=record["checked_at"])
+
+
 def catalog_state():
     if not hosted_runtime():
         active, datasets = catalog_datasets()
         return active, datasets, None
     schema = "ftf_release_drill" if os.environ.get("FILING_ROLLBACK_DRILL") == "1" else "ftf_release"
+    coverage = COVERAGE_COLUMN.format(schema=schema) if os.environ.get("FILING_COVERAGE_LOG") == "1" else ""
     with hosted_reader("postgres") as connection:
         state = connection.execute(
-            f"SELECT catalog, snapshots, refresh_status FROM {schema}.state WHERE singleton"
+            f"SELECT catalog, snapshots, refresh_status{coverage} FROM {schema}.state WHERE singleton"
         ).fetchone()
     if state is None:
         raise ValueError("The hosted release catalog has no state")
@@ -90,6 +115,7 @@ def catalog_state():
         dataset_from_record(entry, state["snapshots"][entry["snapshot_id"]])
         for entry in catalog["versions"]
     ]
+    datasets = [with_coverage(dataset, (state.get("coverage") or {}).get(dataset.snapshot_id)) for dataset in datasets]
     if len({dataset.version for dataset in datasets}) != len(datasets):
         raise ValueError("Duplicate hosted dataset versions")
     return catalog["active_version"], datasets, state["refresh_status"]

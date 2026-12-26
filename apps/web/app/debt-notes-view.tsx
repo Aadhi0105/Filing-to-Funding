@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "../components/ui/button";
 import type { components } from "./api-types";
+import { coverageEnd } from "./coverage";
 import { maturityFundingLink } from "./funding-maturity";
 
 type Model = components["schemas"];
@@ -210,7 +211,7 @@ export function DebtNotesView({ cik, context, included, reloadDataset }: {
     </header>
     <div className="debt-grid">
       <MaturitySchedule response={response} note={note} />
-      <RevolvingCredit revolver={note.revolver} cutoff={response.context.filed_by ?? response.context.filing_cutoff} />
+      <RevolvingCredit revolver={note.revolver} cutoff={response.context.filed_by ?? coverageEnd(response.context)} />
     </div>
   </section>;
 }

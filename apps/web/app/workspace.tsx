@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole, Search, BookOpen, Globe2 } from "lucide-react";
 import type { components } from "./api-types";
+import { coverageEnd } from "./coverage";
 import { analystWorkspaceEnabled, filingAssistantEnabled, japanPilotEnabled, publicResearchEnabled } from "./feature-flags";
 
 const japanLink = ["/international/japan", "Japan Pilot", Globe2] as const;
@@ -21,6 +22,15 @@ const researchLinks = [
 ] as const;
 
 const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+const checkedLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" });
+
+function reviewNotice(refresh: components["schemas"]["RefreshStatus"]) {
+  const filings = refresh.filings_awaiting_review || 0;
+  const waiting = [];
+  if (filings) waiting.push(`${filings} new ${filings === 1 ? "filing is" : "filings are"} awaiting review.`);
+  if (refresh.treasury_available_through) waiting.push("New Treasury rates are awaiting review.");
+  return waiting.length ? waiting.join(" ") : "New source data is awaiting review.";
+}
 
 export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst }: {
   hostedAnalyst?: boolean;
@@ -33,13 +43,16 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
   const notices = [];
   if (refresh?.publication_status === "failed") notices.push("The last publication attempt failed.");
   if (refresh?.source_status === "failed") notices.push("The last source check failed.");
-  if (refresh?.source_status === "review_required") notices.push("New source data is awaiting review.");
+  if (refresh?.source_status === "review_required") notices.push(reviewNotice(refresh));
+  if (refresh?.coverage_outcome === "held" || refresh?.coverage_outcome === "corrected") {
+    notices.push("Filing coverage is on hold until a filing change is reviewed.");
+  }
   if (refresh?.source_status === "overdue" || refresh?.source_check_overdue) {
     notices.push("The next source check is overdue.");
   }
   if (refresh?.source_status === "unknown") notices.push("Source check status is unavailable.");
   if (active && refresh?.filing_coverage_stale) {
-    notices.push(`SEC coverage ends ${dateLabel.format(new Date(active.filing_cutoff))}.`);
+    notices.push(`SEC coverage ends ${dateLabel.format(new Date(coverageEnd(active)))}.`);
   }
   if (active && refresh?.treasury_coverage_stale) {
     notices.push(`Treasury coverage ends ${dateLabel.format(new Date(active.treasury_end))}.`);
@@ -74,6 +87,11 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
           {active && !archived && notices.length > 0 && <p className="refresh-notice">
             <AlertCircle size={18} aria-hidden="true" />
             <span><strong>Showing verified dataset {active.version}.</strong> {notices.join(" ")}</span>
+          </p>}
+          {active?.verified_through && !archived && <p className="coverage-line">
+            SEC filings verified through {dateLabel.format(new Date(active.verified_through))}
+            {" · "}Treasury rates through {dateLabel.format(new Date(active.treasury_end))}
+            {refresh?.source_success_at && ` · Last checked ${checkedLabel.format(new Date(refresh.source_success_at))} New York`}
           </p>}
         </div>
         {children}

@@ -35,11 +35,11 @@ def select_issuers(record):
     return cohorts[count]
 
 
-def connect():
+def connect(settings="FILING_SOURCE_DB", login=r"(?:ftf_source_checker|ftf_source_runner_[ab])"):
     host = os.environ["FILING_DB_HOST"]
-    user = os.environ["FILING_SOURCE_DB_USER"]
-    password = Path(os.environ["FILING_SOURCE_DB_PASSWORD_FILE"]).read_text(encoding="ascii").rstrip("\n")
-    if (not re.fullmatch(r"[A-Za-z0-9.-]+", host) or not re.fullmatch(r"(?:ftf_source_checker|ftf_source_runner_[ab])(?:\.[a-z0-9]+)?", user)
+    user = os.environ[f"{settings}_USER"]
+    password = Path(os.environ[f"{settings}_PASSWORD_FILE"]).read_text(encoding="ascii").rstrip("\n")
+    if (not re.fullmatch(r"[A-Za-z0-9.-]+", host) or not re.fullmatch(rf"{login}(?:\.[a-z0-9]+)?", user)
             or not re.fullmatch(r"[a-f0-9]{64}", password)):
         raise ValueError("Invalid hosted source-check database settings")
     return psycopg.connect(
@@ -124,6 +124,11 @@ class CloudArchive:
             if error.code != 412:
                 raise
             error.close()
+
+    def download(self, key):
+        address = f"https://storage.googleapis.com/storage/v1/b/{quote(self.bucket, safe='')}/o/{quote(key, safe='')}?alt=media"
+        with urlopen(Request(address, headers={"Authorization": f"Bearer {self.token}"}), timeout=25) as response:
+            return response.read()
 
     def payload(self, content, extension):
         digest = hashlib.sha256(content).hexdigest()

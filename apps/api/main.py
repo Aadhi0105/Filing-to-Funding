@@ -42,6 +42,7 @@ class DatasetRecord(BaseModel):
     snapshot_id: str
     methodology_version: str
     filing_cutoff: date
+    verified_through: date | None = None
     treasury_start: date
     treasury_end: date
     published_at: datetime
@@ -61,6 +62,10 @@ class RefreshStatus(BaseModel):
     publication_success_at: datetime | None
     filing_coverage_stale: bool
     treasury_coverage_stale: bool
+    filings_awaiting_review: int | None = None
+    treasury_available_through: date | None = None
+    coverage_outcome: Literal["extended", "unchanged", "held", "corrected"] | None = None
+    coverage_checked_at: datetime | None = None
 
 
 class DatasetList(BaseModel):
@@ -75,7 +80,12 @@ class Context(BaseModel):
     mode: Mode
     filed_by: date | None
     filing_cutoff: date
+    verified_through: date | None = None
     cutoff_timezone: str = "America/New_York"
+
+    @property
+    def as_of(self):
+        return self.filed_by or self.verified_through or self.filing_cutoff
 
 
 class Company(BaseModel):
@@ -219,11 +229,13 @@ def selection(
         raise HTTPException(404, "Dataset version unavailable")
     if expected_dataset_version is not None and expected_dataset_version != selected.version:
         raise HTTPException(409, "The selected dataset changed. Reload this view to refresh its values.")
-    if filed_by is not None and filed_by > selected.filing_cutoff:
+    if filed_by is not None and filed_by > selected.coverage_end:
         raise HTTPException(422, "The selected date is after the dataset's filing coverage")
     return selected, Context(
         dataset_version=selected.version, methodology_version=selected.methodology_version,
         mode=mode, filed_by=filed_by, filing_cutoff=selected.filing_cutoff,
+        # An archive keeps its published dates.
+        verified_through=None if mode == "platform_snapshot" else selected.verified_through,
     )
 
 
@@ -252,7 +264,10 @@ def datasets():
         refresh_status = refresh_dataset.read_status(DATASETS)
     return {
         "active_version": active, "versions": versions,
-        "refresh": refresh_dataset.health_from_status(refresh_status, current.filing_cutoff, current.treasury_end),
+        "refresh": {
+            **refresh_dataset.health_from_status(refresh_status, current.coverage_end, current.treasury_end),
+            "coverage_outcome": current.coverage_outcome, "coverage_checked_at": current.coverage_checked_at,
+        },
     }
 
 
@@ -271,7 +286,7 @@ def filing_assistant(inputs: assistant.AssistantQuestion, selected=Depends(selec
             "Use Filed by date to check which reviewed notes were eligible at a historical cutoff."
         ))
     else:
-        cutoff = context.filed_by or context.filing_cutoff
+        cutoff = context.as_of
         topic = assistant.match_question(inputs.question, inputs.ticker)
         if topic is None:
             suggestion = assistant.suggest_topic(inputs.question) if inputs.use_model else None
@@ -320,7 +335,7 @@ class DebtNotesResponse(BaseModel):
 @app.get(f"{API}/companies/{{cik}}/debt-notes", response_model=DebtNotesResponse)
 def company_debt_notes(cik: CIK, selected=Depends(selection)):
     dataset, context = selected
-    cutoff = context.filed_by or context.filing_cutoff
+    cutoff = context.as_of
     with reader(dataset) as connection:
         # The CIK identifies a member of the selected snapshot, even before its tracked alias history.
         issuer = company.require_company(connection, cik, None)
@@ -379,10 +394,12 @@ def export(result: Annotated[Analysis, Depends(analysis_request)]):
     if isinstance(result, AnalysisWithHistory):
         sections.append(("metric_history", result.history.points))
         extra = ("fiscal_year", "quarter", "debt_basis")
+    verified = () if context.verified_through is None else (context.verified_through,)
     writer.writerow((
         "section", "cik", "ticker", "duration", "metric", "unit", "value", "status",
         "period_start", "period_end", "reporting_basis", "scope_key", "accessions",
         "dataset_version", "methodology_version", "mode", "filed_by", "filing_cutoff", *extra,
+        *("verified_through" for _ in verified),
     ))
     for section, rows in sections:
         for row in rows:
@@ -395,7 +412,7 @@ def export(result: Annotated[Analysis, Depends(analysis_request)]):
                 values["period_start"], values["period_end"], values["reporting_basis"],
                 values["scope_key"], "|".join(values["source_accessions"]),
                 context.dataset_version, context.methodology_version, context.mode,
-                context.filed_by, context.filing_cutoff, *(values.get(key) for key in extra),
+                context.filed_by, context.filing_cutoff, *(values.get(key) for key in extra), *verified,
             )))
     return Response(
         output.getvalue(), media_type="text/csv",
@@ -555,7 +572,7 @@ def peer_comparison(
     selected=Depends(selection),
 ):
     dataset, context = selected
-    limit = context.filed_by or context.filing_cutoff
+    limit = context.as_of
     if period_end and period_end > limit:
         raise HTTPException(422, "The comparison period ends after the selected cutoff")
     if company is not None and len(set(company)) != len(company):
@@ -625,11 +642,17 @@ def filings(cik: CIK, page: Annotated[int, Query(ge=1, le=10000)] = 1, selected=
                 **research.filing_history(connection, cik, context.filed_by, page)}
 
 
+def treasury_cutoff(dataset, context, curve_date):
+    # Verified filing coverage never extends the rates past the published Treasury window.
+    limit = min(context.as_of, dataset.treasury_end)
+    return research.treasury_cutoff(context.model_copy(update={"filed_by": limit}), curve_date)
+
+
 @app.get(f"{API}/funding/curve", response_model=MarketRates)
 def market_rates(curve_date: date | None = None, selected=Depends(selection)):
     dataset, context = selected
     try:
-        cutoff = research.treasury_cutoff(context, curve_date)
+        cutoff = treasury_cutoff(dataset, context, curve_date)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     with reader(dataset) as connection:
@@ -659,12 +682,12 @@ def funding_scenario(inputs: ScenarioInputs, selected=Depends(selection)):
     if reference and (not dataset.reviewed_debt_notes or reference.dataset_version != dataset.version):
         raise HTTPException(409, "The selected dataset does not match the maturity source. Open it from Company Explorer.")
     try:
-        cutoff = research.treasury_cutoff(context, inputs.curve_date)
+        cutoff = treasury_cutoff(dataset, context, inputs.curve_date)
         yield_percent = None
         if reference or inputs.spread_bps is not None:
             with reader(dataset) as connection:
                 if reference:
-                    source = scenario_debt_source(connection, reference, context.filed_by or context.filing_cutoff)
+                    source = scenario_debt_source(connection, reference, context.as_of)
                 if inputs.spread_bps is not None:
                     curve = research.treasury_curve(connection, cutoff)
                     yield_percent = curve[f"{inputs.maturity}_percent"]
@@ -820,7 +843,7 @@ def pin_research_snapshot(dataset_version, snapshot_id, filed_by):
 
 
 def execute_research_tool(call, dataset, context):
-    cutoff = context.filed_by or context.filing_cutoff
+    cutoff = context.as_of
     if isinstance(call, SearchFilingsCall):
         return research_tools.search_filings(dataset, cutoff, call.arguments)
     if isinstance(call, GetMetricCall):
@@ -878,7 +901,7 @@ def run_research_brief(
     filed_by: date | None = None,
 ):
     dataset, context = pin_research_snapshot(dataset_version, snapshot_id, filed_by)
-    cutoff = context.filed_by or context.filing_cutoff
+    cutoff = context.as_of
     if inputs.compare_to is not None and inputs.compare_to >= cutoff:
         raise HTTPException(422, "The earlier filing cutoff must precede the current cutoff.")
 
