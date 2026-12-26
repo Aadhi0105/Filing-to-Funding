@@ -58,6 +58,14 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.1 · Audit historical coverage
 
+**Status: Complete, 26 December 2026.** [PR 34](https://github.com/Aadhi0105/Filing-to-Funding/pull/34)
+
+- **Result.** All 12 Explorer metrics map to an existing calculation, a fixed unit, and an explicit status when withheld. Japan's annual metrics are listed separately. No calculation, API, page, or published data changed. [Coverage report](docs/metric_history_coverage.md) · [Coverage data](docs/metric_history_coverage.csv) · [Evidence cases](testdata/metric_history/cases.json)
+- **Hosted read-only verification.** 1,140 public selections with 13,680 metric points from `v0001`, `v0003` (annual), `v0004`, and `v0006` passed the value, status, and lineage checks. All 12 evidence cases passed. All 1,920 `v0006` flow and liquidity points for the four newest peers matched a separate calculation from the reconciled statement evidence.
+- **Local verification.** 139 offline Python tests ran, with 111 passed and 28 skipped because they need a database or archived sources. The SQL suites and browser tests were not run.
+- **Limitations.** SEC.gov was not reachable, so expected values rely on evidence already reviewed in this repository. `v0002`, the quarterly and trailing views of `v0003`, and local-only `v0005` were not read.
+- **Follow-ups.** Close the four contract decisions in the report before finalizing 14A.2 and 14A.3. Backfills and new borrowing coverage are separately sized. Keep automated reads of the public API sequential, since a parallel first attempt coincided with a brief `v0006` outage.
+
 **Deliverable.** A checked metric inventory and targeted coverage report, with independent cases to use as regression fixtures. Start with the Explorer’s period metrics and separately list Japan’s qualified annual metrics.
 
 - Trace U.S. definitions from `selected_metrics()` and `cash_flow()` to [the analytics SQL](database/analytics/metrics). Include operating cash flow, cash capex, FCF, FCF margin, cash conversion, working capital, current ratio, cash ratio, borrowing debt, net borrowing debt, debt-to-assets, and cash-to-debt. Export or report the coverage on the baseline snapshot and representative older archives. Verify the canonical keys and units in those snapshots before finalizing the inventory.
