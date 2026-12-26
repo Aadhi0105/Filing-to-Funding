@@ -46,7 +46,7 @@ paths = ["/api/v1/datasets", "/api/v1/companies", "/api/v1/overview", "/api/v1/p
          f"{ITW}/analysis?{q2}", f"{ITW}/export.csv?{q2}", f"{XYL}/analysis?{q2}",
          f"{DOV}/analysis?fiscal_year=2025&duration=annual", f"{DOV}/export.csv?fiscal_year=2025&duration=annual",
          f"{ITW}/analysis?fiscal_year=2025&duration=annual&mode=filed_by&filed_by=2026-02-12",
-         f"{ITW}/analysis?fiscal_year=2025&duration=annual&mode=filed_by&filed_by=2026-02-13",
+         f"{ITW}/analysis?fiscal_year=2024&duration=annual&mode=filed_by&filed_by=2026-02-12",
          f"{ITW}/analysis?{q2}&expected_dataset_version=v0000",
          "/api/v1/japan/datasets", "/api/v1/japan/liquidity?dataset_version=jp-v0001",
          "/api/v1/japan/liquidity?dataset_version=jp-v0002"]
