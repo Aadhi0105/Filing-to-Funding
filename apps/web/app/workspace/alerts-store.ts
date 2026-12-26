@@ -1,11 +1,15 @@
 import "server-only";
 
 import type { components } from "../api-types";
+import { hostedAnalystPilot } from "../analyst-auth";
 import { withAnalystOwner } from "./personal-workspace";
 
 type Model = components["schemas"];
 type AlertEvent = Model["PublishedFilingEvent"] | Model["VerifiedMetricEvent"];
-type Subscription = {
+export type AlertDelivery = "on_open" | "on_publish";
+
+export type AlertSubscription = {
+  delivery: AlertDelivery;
   watchlist_id: string;
   filings: boolean;
   metrics: boolean;
@@ -13,12 +17,12 @@ type Subscription = {
   cursor_snapshot_id: string;
   generation: string;
 };
-type Baseline = Pick<Subscription, "cursor_version" | "cursor_snapshot_id">;
-type Preferences = Pick<Subscription, "watchlist_id" | "filings" | "metrics">;
+type Baseline = Pick<AlertSubscription, "cursor_version" | "cursor_snapshot_id">;
+type Preferences = Pick<AlertSubscription, "watchlist_id" | "filings" | "metrics">;
 
 export function alertSubscription(owner: string) {
-  return withAnalystOwner(owner, async (database) => (await database.query<Subscription>(
-    `SELECT watchlist_id, filings, metrics, cursor_version, cursor_snapshot_id, generation
+  return withAnalystOwner(owner, async (database) => (await database.query<AlertSubscription>(
+    `SELECT watchlist_id, filings, metrics, delivery, cursor_version, cursor_snapshot_id, generation
      FROM analyst.alert_subscription WHERE owner_id = $1`, [owner],
   )).rows[0]);
 }
@@ -63,14 +67,29 @@ export function setAlertSubscription(owner: string, preferences: Preferences, ba
   });
 }
 
-export function saveAlertBatch(owner: string, subscription: Subscription, next: Baseline, events: AlertEvent[]) {
+export function setAlertDelivery(owner: string, delivery: AlertDelivery) {
+  return withAnalystOwner(owner, async (database) => (await database.query(
+    `UPDATE analyst.alert_subscription
+     SET delivery = $2, generation = CASE WHEN delivery <> $2 THEN gen_random_uuid() ELSE generation END
+     WHERE owner_id = $1`, [owner, delivery],
+  )).rowCount === 1);
+}
+
+export function saveAlertBatch(
+  owner: string, subscription: AlertSubscription, next: Baseline, events: AlertEvent[], background: boolean,
+) {
   return withAnalystOwner(owner, async (database) => {
     const advanced = await database.query<Preferences>(
       `UPDATE analyst.alert_subscription SET cursor_version = $5, cursor_snapshot_id = $6
        WHERE owner_id = $1 AND generation = $2 AND cursor_version = $3 AND cursor_snapshot_id = $4
+         AND (NOT $7::boolean OR delivery = 'on_publish')
+         ${hostedAnalystPilot() ? `AND EXISTS (
+           SELECT 1 FROM analyst.pilot_admission
+           WHERE owner_id = $1 AND revoked_at IS NULL AND expires_at > now()
+         )` : ""}
        RETURNING watchlist_id, filings, metrics`,
       [owner, subscription.generation, subscription.cursor_version, subscription.cursor_snapshot_id,
-       next.cursor_version, next.cursor_snapshot_id],
+       next.cursor_version, next.cursor_snapshot_id, background],
     );
     if (!advanced.rowCount) return null;
 

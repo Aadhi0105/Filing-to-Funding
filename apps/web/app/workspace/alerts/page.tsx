@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { analystSession, hostedAnalystPilot, workspaceEnabled } from "../../analyst-auth";
 import { peerMetrics } from "../../peer-settings";
 import { Workspace } from "../../workspace";
-import { AlertPreferences, CheckAlerts, InboxControl } from "../alerts-forms";
+import { canReceivePublicationAlerts } from "../alert-delivery";
+import { AlertDeliveryPreferences, AlertPreferences, CheckAlerts, InboxControl } from "../alerts-forms";
 import { alertInbox, alertSubscription } from "../alerts-store";
 import { workspaceResearch } from "../workspace-research-store";
 import { workspaceAlertsEnabled } from "../research-access";
@@ -19,6 +20,7 @@ export default async function ResearchAlerts() {
   if (!session) redirect("/workspace");
   const owner = session.user.id;
   const hosted = hostedAnalystPilot();
+  const publicationAvailable = canReceivePublicationAlerts(owner);
   const evidenceOrigin = hosted ? "https://filing-to-funding.vercel.app" : "";
   const [current, { watchlists }, inbox] = await Promise.all([
     alertSubscription(owner), workspaceResearch(owner), alertInbox(owner),
@@ -35,16 +37,19 @@ export default async function ResearchAlerts() {
             <p>{current ? `Alerts on · Checked through ${current.cursor_version}` : "Alerts are off."}</p>
           </div>
         </header>
-        <p className="analyst-empty">New or changed preferences start at the active reviewed snapshot. The inbox checks for updates when opened.</p>
+        <p className="analyst-empty">New subscriptions and changes to what you follow start at the active reviewed snapshot.</p>
         <AlertPreferences key={current?.generation ?? "off"} watchlists={watchlists} current={current} />
-        {current && <div className="analyst-item-actions"><InboxControl intent="disable" /></div>}
+        {current && <>
+          <AlertDeliveryPreferences key={current.delivery} delivery={current.delivery} publicationAvailable={publicationAvailable} />
+          <div className="analyst-item-actions"><InboxControl intent="disable" /></div>
+        </>}
       </section>
       <section className="panel analyst-research-card" aria-labelledby="alert-inbox">
         <header className="analyst-section-heading">
           <div><h2 id="alert-inbox">Inbox</h2><p>{inbox.unread} unread · Up to 50 recent alerts</p></div>
         </header>
         <div className="analyst-item-actions">
-          {current && <CheckAlerts />}
+          {current && <CheckAlerts onOpen={current.delivery === "on_open" || !publicationAvailable} />}
           {inbox.unread > 0 && <InboxControl intent="read" />}
         </div>
         {inbox.rows.length ? <ul className="analyst-saved-list">{inbox.rows.map((item) => {
