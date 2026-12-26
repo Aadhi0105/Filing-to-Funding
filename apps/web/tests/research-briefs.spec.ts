@@ -34,6 +34,6 @@ test("briefs replay a cited annual comparative across two companies", async ({ p
   await expect(rockwell.getByRole("link", { name: "0001024478-25-000116" }).first()).toBeVisible();
   await expect(rockwell.getByRole("link", { name: "0001024478-24-000107" })).toBeVisible();
   await expect(results.getByRole("heading", { name: /ITW/ })).toBeVisible();
-  await expect(results.getByText("Local evidence synthesis")).toBeVisible();
+  await expect(results.getByText("Rule-based synthesis")).toBeVisible();
   expect(new URL(page.url()).search).toBe("");
 });

@@ -436,7 +436,7 @@ function Filings({ query, dataset }: { query: string; dataset: Model["DatasetRec
       </div></div>
       <div className="research-body">
         <p>Published {accepted(dataset.published_at)} ET. Each validation check listed below passed when the snapshot was published.</p>
-        {dataset.row_counts.issuers > 3 && <p>AOS, IEX, and LECO have 27 verified filing records each. Statement coverage is limited to reviewed samples. A filing with zero qualified facts can still have verified metadata.</p>}
+        {dataset.row_counts.issuers > 3 && <p>For AOS, IEX, and LECO, qualified facts come from a reviewed sample of filings. A filing with zero qualified facts can still have verified metadata.</p>}
         <details><summary>Publication checks and methodology version</summary>
           <ul className="check-list">{dataset.validation_checks.map((check) => <li key={check}>{label(check)}</li>)}</ul>
           <p className="filename">Methodology {dataset.methodology_version}</p>

@@ -36,7 +36,9 @@ Keep `.local/datasets/` for replay and `.local/source-cache/` for access to the 
 
 ## Verified local publication
 
-| Version | Status | Treasury archive for the October 24, 2024 observation |
+This table records the three-company publications at the G2 review. `v0003` was the active version then. The active version is now `v0006`.
+
+| Version | Status at G2 | Treasury archive for the October 24, 2024 observation |
 | --- | --- | --- |
 | `v0001` | Archived and restored | Retrieved November 20, 2026 at 11:35:33 UTC |
 | `v0002` | Archived and restored | Retrieved November 20, 2026 at 11:42:22 UTC |

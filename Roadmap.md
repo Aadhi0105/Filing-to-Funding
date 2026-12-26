@@ -185,7 +185,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### Verification commands
 
-Follow [local setup and OpenAPI generation](docs/company_explorer.md#verify) and applicable `AGENTS.md` before editing, especially [web guidance](apps/web/AGENTS.md). Use the repository’s pinned dependencies and local Postgres setup. Run focused tests while iterating and capture full relevant results before a release. The commands below use the activated project Python environment.
+Follow [local setup and OpenAPI generation](docs/company_explorer.md#verify) and any applicable `AGENTS.md` before editing. `apps/web/AGENTS.md` is Git-ignored, so it is present only in checkouts that already have it. Use the repository’s pinned dependencies and local Postgres setup. Run focused tests while iterating and capture full relevant results before a release. The commands below use the activated project Python environment.
 
 ~~~sh
 python3 -m unittest discover -s apps/api/tests

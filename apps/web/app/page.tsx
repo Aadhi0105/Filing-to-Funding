@@ -108,7 +108,7 @@ async function request<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal, cache: "no-store" });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new Error(typeof payload?.detail === "string" ? payload.detail : "The local data could not be loaded.");
+    throw new Error(typeof payload?.detail === "string" ? payload.detail : "The data could not be loaded.");
   }
   return response.json();
 }
@@ -209,7 +209,7 @@ export default function Explorer() {
       } catch (error) {
         if (!signal.aborted) {
           setResult(undefined);
-          setMessage(error instanceof Error ? error.message : "The local data could not be loaded.");
+          setMessage(error instanceof Error ? error.message : "The data could not be loaded.");
         }
       } finally {
         if (!signal.aborted) setLoading(false);
