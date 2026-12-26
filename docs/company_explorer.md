@@ -61,6 +61,24 @@ Try [Illinois Tool Works before its FY2025 filing](http://127.0.0.1:3000/?compan
 
 Run `FILING_TEST_DEBT_UI=1` for the debt-view browser checks against a local catalog with v0005 active.
 
+## Metric history
+
+Add `history_metric` to a company `analysis` or `export.csv` request to get that metric for up to nine fiscal periods ending at the selected one. The Explorer does not use it yet.
+
+```text
+/api/v1/companies/0000049826/analysis?fiscal_year=2026&quarter=2&history_metric=fcf_margin&expected_dataset_version=v0006
+```
+
+- **Metrics.** The [12 audited keys](metric_history_coverage.md#metric-inventory) are accepted. Any other key returns HTTP 422.
+- **Response.** `history` holds the metric, its unit, its points from oldest to newest, and the filing facts behind them. Values are exact decimal strings in the source unit. A withheld value is null with its status, and a reported zero stays `"0"`.
+- **Dates.** Every point has its fiscal label and period end. `period_start` is null for a balance and for a trailing window that is unavailable.
+- **Line breaks.** Break a chart line at a null value and wherever `reporting_basis`, `scope_key`, or a borrowing metric's `debt_basis` changes.
+- **Export.** The CSV adds a `metric_history` section and three final columns, `fiscal_year`, `quarter`, and `debt_basis`. The `selected_period` and `free_cash_flow_history` sections remain.
+- **Existing calls.** Requests without `history_metric` return the same JSON and CSV as before.
+- **Selection.** History uses the version and cutoff of the rest of the request. A stale `expected_dataset_version` returns HTTP 409. A filing date still applies only to the active release, so an archived version cannot be combined with an earlier date.
+
+An API deployed before this change ignores the parameter and returns no `history`. Deploy the API before a page depends on it.
+
 ## Verify
 
 With the two services running, run the API and browser checks from the repository root.

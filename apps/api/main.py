@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from apps.api import change_events, company_data as company, debt_notes, filing_assistant as assistant, research, research_tools
-from apps.api import japan, research_briefs, research_brief_model
+from apps.api import japan, metric_history, research_briefs, research_brief_model
 from apps.api.dataset_access import DATASETS, Duration, Mode, catalog_state, hosted_runtime, reader
 from apps.api.funding_scenario import CALCULATION_PRECISION, calculate_funding_scenario, decimal_string
 from apps.api.public_boundary import (
@@ -176,6 +176,22 @@ class Analysis(BaseModel):
     sources: list[FilingFact]
 
 
+class HistoryPoint(Metric):
+    fiscal_year: int
+    quarter: int | None
+
+
+class MetricHistory(BaseModel):
+    metric: metric_history.HistoryMetric
+    unit: str
+    points: list[HistoryPoint]
+    sources: list[FilingFact]
+
+
+class AnalysisWithHistory(Analysis):
+    history: MetricHistory
+
+
 def current_catalog():
     try:
         active, versions, refresh_status = catalog_state()
@@ -330,15 +346,21 @@ def analysis_request(
     fiscal_year: Annotated[int, Query(ge=1900, le=9999)],
     quarter: Annotated[int | None, Query(ge=1, le=4)] = None,
     duration: Duration = "quarter",
+    history_metric: Annotated[metric_history.HistoryMetric | None, Query(
+        description="Add up to nine periods of this metric, ending at the selected period.")] = None,
     selected=Depends(selection),
 ):
     if (duration == "annual") != (quarter is None):
         raise HTTPException(422, "Quarter is required for quarterly and trailing periods only")
     dataset, context = selected
-    return Analysis(context=context, **company.analysis(dataset, cik, duration, context.filed_by, fiscal_year, quarter))
+    period = (dataset, cik, duration, context.filed_by, fiscal_year, quarter)
+    result = company.analysis(*period)
+    if history_metric is None:
+        return Analysis(context=context, **result)
+    return AnalysisWithHistory(context=context, **result, history=metric_history.metric_history(*period, history_metric))
 
 
-@app.get(f"{API}/companies/{{cik}}/analysis", response_model=Analysis)
+@app.get(f"{API}/companies/{{cik}}/analysis", response_model=AnalysisWithHistory | Analysis)
 def company_analysis(result: Annotated[Analysis, Depends(analysis_request)]):
     return result
 
@@ -350,13 +372,19 @@ def company_analysis(result: Annotated[Analysis, Depends(analysis_request)]):
 def export(result: Annotated[Analysis, Depends(analysis_request)]):
     output = io.StringIO()
     writer = csv.writer(output)
+    context = result.context
+    sections = [("selected_period", result.metrics), ("free_cash_flow_history", result.series)]
+    # Files requested without a history metric keep their original columns.
+    extra = ()
+    if isinstance(result, AnalysisWithHistory):
+        sections.append(("metric_history", result.history.points))
+        extra = ("fiscal_year", "quarter", "debt_basis")
     writer.writerow((
         "section", "cik", "ticker", "duration", "metric", "unit", "value", "status",
         "period_start", "period_end", "reporting_basis", "scope_key", "accessions",
-        "dataset_version", "methodology_version", "mode", "filed_by", "filing_cutoff",
+        "dataset_version", "methodology_version", "mode", "filed_by", "filing_cutoff", *extra,
     ))
-    context = result.context
-    for section, rows in (("selected_period", result.metrics), ("free_cash_flow_history", result.series)):
+    for section, rows in sections:
         for row in rows:
             values = row.model_dump()
             number = values["value"]
@@ -367,7 +395,7 @@ def export(result: Annotated[Analysis, Depends(analysis_request)]):
                 values["period_start"], values["period_end"], values["reporting_basis"],
                 values["scope_key"], "|".join(values["source_accessions"]),
                 context.dataset_version, context.methodology_version, context.mode,
-                context.filed_by, context.filing_cutoff,
+                context.filed_by, context.filing_cutoff, *(values.get(key) for key in extra),
             )))
     return Response(
         output.getvalue(), media_type="text/csv",
