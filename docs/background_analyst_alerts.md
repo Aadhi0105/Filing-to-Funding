@@ -1,6 +1,8 @@
 # Phase 14.1 — Background analyst alert checks
 
-**Verified locally with two synthetic accounts on 26 December 2026.** The private hosted service remains on Phase 13.4. This rehearsal used a disposable PostgreSQL database and a loopback research feed. The synthetic events are test data.
+The [26 December hosted signoff](hosted_pilot_recovery_and_monitoring.md) records the later Phase 14 deployment and its verification while admissions stayed closed.
+
+**Verified locally with two synthetic accounts on 26 December 2026.** At the time of this rehearsal, the private hosted service was on Phase 13.4. The rehearsal used a disposable PostgreSQL database and a loopback research feed. The synthetic events are test data.
 
 ## Publication and delivery
 
@@ -19,7 +21,7 @@
 
 For a disposable local workspace, configure the worker with `FILING_ANALYST_BACKGROUND_OWNERS` (up to three comma-separated local owner IDs) and a dedicated random 32-byte token encoded as lowercase hex in `FILING_ANALYST_BACKGROUND_TOKEN`. Set the same token and the worker's loopback origin in `FILING_ANALYST_BACKGROUND_ORIGIN` on the release command. Keep those values in ignored runtime configuration.
 
-The shared publication workflow runs the handoff when configured. For an operator-managed hosted promotion, the same [sender](../pipelines/notify_analyst_alerts.py) can serve as the final release command after the new catalog is confirmed active. That path requires a private Cloud Run origin and a short-lived IAM identity token supplied in `FILING_ANALYST_BACKGROUND_IDENTITY_TOKEN`. Hosted activation and its IAM rehearsal are pending. Keep the worker disabled by leaving its token unset until those checks are complete.
+The shared publication workflow runs the handoff when configured. For an operator-managed hosted promotion, the same [sender](../pipelines/notify_analyst_alerts.py) can serve as the final release command after the new catalog is confirmed active. That path requires a private Cloud Run origin and a short-lived IAM identity token supplied in `FILING_ANALYST_BACKGROUND_IDENTITY_TOKEN`. The [hosted signoff](hosted_pilot_recovery_and_monitoring.md#phase-14-hosted-verification) records the IAM rehearsal and the decision to pause publication dispatch while admissions are closed.
 
 If the handoff fails, the reviewed version remains available and the publisher reports a separate alert-check failure. A repeated request for the same active release uses the stored per-account cursor. Use the original release identity to retry manually.
 
@@ -46,7 +48,7 @@ Per-pass logs report counts and version identifiers. If the third pass leaves wo
 | Partial write failure | At `v0100`, a synthetic database error rolled back account B's cursor. Account A received its two entries once across three passes. The reviewed catalog and successful publication record remained intact. |
 | Missed handoff | A fresh reconciliation after `v0101` recovered both releases in order. Account A retained both the rise and the reversal in the same-period metric. |
 | Overlapping runs and rollback | Two concurrent requests for `v0102` added one filing per owner. A repeat added zero. Rolling back during the `v0103` feed request preserved both cursors, all inbox history and the item already marked as read. Restoring `v0103` delivered the two pending items. |
-| Privacy and cost | Both signed-in inboxes showed only their own recovered history. Anonymous requests to the hosted pilot still returned HTTP 403. The private one-instance limit remained in place. The local rehearsal added zero cloud resources or costs. Hosted activation remains pending. |
+| Privacy and cost | Both signed-in inboxes showed only their own recovered history. Anonymous requests to the hosted pilot still returned HTTP 403. The private one-instance limit remained in place. The local rehearsal added zero cloud resources or costs. |
 | Regression | Twenty Python tests, four analyst SQL checks, two funding input tests and the web type check passed. [Sender tests](../pipelines/tests/test_notify_analyst_alerts.py) |
 
 ## Phase 14.3 — Inbox delivery preferences
