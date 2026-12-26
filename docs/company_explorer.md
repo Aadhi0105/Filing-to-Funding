@@ -1,12 +1,12 @@
 # Local Company Explorer
 
-The local web app reads published snapshots through a versioned FastAPI API and Next.js. Local v0006 covers AOS, DOV, FLS, HUBB, IEX, IR, ITW, LECO, ROK, and XYL. It supports **Latest reported**, **Filed by date**, and **Platform snapshot** for the published local versions. Select an annual, quarterly, or trailing period, inspect the reported metrics and underlying SEC evidence, and export the selected period and free cash flow series.
+The local web app reads published snapshots through a versioned FastAPI API and Next.js. Local v0006 covers AOS, DOV, FLS, HUBB, IEX, IR, ITW, LECO, ROK, and XYL. It supports **Latest reported**, **Filed by date**, and **Platform snapshot** for the published local versions. Select an annual, quarterly, or trailing period, inspect the reported metrics and underlying SEC evidence, chart one metric's history, and export the selected period and charted series.
 
 
 | View | What to check |
 | --- | --- |
 | Overview | Latest fiscal quarter with an eligible filing for each issuer, key liquidity indicators, and a link to the calculation evidence. |
-| Company Explorer | Quarter, annual, and trailing values, source observations, and filing revisions. |
+| Company Explorer | Quarter, annual, and trailing values, the history of one chosen metric, source observations, and filing revisions. |
 | Peer Comparison | Free cash flow, working capital, or current ratio on a common reporting date. Flow values require aligned start dates and consolidated scope. Dover’s continuing-operations flows and Rockwell’s Sensia transition flows are withheld in affected comparisons. |
 | Funding Scenarios | 2Y, 5Y, and 10Y Treasury rates with observation age and vintage. Enter the exposure and shock to see the change in interest and sensitivity at ±50 basis points. A user-entered spread adds an illustrative coupon. |
 | Data Quality & Filing History | Publication checks, verified SEC filing dates and accessions, and the number of qualified facts by filing. An issuer may have an eligible filing for a period where a displayed metric remains unavailable. |
@@ -49,7 +49,7 @@ Open [Company Explorer](http://127.0.0.1:3000/) or the [FastAPI reference](http:
 | Filed by date | Uses the active dataset and the selected New York end-of-day cutoff within its verified filing window. |
 | Platform snapshot | Uses the selected archived database and its original methodology. Snapshots before migration 008 lack annual flows and linked filing revisions. |
 
-The Explorer preserves the company, fiscal period, duration, and reporting mode in its URL. Unavailable values retain their quality status and stay blank in the CSV. Chart lines break at missing values and changes in reporting scope. The accessible chart table shows each point and the exact period. Selected metrics link to their source facts, with the original SEC accession, filing date, and document location. The export carries the same dataset, methodology, cutoff, scopes, statuses, and source accessions. If the active version changes between the chart and export requests, the API asks for a refresh before serving the export.
+The Explorer preserves the company, fiscal period, duration, and reporting mode in its URL. Unavailable values retain their quality status and stay blank in the CSV. Chart lines break at missing values and changes in reporting scope. The accessible chart table shows each point, its period end, and its filings. Ratios there are rounded to four decimal places, and the CSV has the exact values. Selected metrics link to their source facts, with the original SEC accession, filing date, and document location. The export carries the same dataset, methodology, cutoff, scopes, statuses, and source accessions. If the active version changes between the chart and export requests, the API asks for a refresh before serving the export.
 
 ## Debt and revolving credit
 
@@ -63,7 +63,12 @@ Run `FILING_TEST_DEBT_UI=1` for the debt-view browser checks against a local cat
 
 ## Metric history
 
-Add `history_metric` to a company `analysis` or `export.csv` request to get that metric for up to nine fiscal periods ending at the selected one. The Explorer does not use it yet.
+Add `history_metric` to a company `analysis` or `export.csv` request to get that metric for up to nine fiscal periods ending at the selected one. The Explorer uses it for the **Chart metric** switch.
+
+- **Choosing a metric.** Free cash flow is the default. The choice stays in the shared link as `metric` and carries over when the company, period, or reporting view changes. Opening **Debt & revolvers** by link does not carry it.
+- **Evidence.** Choose a point in the chart, or a period in its data table, to see that period's filing evidence. Changing the selection returns to the selected period.
+- **Gaps.** The chart states how many periods have a value and why an empty chart has none. The line breaks at withheld values, missing fiscal periods, and changes of reporting or debt basis.
+- **Export.** With another metric selected, **Export CSV** adds that metric's `metric_history` section. The free cash flow file is unchanged.
 
 ```text
 /api/v1/companies/0000049826/analysis?fiscal_year=2026&quarter=2&history_metric=fcf_margin&expected_dataset_version=v0006
@@ -77,7 +82,7 @@ Add `history_metric` to a company `analysis` or `export.csv` request to get that
 - **Existing calls.** Requests without `history_metric` return the same JSON and CSV as before.
 - **Selection.** History uses the version and cutoff of the rest of the request. A stale `expected_dataset_version` returns HTTP 409. A filing date still applies only to the active release, so an archived version cannot be combined with an earlier date.
 
-An API deployed before this change ignores the parameter and returns no `history`. Deploy the API before a page depends on it.
+An API deployed before this change ignores the parameter and returns no `history`. The Explorer then keeps the free cash flow chart and hides the metric switch.
 
 ## Verify
 

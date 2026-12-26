@@ -101,9 +101,19 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.3 · Build the chart and metric selection
 
+**Status: Pending, 26 December 2026.** The chart is built and passes its browser tests on the rebuilt test database described in 14A.2. The browser suite still needs to run on the prepared snapshots. The live API does not serve metric history yet.
+
+- **Result.** Company Explorer has one chart with a switch for the 12 audited metrics, starting on free cash flow. The chart, data table, filing evidence, and CSV use the same version, cutoff, and period. The metric stays in the shared link. No API, SQL, or published data changed. [How it works](docs/company_explorer.md#metric-history)
+- **Points and gaps.** Choosing a chart point or table row shows that period's filings. The chart states how many periods have a value and explains an empty chart. Lines break at withheld values, missing fiscal periods, and changes of reporting or debt basis.
+- **Browser tests.** All nine new tests passed. They cover metric switching, cutoff and version changes, chart, table and CSV agreement, one-point and empty charts, a late response, a release change, keyboard use, and a phone layout. Published data has no debt basis change or reported zero, so that test edits a real response.
+- **Existing tests.** Three of the four Explorer tests passed. The fourth needs `v0002` and `v0003`, which the test database lacks. Seven tests in other suites failed there, and the same seven failed on unchanged `main`. The typecheck and production build passed.
+- **Before the API is deployed.** The page was also run against the API code from before 14A.2. It kept the free cash flow chart, hid the switch, and logged no errors.
+- **Limitations.** The page asks for metric history on every period load, which adds the cost measured in 14A.2. No published period is missing between two others, so that break was checked with sample data only.
+- **To finish.** Run the browser suite on the prepared snapshots. Public use needs an API deployment with owner approval.
+
 **Deliverable.** One chart in Company Explorer, FCF initially selected, and a metric switch using the same evidence and export context.
 
-- Generalize [the current chart](apps/web/app/flow-chart.tsx) and [Explorer](apps/web/app/page.tsx). Keep one active chart rather than mounting a chart for each metric. Show selected metric, units, period type, dataset version, and as-of context. Keep the chart selection shareable or define intentional reset behavior for navigation. Handle rapid switches so late results cannot overwrite the current selection.
+- Generalize [the current chart](apps/web/app/metric-chart.tsx) and [Explorer](apps/web/app/page.tsx). Keep one active chart rather than mounting a chart for each metric. Show selected metric, units, period type, dataset version, and as-of context. Keep the chart selection shareable or define intentional reset behavior for navigation. Handle rapid switches so late results cannot overwrite the current selection.
 - Show a point and a count for one valid observation, explain an empty chart, and break lines across missing observations and changes of reporting scope or debt basis. Keep the existing keyboard-accessible data-table path with precise values, end dates, statuses, and filing links. Provide a usable mobile layout without depending on the canvas or hover.
 - Clicking a point or its table row should provide the corresponding evidence, or route to an explicitly pinned evidence view for that period. When changing period or market, preserve the valid selection and avoid exposing stale markers or a stale export action while loading.
 

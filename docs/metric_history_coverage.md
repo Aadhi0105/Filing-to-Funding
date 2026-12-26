@@ -141,7 +141,7 @@ Both issuers, Hitachi and Mitsubishi Heavy Industries, have every field for each
 
 ## Decisions for 14A.2 and 14A.3
 
-14A.2 settled the first two on 26 December 2026. A filing date still applies only to the active release, and the published statuses are unchanged. Each history point carries its scope. Items 3 and 4 remain open for 14A.3 and 14A.4. [Metric history API](company_explorer.md#metric-history)
+14A.2 settled the first two on 26 December 2026. A filing date still applies only to the active release, and the published statuses are unchanged. Each history point carries its scope. 14A.3 settled the third by adding the missing labels, with the `unsupported_issuer` label stating that only the borrowing debt is unmapped. Item 4 remains open for 14A.4. [Metric history API](company_explorer.md#metric-history)
 
 1. **Cutoffs on archives.** The API accepts a filing date only with the active release. A history request cannot combine an archived version with an earlier date today. The three date-boundary cases that use `filed_by` for Illinois Tool Works and Dover also need `v0006` to stay active.
 2. **Status detail.** `missing_compatible_operands` does not say whether a line is missing or its scope differs. Use the scope on the point, or add a reason in a versioned change.
