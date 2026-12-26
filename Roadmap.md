@@ -76,6 +76,17 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.2 · Serve metric history by selection
 
+**Status: Pending, 26 December 2026.** The code and local checks are done. The parity tests and timings still need to run on a prepared snapshot. Nothing is deployed.
+
+- **Result.** `analysis` and `export.csv` accept an optional `history_metric` for the 12 audited keys. It adds up to nine periods with units, exact values, statuses, scope, and filing facts. No route, proxy rule, stored data, or SQL calculation changed. [Contract](docs/company_explorer.md#metric-history)
+- **Test database.** The published dumps are not in the cloud checkout. These checks used PostgreSQL 16 and the repository's SQL, with facts rebuilt from public responses. That covers 1,739 of the 2,192 statement observations in `v0006`, plus 806 of 1,044 in `v0001`. The project runs PostgreSQL 17.
+- **Values.** All 9,216 metric points for `v0001` and `v0006` matched the published period view, including status, unit, scope, and fact references. Another 432 points matched on either side of an ITW and a Dover filing date.
+- **Existing calls.** 456 requests without the new parameter returned the same bytes before and after the change. A stale version pin returns 409. A release change during a request cannot mix versions.
+- **Cost.** History adds one connection and 6 to 15 queries. The slowest case tested, trailing cash conversion for Flowserve, took a median of 118 ms against 85 ms without history, and 147 ms against 101 ms straight after a database restart. The largest history was 33 KB.
+- **JIT.** With PostgreSQL's default JIT setting, trailing requests took about 2 seconds on the test database, before and after this change. The history query turns JIT off for its own transaction. Three hosted trailing reads for each of two issuers took 0.5 to 0.7 seconds, so the hosted database did not show this delay.
+- **Other checks.** 150 offline Python tests ran, with 119 passed and 31 skipped. The new integration tests, the web typecheck, and the web build passed. The SQL suites and browser tests were not run.
+- **To finish.** Run the new integration tests and repeat the timings on prepared `v0001` and `v0006` snapshots. The API must be deployed, with owner approval, before 14A.3 can use history on the public site.
+
 **Deliverable.** A bounded, typed history response for one selected metric, with a matching export path and filing provenance.
 
 - Start with the current nine-period bound anchored to the chosen fiscal period. Prefer one optional metric selection on the existing analysis and export contracts if it preserves existing consumers. An explicit bounded history endpoint is acceptable if testing shows that separating work is needed to avoid calculating history for ordinary period reads. Inspect research callers and the [public API proxy](apps/web/app/api/v1/%5B...path%5D/route.ts) before altering the route or response.

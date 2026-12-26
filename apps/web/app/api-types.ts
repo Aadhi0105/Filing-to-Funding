@@ -383,6 +383,26 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["FilingFact"][];
         };
+        /** AnalysisWithHistory */
+        AnalysisWithHistory: {
+            context: components["schemas"]["Context"];
+            company: components["schemas"]["Company"];
+            period: components["schemas"]["Period"];
+            /**
+             * Duration
+             * @enum {string}
+             */
+            duration: "annual" | "quarter" | "ttm";
+            /** Metrics */
+            metrics: components["schemas"]["Metric"][];
+            /** Series */
+            series: components["schemas"]["Point"][];
+            /** Revisions */
+            revisions: components["schemas"]["Revision"][];
+            /** Sources */
+            sources: components["schemas"]["FilingFact"][];
+            history: components["schemas"]["MetricHistory"];
+        };
         /** AssistantQuestion */
         AssistantQuestion: {
             /**
@@ -839,6 +859,39 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HistoryPoint */
+        HistoryPoint: {
+            /** Metric */
+            metric: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string | null;
+            /** Status */
+            status: string;
+            /** Period Start */
+            period_start: string | null;
+            /** Period End */
+            period_end: string | null;
+            /** Reporting Basis */
+            reporting_basis: string;
+            /** Scope Key */
+            scope_key: string;
+            /** Fact Ids */
+            fact_ids: number[];
+            /** Source Accessions */
+            source_accessions: string[];
+            /** Numerator */
+            numerator?: string | null;
+            /** Denominator */
+            denominator?: string | null;
+            /** Debt Basis */
+            debt_basis?: string | null;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Quarter */
+            quarter: number | null;
+        };
         /** JapanBenchmark */
         JapanBenchmark: {
             /**
@@ -1103,6 +1156,20 @@ export interface components {
             fiscal_year?: number | null;
             /** Quarter */
             quarter?: number | null;
+        };
+        /** MetricHistory */
+        MetricHistory: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "operating_cash_flow" | "cash_capex" | "free_cash_flow" | "fcf_margin" | "cash_conversion" | "working_capital" | "current_ratio" | "cash_ratio" | "borrowing_debt" | "net_borrowing_debt" | "debt_to_assets" | "cash_to_debt";
+            /** Unit */
+            unit: string;
+            /** Points */
+            points: components["schemas"]["HistoryPoint"][];
+            /** Sources */
+            sources: components["schemas"]["FilingFact"][];
         };
         /** MetricToolResult */
         MetricToolResult: {
@@ -1879,6 +1946,8 @@ export interface operations {
                 fiscal_year: number;
                 quarter?: number | null;
                 duration?: "annual" | "quarter" | "ttm";
+                /** @description Add up to nine periods of this metric, ending at the selected period. */
+                history_metric?: ("operating_cash_flow" | "cash_capex" | "free_cash_flow" | "fcf_margin" | "cash_conversion" | "working_capital" | "current_ratio" | "cash_ratio" | "borrowing_debt" | "net_borrowing_debt" | "debt_to_assets" | "cash_to_debt") | null;
                 mode?: "latest" | "filed_by" | "platform_snapshot";
                 filed_by?: string | null;
                 dataset_version?: string | null;
@@ -1898,7 +1967,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Analysis"];
+                    "application/json": components["schemas"]["AnalysisWithHistory"] | components["schemas"]["Analysis"];
                 };
             };
             /** @description Validation Error */
@@ -1918,6 +1987,8 @@ export interface operations {
                 fiscal_year: number;
                 quarter?: number | null;
                 duration?: "annual" | "quarter" | "ttm";
+                /** @description Add up to nine periods of this metric, ending at the selected period. */
+                history_metric?: ("operating_cash_flow" | "cash_capex" | "free_cash_flow" | "fcf_margin" | "cash_conversion" | "working_capital" | "current_ratio" | "cash_ratio" | "borrowing_debt" | "net_borrowing_debt" | "debt_to_assets" | "cash_to_debt") | null;
                 mode?: "latest" | "filed_by" | "platform_snapshot";
                 filed_by?: string | null;
                 dataset_version?: string | null;
