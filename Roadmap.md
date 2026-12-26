@@ -87,7 +87,8 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 - **JIT.** With PostgreSQL's default JIT setting, trailing requests took about 2 seconds on the test database, before and after this change. The history query turns JIT off for its own transaction. Three hosted trailing reads for each of two issuers took 0.5 to 0.7 seconds, so the hosted database did not show this delay.
 - **Other checks.** 150 offline Python tests ran, with 119 passed and 31 skipped. The new integration tests, the web typecheck, and the web build passed. The SQL suites and browser tests were not run.
 - **Limitations.** Query counts, payload sizes, and the timing after a database restart come only from the rebuilt database. Hosted latency with history is unmeasured.
-- **Follow-ups.** Deploy the API, with owner approval, before 14A.3 uses history on the public site, then measure it there. The Mac's original database folder is synced by iCloud, which had offloaded most of its files, so PostgreSQL could not read it. These checks used a copy outside iCloud. Local database work needs that copy until the checkout moves.
+- **Follow-ups.** Deploy the API, with owner approval, before 14A.3 uses history on the public site, then measure it there.
+- **Mac checkout.** On 26 December 2026 the owner's checkout was copied from the iCloud-synced Desktop to `~/Developer/Filing-to-Funding`. iCloud had offloaded the old database files, so PostgreSQL could not read them. In the new folder, all six snapshots passed preparation, the 11 metric history tests passed, and the web build passed. Use the new folder for local work. The Desktop copy is kept for now and its database does not start.
 
 **Deliverable.** A bounded, typed history response for one selected metric, with a matching export path and filing provenance.
 
