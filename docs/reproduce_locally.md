@@ -1,6 +1,6 @@
 # Reproduce Filing-to-Funding locally
 
-Choose the setup that matches what you want to verify. Each path works from the repository root. The production code reviewed here is pinned to merge commit `1556745`. [Technical evidence](technical_evidence.md) · [Phase 5.1 merge](https://github.com/Aadhi0105/Filing-to-Funding/pull/17)
+Choose the setup that matches what you want to verify. Each path works from the repository root. This guide reproduces the first public release, the six-company `v0004`, so its code is pinned to merge commit `1556745`. The public app has since moved to the ten-company `v0006`. [Current release](peer_public_release.md) [Technical evidence](technical_evidence.md) · [Phase 5.1 merge](https://github.com/Aadhi0105/Filing-to-Funding/pull/17)
 
 | Goal | What you need | What you can verify |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ FILING_API_ORIGIN=http://127.0.0.1:8000 \
   npm --prefix apps/web run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open [local Overview](http://127.0.0.1:3000/overview) and the [local API reference](http://127.0.0.1:8000/docs). When the reviewed full archive is present, verify the active six-company release and replay `v0003` from the Platform snapshot selector. Run the local integration checks with FastAPI and Next.js running. The browser suite uses Chrome installed on the machine.
+Open [local Overview](http://127.0.0.1:3000/overview) and the [local API reference](http://127.0.0.1:8000/docs). When the reviewed full archive is present, verify the six-company `v0004` release and replay `v0003` from the Platform snapshot selector. Run the local integration checks with FastAPI and Next.js running. The browser suite uses Chrome installed on the machine.
 
 ```sh
 FILING_TEST_LOCAL_API=1 .local/phase2-python/bin/python -m unittest discover -s apps/api/tests
