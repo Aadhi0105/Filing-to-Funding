@@ -197,7 +197,8 @@ test("works by keyboard on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(itw + pinned);
   await chartMetric(page).focus();
-  await page.keyboard.press("ArrowDown");
+  // Arrow keys open the native menu on macOS. Typing a letter selects a match on every platform.
+  await page.keyboard.press("o");
   await expect(heading(page, "Operating cash flow")).toBeVisible();
   await expect(chartMetric(page)).toBeFocused();
   await page.locator(".chart-details summary").focus();
