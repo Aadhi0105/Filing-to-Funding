@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the reviewed API commit and check it on the private rehearsal service with 0% traffic.
-# This never changes the production service. Run it in Google Cloud Shell.
+# This never changes the production service. Run it where Docker and a signed-in gcloud are available.
 set -euo pipefail
 
 COMMIT=74df4f42b042b989a9a25a11d3fd0d2a11ab7c17
@@ -12,6 +12,25 @@ RUN=(--project filing-to-funding --region us-east4)
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 LOG=$HOME/g14a-rehearsal.log
 : > "$LOG"
+
+stop() { echo "STOPPED. $1"; exit 1; }
+command -v gcloud > /dev/null || stop "The Google Cloud CLI (gcloud) is not installed on this computer."
+docker info >> "$LOG" 2>&1 || stop "Docker is not running."
+gcloud auth print-identity-token > /dev/null 2>> "$LOG" || stop "Sign in first with: gcloud auth login"
+gcloud run services describe "$SERVICE" "${RUN[@]}" --format='value(metadata.name)' >> "$LOG" 2>&1 ||
+  stop "This Google account cannot read $SERVICE. Check the account with: gcloud auth list"
+curl -sS -m 15 -o /dev/null https://us-east4-docker.pkg.dev/v2/ 2>> "$LOG" ||
+  stop "The image registry is not reachable from this computer."
+PYTHON=
+for candidate in python3 "$ROOT/.local/phase2-python/bin/python" /usr/bin/python3; do
+  # Some macOS Python installs lack the certificates needed for HTTPS.
+  if "$candidate" -c 'import urllib.request as u; u.urlopen("https://filing-to-funding.vercel.app/", timeout=15)' >> "$LOG" 2>&1; then
+    PYTHON=$candidate
+    break
+  fi
+done
+[[ -n "$PYTHON" ]] || stop "No Python here can make HTTPS requests."
+echo "Ready"
 
 trap 'echo "STOPPED. Last lines of the log:"; tail -n 15 "$LOG"' ERR
 
@@ -51,5 +70,5 @@ done
 TOKEN=$(gcloud auth print-identity-token 2>> "$LOG")
 export TOKEN
 trap - ERR
-python3 "$ROOT/infrastructure/release_check.py" \
+"$PYTHON" "$ROOT/infrastructure/release_check.py" \
   "https://$CURRENT---$SERVICE-h4ymxtkbeq-uk.a.run.app" "https://$NEW---$SERVICE-h4ymxtkbeq-uk.a.run.app"
