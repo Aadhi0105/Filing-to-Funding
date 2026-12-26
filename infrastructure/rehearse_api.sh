@@ -24,7 +24,16 @@ else
   git -C "$ROOT" archive "$COMMIT" | tar -x -C "$BUILD"
   gcloud auth configure-docker us-east4-docker.pkg.dev --quiet >> "$LOG" 2>&1
   docker build --platform linux/amd64 -f "$BUILD/infrastructure/docker/api.Dockerfile" -t "$IMAGE" "$BUILD" >> "$LOG" 2>&1
-  docker push "$IMAGE" >> "$LOG" 2>&1
+  for attempt in 1 2 3 4 5; do
+    if docker push "$IMAGE" >> "$LOG" 2>&1; then break; fi
+    if [[ $attempt == 5 ]]; then
+      echo "STOPPED. The upload failed five times. Last lines of the log:"
+      tail -n 15 "$LOG"
+      exit 1
+    fi
+    echo "    Upload attempt $attempt failed. Retrying."
+    sleep "${RETRY_SECONDS:-10}"
+  done
   DIGEST=$(gcloud artifacts docker images describe "$IMAGE" --project filing-to-funding \
     --format='value(image_summary.fully_qualified_digest)' 2>> "$LOG")
   [[ "$DIGEST" == *@sha256:* ]]
