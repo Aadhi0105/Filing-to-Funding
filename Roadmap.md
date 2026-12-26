@@ -136,6 +136,14 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.1 · Close the coverage gap
 
+**Status: Complete, 26 December 2026.** Verified on the owner's computer and in the cloud session. Nothing was published, so the public site still shows 19 November 2026 for filings and Treasury.
+
+- **Filing backlog.** Empty. All ten companies are verified through 24 December 2026, with no later 10-K, 10-Q, or amendment, and all 268 published filings still match the SEC record. An evidence-backed coverage extension is enough.
+- **Treasury backlog.** 24 new observation days, through 24 December 2026. No published 2026 yield changed.
+- **Candidate.** `c174271d7868…` adds only those Treasury days to v0006. Its checks, a fresh restore, and read-only access passed. It is private and stored on the owner's computer.
+- **What changed.** A backlog review, a candidate builder, and scripts to repeat both. The pipeline suite ran 85 tests with 2 skipped. [Evidence and limits](docs/coverage_backlog_review.md)
+- **Follow-ups for 14B.2 and 14B.3.** The publisher and the hosted recovery check are fixed to the v0006 dates and Treasury total. The filing and Treasury dates must advance together for the Funding page to use the new rates.
+
 **Deliverable.** An inventoried November 20 onward backlog, a reconciled candidate when needed, and a short operator review showing exactly what can be claimed.
 
 - Start from the live catalog and source evidence, not a calendar guess. Inspect the latest source-check runs for the ten reviewed issuers. Reconcile eligible forms using the current form set in [the SEC backfill](pipelines/backfill_sec.py), currently centered on 10-K and 10-Q plus their amendments. For each later filing, identify the accession, reporting period, availability evidence, facts it affects, and outstanding reconciliation. Keep Treasury backlog and hold reasons separate.
