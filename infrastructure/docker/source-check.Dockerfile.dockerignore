@@ -4,3 +4,7 @@
 !apps/api/requirements.lock.txt
 !pipelines/
 !pipelines/*.py
+!docs/
+!docs/sec_filing_inventory.csv
+!docs/cohort_expansion_filing_inventory.csv
+!docs/peer_expansion_filing_inventory.csv

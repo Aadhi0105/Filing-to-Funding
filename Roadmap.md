@@ -154,6 +154,15 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.2 · Verify quiet days and partial checks
 
+**Status: Complete as a drill, 26 December 2026.** Proven in disposable databases in the cloud session. Nothing is enabled on the hosted service, so the public site still shows 19 November 2026 for filings and Treasury.
+
+- **What changed.** An append-only coverage log with one guarded write function, a recorder job, an optional `verified_through` in the API, and page controls and notices that use it. `filing_cutoff`, the snapshot, and its values keep their published identity. [Rules, access, and enabling steps](docs/coverage_extension.md)
+- **Gate evidence.** The drill covers quiet days, a partial day, a missing issuer, failed or replaced checks, duplicates and four simultaneous writes, a pending filing, a late arrival, a missing filing, and rollback. The pipeline suite ran 103 tests with 2 skipped. The API suite ran 83 with 29 skipped because they need the full local release. Three coverage browser tests and nine Metric History tests passed.
+- **Same content.** 140 successful API responses were identical with and without an extension, apart from the new date field. Reviewed debt notes and Treasury values were not compared because the cloud copy lacks them. The rate request did stay on the published 19 November date.
+- **Decisions.** Treasury dates never move with a coverage record. A context pin excludes the coverage record because coverage cannot change a pinned value. The 19:15 schedule is unchanged and verifies the previous New York day.
+- **Limits.** The drill used PostgreSQL 16, while the hosted database uses 17. The recorder has not run on Cloud Run or read the hosted archive. The hosted migration, recorder login, API release, and schedule each need separate approval.
+- **Follow-up for 14B.3.** Dismissing a notice that proves irrelevant needs a reviewed exception process. Until then it holds coverage.
+
 **Deliverable.** A durable process for advancing active U.S. filing coverage without daily content versions. Implement the proof in a drill before changing any schedule.
 
 - Record source-check success, filing verification, publication status, and Treasury freshness separately. Use the ten-issuer selection for the target snapshot and an explicit time interval. Continue using the existing request pacing and source checks, but test coverage completeness, prior boundaries, late arrivals, and overlapping runs. Document how amended, withdrawn, corrected, or briefly unavailable source records are detected. A count of zero newer accessions is necessary for a quiet day and does not by itself prove completeness.

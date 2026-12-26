@@ -6,6 +6,7 @@ import {
   Download, ExternalLink, FileText, Layers3,
 } from "lucide-react";
 import type { components } from "./api-types";
+import { coverageEnd } from "./coverage";
 import {
   basisLabels, dateLabel, displayValue, fiscalLabel, historyMetric, labelFor, periodKey, scopeLabels, statusLabel,
   type HistoryMetric,
@@ -83,7 +84,7 @@ function selectionKey({ metric: _, ...selection }: Settings) {
 function viewParams(settings: Settings, catalog: Model["DatasetList"]) {
   const active = catalog.versions.find(({ version }) => version === catalog.active_version);
   const result = new URLSearchParams({ mode: settings.mode });
-  if (settings.mode === "filed_by") result.set("filed_by", settings.filedBy || active?.filing_cutoff || "");
+  if (settings.mode === "filed_by") result.set("filed_by", settings.filedBy || coverageEnd(active));
   if (settings.mode === "platform_snapshot") result.set("dataset_version", settings.version || catalog.active_version);
   return result;
 }
@@ -278,8 +279,8 @@ export default function Explorer() {
               </div>
               {controls.mode === "filed_by" && <div className="field">
                 <label htmlFor="filed-by">Filed by date</label>
-                <input type="date" id="filed-by" value={controls.filedBy || active?.filing_cutoff || ""}
-                  max={active?.filing_cutoff} onChange={(event) => change({ filedBy: event.target.value })} />
+                <input type="date" id="filed-by" value={controls.filedBy || coverageEnd(active)}
+                  max={coverageEnd(active)} onChange={(event) => change({ filedBy: event.target.value })} />
               </div>}
               {controls.mode === "platform_snapshot" && <div className="field">
                 <label htmlFor="snapshot">Snapshot version</label>
@@ -327,7 +328,7 @@ export default function Explorer() {
             <div className="issuer-context"><Layers3 size={16} /><div>
               <strong>{modes.find(([value]) => value === result.context.mode)?.[1]}</strong>
               <span>{result.context.filed_by ? `Through ${dateLabel(result.context.filed_by)} · New York` :
-                `Dataset ${result.context.dataset_version} · through ${dateLabel(result.context.filing_cutoff)}`}</span>
+                `Dataset ${result.context.dataset_version} · through ${dateLabel(coverageEnd(result.context))}`}</span>
             </div></div>
           </section>}
 

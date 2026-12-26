@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Download, ExternalLink } from "lucide-react";
 import { Button } from "../components/ui/button";
 import type { components } from "./api-types";
+import { coverageEnd } from "./coverage";
 import { peerMetrics as metrics } from "./peer-settings";
 import { Workspace } from "./workspace";
 import { analystWorkspaceEnabled } from "./feature-flags";
@@ -106,14 +107,16 @@ function replaceParameters(values: Record<string, string>) {
 
 type CsvValue = string | number | null | undefined;
 function downloadCsv(name: string, context: Model["Context"], fields: string[], rows: CsvValue[][]) {
-  const details = [context.dataset_version, context.methodology_version, context.mode, context.filed_by, context.filing_cutoff];
+  const details = [context.dataset_version, context.methodology_version, context.mode, context.filed_by, context.filing_cutoff,
+    ...(context.verified_through ? [context.verified_through] : [])];
   const encode = (value: CsvValue) => {
     const text = String(value ?? "");
     const formulaPrefix = /^[\x00-\x20]*[=+@\-＝＋＠－]|^[ ]*[\t\n\r]/;
     const formula = formulaPrefix.test(text) && !/^[+-]?[0-9]+(?:\.[0-9]+)?$/.test(text);
     return `"${(formula ? "'" + text : text).replaceAll('"', '""')}"`;
   };
-  const header = [...fields, "dataset_version", "methodology_version", "mode", "filed_by", "filing_cutoff"];
+  const header = [...fields, "dataset_version", "methodology_version", "mode", "filed_by", "filing_cutoff",
+    ...(context.verified_through ? ["verified_through"] : [])];
   const csv = [header, ...rows.map((row) => [...row, ...details])].map((row) => row.map(encode).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv + "\r\n"], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
@@ -500,10 +503,12 @@ export function ResearchWorkspace({ page, privateFunding = false, hostedAnalyst 
   const active = catalog.value?.versions.find((entry) => entry.version === catalog.value?.active_version);
   const chosen = filters?.mode === "platform_snapshot"
     ? catalog.value?.versions.find((entry) => entry.version === (filters.version || active?.version)) : active;
-  const current = filters && { ...filters, date: filters.date || chosen?.filing_cutoff || "", version: filters.version || chosen?.version || "" };
+  const current = filters && { ...filters, date: filters.date || coverageEnd(active), version: filters.version || chosen?.version || "" };
   const share = current && reportingQuery(current).toString();
   const query = current && chosen && reportingQuery(current, chosen.version).toString();
-  const limit = current?.mode === "filed_by" ? current.date : chosen?.filing_cutoff;
+  const limit = current?.mode === "filed_by" ? current.date : current?.mode === "latest" ? coverageEnd(chosen) : chosen?.filing_cutoff;
+  // Rates end with the published Treasury window, which can be earlier than verified filing coverage.
+  const rateLimit = limit && chosen && chosen.treasury_end < limit ? chosen.treasury_end : limit;
   function change(update: Partial<Filters>) {
     if (!current) return;
     const next = { ...current, ...update };
@@ -527,7 +532,7 @@ export function ResearchWorkspace({ page, privateFunding = false, hostedAnalyst 
         </div>}
         {current.mode === "filed_by" && <div className="field">
           <label htmlFor="research-cutoff">Filed by (New York time)</label>
-          <input id="research-cutoff" type="date" max={active.filing_cutoff} value={current.date}
+          <input id="research-cutoff" type="date" max={coverageEnd(active)} value={current.date}
             onChange={(event) => change({ date: event.target.value })} />
         </div>}
         {current.mode === "platform_snapshot" && <div className="field">
@@ -536,7 +541,7 @@ export function ResearchWorkspace({ page, privateFunding = false, hostedAnalyst 
             {catalog.value?.versions.map((entry) => <option key={entry.version}>{entry.version}</option>)}
           </select>
         </div>}
-        {chosen && <p className="filter-cutoff">SEC coverage through {date(chosen.filing_cutoff)}</p>}
+        {chosen && <p className="filter-cutoff">SEC coverage through {date(current.mode === "platform_snapshot" ? chosen.filing_cutoff : coverageEnd(chosen))}</p>}
       </div>
     </section>}
     {catalog.error && <Notice error>{catalog.error}</Notice>}
@@ -545,7 +550,7 @@ export function ResearchWorkspace({ page, privateFunding = false, hostedAnalyst 
     {current && query && limit && <div key={query} className="research-section">
       {page === "overview" && <Overview query={query} filters={current} />}
       {page === "peers" && <Peers query={query} limit={limit} />}
-      {page === "funding" && <Funding query={query} limit={limit} privateFunding={privateFunding} base={base} />}
+      {page === "funding" && <Funding query={query} limit={rateLimit!} privateFunding={privateFunding} base={base} />}
       {page === "filing-assistant" && <FilingAssistantForm query={query} />}
       {page === "data-quality" && chosen && <Filings query={query} dataset={chosen} />}
     </div>}

@@ -571,6 +571,8 @@ export interface components {
              * Format: date
              */
             filing_cutoff: string;
+            /** Verified Through */
+            verified_through?: string | null;
             /**
              * Cutoff Timezone
              * @default America/New_York
@@ -643,6 +645,8 @@ export interface components {
              * Format: date
              */
             filing_cutoff: string;
+            /** Verified Through */
+            verified_through?: string | null;
             /**
              * Treasury Start
              * Format: date
@@ -1436,6 +1440,14 @@ export interface components {
             filing_coverage_stale: boolean;
             /** Treasury Coverage Stale */
             treasury_coverage_stale: boolean;
+            /** Filings Awaiting Review */
+            filings_awaiting_review?: number | null;
+            /** Treasury Available Through */
+            treasury_available_through?: string | null;
+            /** Coverage Outcome */
+            coverage_outcome?: ("extended" | "unchanged" | "held" | "corrected") | null;
+            /** Coverage Checked At */
+            coverage_checked_at?: string | null;
         };
         /** ResearchBrief */
         ResearchBrief: {

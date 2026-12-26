@@ -9,5 +9,6 @@ RUN apt-get update && apt-get install --no-install-recommends -y curl \
 COPY apps/api/requirements.lock.txt /tmp/requirements.lock.txt
 RUN pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements.lock.txt && rm /tmp/requirements.lock.txt
 COPY pipelines/*.py pipelines/
+COPY docs/sec_filing_inventory.csv docs/cohort_expansion_filing_inventory.csv docs/peer_expansion_filing_inventory.csv docs/
 USER 65532:65532
 ENTRYPOINT ["python", "-m", "pipelines.hosted_source_check"]

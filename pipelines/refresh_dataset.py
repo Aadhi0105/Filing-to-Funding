@@ -65,6 +65,19 @@ def public_attempt(value, timestamp):
     return status, attempted, last_ok
 
 
+def pending_review(value, status):
+    # Only a finished check says what is waiting. Leave both unknown otherwise.
+    if status not in ("ok", "review_required", "overdue"):
+        return None, None
+    try:
+        filings = value.get("new_sec_filings")
+        latest = value.get("treasury_latest")
+        return (filings if type(filings) is int and filings >= 0 else None,
+                date.fromisoformat(latest) if latest else None)
+    except (TypeError, ValueError):
+        return None, None
+
+
 def health(directory, filing_cutoff, treasury_end, *, timestamp=None):
     return health_from_status(read_status(directory), filing_cutoff, treasury_end, timestamp=timestamp)
 
@@ -74,6 +87,7 @@ def health_from_status(state, filing_cutoff, treasury_end, *, timestamp=None):
     today = timestamp.astimezone(EASTERN).date()
     source_status, source_attempt, source_success = public_attempt(state.get("sources"), timestamp)
     refresh_status, refresh_attempt, refresh_success = public_attempt(state.get("publication"), timestamp)
+    pending_filings, latest_rates = pending_review(state.get("sources"), source_status)
     return {
         "source_status": source_status, "source_attempt_at": source_attempt, "source_success_at": source_success,
         "source_check_overdue": source_success is not None and timestamp - source_success > CHECK_LIMIT,
@@ -81,6 +95,8 @@ def health_from_status(state, filing_cutoff, treasury_end, *, timestamp=None):
         "publication_attempt_at": refresh_attempt, "publication_success_at": refresh_success,
         "filing_coverage_stale": (today - filing_cutoff).days >= COVERAGE_LIMIT_DAYS,
         "treasury_coverage_stale": (today - treasury_end).days >= COVERAGE_LIMIT_DAYS,
+        "filings_awaiting_review": pending_filings,
+        "treasury_available_through": latest_rates if latest_rates and latest_rates > treasury_end else None,
     }
 
 

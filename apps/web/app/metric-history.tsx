@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import type { components } from "./api-types";
+import { coverageEnd } from "./coverage";
 import { MetricChart } from "./metric-chart";
 import {
   basisRuns, dateLabel, displayValue, fiscalLabel, historyMetric, isBalance, labelFor, metricGroups, periodKey,
@@ -37,7 +38,7 @@ export function MetricHistoryPanel({ analysis, metric, periodType, switching, se
   const filings = useMemo(() => new Map([...analysis.sources, ...(history?.sources || [])]
     .map(({ accession, filing_url }) => [accession, filing_url])), [analysis.sources, history]);
   const asOf = context.filed_by
-    ? `filed by ${dateLabel(context.filed_by)}` : `through ${dateLabel(context.filing_cutoff)}`;
+    ? `filed by ${dateLabel(context.filed_by)}` : `through ${dateLabel(coverageEnd(context))}`;
 
   return <section className="panel chart-panel" aria-labelledby="chart-heading" aria-busy={switching}>
     <div className="panel-heading chart-heading">
