@@ -1,0 +1,511 @@
+{
+ "format": 1,
+ "note": "Expected values come from the reviewed statement evidence in this repository. A null value with a status is an expected result. filed_by cases run only while v0006 is active.",
+ "cases": [
+  {
+   "id": "itw-2026q2-day-before-filing",
+   "why": "The quarter is withheld the day before its 10-Q is filed.",
+   "cik": "0000049826",
+   "selection": {
+    "mode": "filed_by",
+    "filed_by": "2026-08-05",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2026,
+    "quarter": 2
+   },
+   "flow_scope": "itw_from_fifo_change",
+   "evidence_urls": [],
+   "expected": {
+    "operating_cash_flow": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_capex": {
+     "status": "missing_compatible_operands"
+    },
+    "free_cash_flow": {
+     "status": "missing_compatible_operands"
+    },
+    "fcf_margin": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_conversion": {
+     "status": "missing_compatible_operands"
+    },
+    "working_capital": {
+     "status": "missing_compatible_operands"
+    },
+    "current_ratio": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_ratio": {
+     "status": "missing_compatible_operands"
+    },
+    "borrowing_debt": {
+     "status": "missing_compatible_operands"
+    },
+    "net_borrowing_debt": {
+     "status": "missing_compatible_operands"
+    },
+    "debt_to_assets": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_to_debt": {
+     "status": "missing_compatible_operands"
+    }
+   }
+  },
+  {
+   "id": "itw-2026q2-filing-day",
+   "why": "The same quarter becomes available on the filing date.",
+   "cik": "0000049826",
+   "selection": {
+    "mode": "filed_by",
+    "filed_by": "2026-08-06",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2026,
+    "quarter": 2
+   },
+   "flow_scope": "itw_from_fifo_change",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/49826/000004982626000028/itw-20260331.htm",
+    "https://www.sec.gov/Archives/edgar/data/49826/000004982626000049/itw-20260630.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "value": "723000000"
+    },
+    "cash_capex": {
+     "value": "92000000"
+    },
+    "free_cash_flow": {
+     "value": "631000000"
+    },
+    "fcf_margin": {
+     "numerator": "631000000",
+     "denominator": "4301000000"
+    },
+    "cash_conversion": {
+     "numerator": "723000000",
+     "denominator": "815000000"
+    },
+    "working_capital": {
+     "value": "647000000"
+    },
+    "current_ratio": {
+     "numerator": "6600000000",
+     "denominator": "5953000000"
+    },
+    "cash_ratio": {
+     "numerator": "839000000",
+     "denominator": "5953000000"
+    },
+    "borrowing_debt": {
+     "status": "unverified_borrowing_basis"
+    },
+    "net_borrowing_debt": {
+     "status": "unverified_borrowing_basis"
+    },
+    "debt_to_assets": {
+     "status": "unverified_borrowing_basis"
+    },
+    "cash_to_debt": {
+     "status": "unverified_borrowing_basis"
+    }
+   }
+  },
+  {
+   "id": "itw-2026q2-archive",
+   "why": "The pinned release holds the same values. Borrowing metrics are withheld because the lease treatment is unverified.",
+   "cik": "0000049826",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2026,
+    "quarter": 2
+   },
+   "flow_scope": "itw_from_fifo_change",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/49826/000004982626000028/itw-20260331.htm",
+    "https://www.sec.gov/Archives/edgar/data/49826/000004982626000049/itw-20260630.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "value": "723000000"
+    },
+    "cash_capex": {
+     "value": "92000000"
+    },
+    "free_cash_flow": {
+     "value": "631000000"
+    },
+    "fcf_margin": {
+     "numerator": "631000000",
+     "denominator": "4301000000"
+    },
+    "cash_conversion": {
+     "numerator": "723000000",
+     "denominator": "815000000"
+    },
+    "working_capital": {
+     "value": "647000000"
+    },
+    "current_ratio": {
+     "numerator": "6600000000",
+     "denominator": "5953000000"
+    },
+    "cash_ratio": {
+     "numerator": "839000000",
+     "denominator": "5953000000"
+    },
+    "borrowing_debt": {
+     "status": "unverified_borrowing_basis"
+    },
+    "net_borrowing_debt": {
+     "status": "unverified_borrowing_basis"
+    },
+    "debt_to_assets": {
+     "status": "unverified_borrowing_basis"
+    },
+    "cash_to_debt": {
+     "status": "unverified_borrowing_basis"
+    }
+   }
+  },
+  {
+   "id": "dov-2024q3-before-comparative",
+   "why": "No first-half filing on the continuing-operations scope is eligible yet.",
+   "cik": "0000029905",
+   "selection": {
+    "mode": "filed_by",
+    "filed_by": "2025-07-23",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2024,
+    "quarter": 3
+   },
+   "flow_scope": "dov_excluding_esg",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/29905/000002990524000045/dov-20240930.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_capex": {
+     "status": "missing_compatible_operands"
+    },
+    "free_cash_flow": {
+     "status": "missing_compatible_operands"
+    },
+    "fcf_margin": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_conversion": {
+     "status": "missing_compatible_operands"
+    },
+    "working_capital": {
+     "value": "1358698000"
+    }
+   }
+  },
+  {
+   "id": "dov-2024q3-comparative-day",
+   "why": "The later first-half comparative makes the quarter calculable.",
+   "cik": "0000029905",
+   "selection": {
+    "mode": "filed_by",
+    "filed_by": "2025-07-24",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2024,
+    "quarter": 3
+   },
+   "flow_scope": "dov_excluding_esg",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/29905/000002990524000045/dov-20240930.htm",
+    "https://www.sec.gov/Archives/edgar/data/29905/000002990525000024/dov-20250630.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "value": "353244000"
+    },
+    "cash_capex": {
+     "value": "37754000"
+    },
+    "free_cash_flow": {
+     "value": "315490000"
+    },
+    "working_capital": {
+     "value": "1358698000"
+    }
+   }
+  },
+  {
+   "id": "dov-2024q2-scope-boundary",
+   "why": "The quarter before the disposal keeps the scope that includes ESG, so a line must break after it.",
+   "cik": "0000029905",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2024,
+    "quarter": 2
+   },
+   "flow_scope": "dov_including_esg",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/29905/000002990524000035/dov-20240630.htm"
+   ],
+   "expected": {
+    "working_capital": {
+     "value": "1131810000"
+    }
+   }
+  },
+  {
+   "id": "aos-2026q3-sparse-quarter",
+   "why": "One qualified quarter for a sampled issuer. It is an observation, not a trend.",
+   "cik": "0000091142",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2026,
+    "quarter": 3
+   },
+   "flow_scope": "aos_reviewed",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/91142/000009114226000098/aos-20260630.htm",
+    "https://www.sec.gov/Archives/edgar/data/91142/000009114226000104/aos-20260930.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "value": "175600000"
+    },
+    "cash_capex": {
+     "value": "12700000"
+    },
+    "free_cash_flow": {
+     "value": "162900000"
+    },
+    "fcf_margin": {
+     "numerator": "162900000",
+     "denominator": "940500000"
+    },
+    "cash_conversion": {
+     "numerator": "175600000",
+     "denominator": "126300000"
+    },
+    "working_capital": {
+     "value": "549000000"
+    },
+    "current_ratio": {
+     "numerator": "1411000000",
+     "denominator": "862000000"
+    },
+    "cash_ratio": {
+     "numerator": "234500000",
+     "denominator": "862000000"
+    },
+    "borrowing_debt": {
+     "status": "unsupported_issuer"
+    },
+    "net_borrowing_debt": {
+     "status": "unsupported_issuer"
+    },
+    "debt_to_assets": {
+     "status": "unsupported_issuer"
+    },
+    "cash_to_debt": {
+     "status": "unsupported_issuer"
+    }
+   }
+  },
+  {
+   "id": "aos-2026q2-missing-prior-filing",
+   "why": "Six-month figures alone cannot yield a second quarter. The balance sheet is still usable.",
+   "cik": "0000091142",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2026,
+    "quarter": 2
+   },
+   "flow_scope": "aos_reviewed",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/91142/000009114226000098/aos-20260630.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_capex": {
+     "status": "missing_compatible_operands"
+    },
+    "free_cash_flow": {
+     "status": "missing_compatible_operands"
+    },
+    "fcf_margin": {
+     "status": "missing_compatible_operands"
+    },
+    "cash_conversion": {
+     "status": "missing_compatible_operands"
+    },
+    "working_capital": {
+     "value": "517600000"
+    }
+   }
+  },
+  {
+   "id": "aos-2026q3-incomplete-trailing-window",
+   "why": "A trailing value needs four compatible quarters.",
+   "cik": "0000091142",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "ttm",
+    "fiscal_year": 2026,
+    "quarter": 3
+   },
+   "flow_scope": "aos_reviewed",
+   "evidence_urls": [],
+   "expected": {
+    "operating_cash_flow": {
+     "status": "missing_compatible_quarters"
+    },
+    "cash_capex": {
+     "status": "missing_compatible_quarters"
+    },
+    "free_cash_flow": {
+     "status": "missing_compatible_quarters"
+    },
+    "fcf_margin": {
+     "status": "missing_compatible_quarters"
+    },
+    "cash_conversion": {
+     "status": "missing_compatible_quarters"
+    }
+   }
+  },
+  {
+   "id": "fls-2026q3-cash-tag",
+   "why": "The cash tag can include restricted cash, so only the cash ratio is withheld.",
+   "cik": "0000030625",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "quarter",
+    "fiscal_year": 2026,
+    "quarter": 3
+   },
+   "flow_scope": "fls_as_reported",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/30625/000003062526000026/fls-20260930.htm"
+   ],
+   "expected": {
+    "working_capital": {
+     "value": "1638006000"
+    },
+    "current_ratio": {
+     "numerator": "3128674000",
+     "denominator": "1490668000"
+    },
+    "cash_ratio": {
+     "status": "missing_compatible_operands"
+    },
+    "borrowing_debt": {
+     "status": "unsupported_issuer"
+    },
+    "net_borrowing_debt": {
+     "status": "unsupported_issuer"
+    },
+    "debt_to_assets": {
+     "status": "unsupported_issuer"
+    },
+    "cash_to_debt": {
+     "status": "unsupported_issuer"
+    }
+   }
+  },
+  {
+   "id": "rok-2026-borrowing-basis",
+   "why": "The annual lease note verifies the borrowing basis.",
+   "cik": "0001024478",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0006",
+    "expected_dataset_version": "v0006",
+    "duration": "annual",
+    "fiscal_year": 2026
+   },
+   "flow_scope": "rok_sensia_transition_year",
+   "evidence_urls": [
+    "https://www.sec.gov/Archives/edgar/data/1024478/000102447826000048/rok-20260930.htm"
+   ],
+   "expected": {
+    "operating_cash_flow": {
+     "value": "1958000000"
+    },
+    "cash_capex": {
+     "value": "257000000"
+    },
+    "free_cash_flow": {
+     "value": "1701000000"
+    },
+    "borrowing_debt": {
+     "value": "3276000000"
+    },
+    "net_borrowing_debt": {
+     "value": "2843000000"
+    },
+    "cash_to_debt": {
+     "numerator": "433000000",
+     "denominator": "3276000000"
+    },
+    "working_capital": {
+     "value": "114000000"
+    }
+   }
+  },
+  {
+   "id": "itw-2025-annual-unsupported-archive",
+   "why": "This release predates annual support. A newer release must not fill it in.",
+   "cik": "0000049826",
+   "selection": {
+    "mode": "platform_snapshot",
+    "dataset_version": "v0001",
+    "expected_dataset_version": "v0001",
+    "duration": "annual",
+    "fiscal_year": 2025
+   },
+   "flow_scope": "itw_from_fifo_change",
+   "evidence_urls": [],
+   "expected": {
+    "operating_cash_flow": {
+     "status": "unsupported_by_snapshot"
+    },
+    "cash_capex": {
+     "status": "unsupported_by_snapshot"
+    },
+    "free_cash_flow": {
+     "status": "unsupported_by_snapshot"
+    },
+    "fcf_margin": {
+     "status": "unsupported_by_snapshot"
+    },
+    "cash_conversion": {
+     "status": "unsupported_by_snapshot"
+    }
+   }
+  }
+ ]
+}
