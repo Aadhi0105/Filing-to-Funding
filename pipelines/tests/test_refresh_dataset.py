@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 from pipelines import publish_dataset as publication
 from pipelines import refresh_dataset as operations
+from pipelines.notify_analyst_alerts import AlertNotificationFailed
 
 
 class RefreshOperationsTest(unittest.TestCase):
@@ -57,6 +59,25 @@ class RefreshOperationsTest(unittest.TestCase):
         self.assertEqual(result["active_version"], "v0002")
         self.assertEqual(publication.read_catalog(self.catalog)["active_version"], "v0002")
         self.assertEqual(self.builder.call_count, 2)
+
+    def test_alert_handoff_runs_after_commit_and_failure_preserves_publication(self):
+        self.write_inputs("2026-11-20T12:00:00+00:00")
+
+        def unavailable(version, snapshot_id):
+            with publication.publication_lock(self.catalog):
+                active = publication.catalog_entry(publication.read_catalog(self.catalog))
+                self.assertEqual((version, snapshot_id), (active["version"], active["snapshot_id"]))
+                self.assertEqual(operations.read_status(self.catalog)["publication"]["result"], "ok")
+            raise AlertNotificationFailed("Test delivery failure")
+
+        with patch.dict(os.environ, {"FILING_ANALYST_BACKGROUND_ORIGIN": "http://127.0.0.1:3095"}):
+            with patch("pipelines.notify_analyst_alerts.notify", side_effect=unavailable) as notify:
+                with patch("apps.api.prepare_local.prepare_record"):
+                    with self.assertRaises(AlertNotificationFailed):
+                        operations.refresh(self.catalog, self.manifests)
+                    self.assertEqual(operations.refresh(self.catalog, self.manifests)["publication"], "already_active")
+                    operations.activate(self.catalog, "v0001")
+                notify.assert_called_once()
 
     def test_backup_is_independent_and_rejects_corrupt_copies(self):
         destination = self.root / "backup"

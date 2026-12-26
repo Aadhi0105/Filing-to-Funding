@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from pipelines import backfill_sec, expand_cohort, qualify_peers, treasury_history
 from pipelines import publish_dataset as publication
 from pipelines.load_pilot import archive_payload
+from pipelines.notify_analyst_alerts import AlertNotificationFailed, notify_if_published
 from pipelines.sec_http import download_edgar, sec_contact
 
 STATUS = "refresh-status.json"
@@ -101,6 +102,9 @@ def run_attempt(directory, channel, operation):
         try:
             record = publication.catalog_entry(publication.read_catalog(directory))
             result, fields = operation(record)
+            if channel == "publication" and fields.get("publication") == "published":
+                selected = publication.catalog_entry(publication.read_catalog(directory), fields["active_version"])
+                fields["snapshot_id"] = selected["snapshot_id"]
             attempt.update(result=result, finished_at=now().isoformat(), **fields)
             if result in ("ok", "review_required"):
                 attempt["last_success_at"] = attempt["finished_at"]
@@ -112,7 +116,9 @@ def run_attempt(directory, channel, operation):
             raise
         emit("refresh_completed", "WARNING" if result == "review_required" else "INFO",
              channel=channel, run_id=attempt["run_id"], result=result, **fields)
-        return attempt
+    if channel == "publication":
+        notify_if_published(attempt)
+    return attempt
 
 
 def check_sec(cutoff, *, issuers=(*backfill_sec.ISSUERS, *expand_cohort.ISSUERS), archive=archive_payload):
@@ -362,6 +368,9 @@ def main():
             emit("refresh_skipped", action=args.action, reason="catalog_busy")
             return 0
         emit("operation_failed", "ERROR", action=args.action, error_type="PublicationBusy")
+        return 1
+    except AlertNotificationFailed:
+        emit("analyst_alert_check_failed", "ERROR", publication="committed")
         return 1
     except (Exception, KeyboardInterrupt) as error:
         emit("operation_failed", "ERROR", action=args.action, error_type=type(error).__name__)

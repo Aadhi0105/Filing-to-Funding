@@ -5,6 +5,7 @@ from decimal import Decimal
 from unittest import TestCase
 
 from apps.api.change_events import filing_events, verified_metric_events
+from apps.api.tests import alert_monitoring_fixture as monitoring
 
 
 class ChangeEventsTest(TestCase):
@@ -47,3 +48,24 @@ class ChangeEventsTest(TestCase):
                 self.assertEqual(verified_metric_events(prior, [different], {"new"}, "v0007"), [])
         current[0]["period"] = {"period_end": date(2026, 12, 31), "fiscal_year": 2026, "quarter": 4}
         self.assertEqual(verified_metric_events(prior, current, {"new"}, "v0007"), [])
+
+    def test_synthetic_monitoring_matrix_cites_only_eligible_source_changes(self):
+        for release in monitoring.EXPECTED:
+            with self.subTest(release=release):
+                prior_tickers, prior = monitoring.filings_at(release - 1)
+                tickers, current = monitoring.filings_at(release)
+                filings = filing_events(prior, current, prior_tickers.keys() & tickers.keys(), tickers)
+                version = f"v{release:04d}"
+                metrics = verified_metric_events(
+                    monitoring.overview_at(release - 1), monitoring.overview_at(release),
+                    {row["accession"] for row in filings}, version,
+                )
+                actual = [
+                    (event["cik"], event["key"], event["accession"], version)
+                    for event in filings if event["cik"] in (monitoring.AOS, monitoring.DOV)
+                ] + [
+                    (event["cik"], event["key"], event["source_accessions"][0], version)
+                    for event in metrics if event["cik"] == monitoring.AOS
+                ]
+                self.assertCountEqual(actual, monitoring.expected_rows(release))
+                self.assertTrue(all(event["cik"] != monitoring.NEW for event in filings))

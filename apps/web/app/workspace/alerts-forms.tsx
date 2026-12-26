@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "../../components/ui/button";
-import { changeInbox, refreshAlerts, saveAlertPreferences, type AlertState } from "./alerts-actions";
+import { changeInbox, refreshAlerts, saveAlertDelivery, saveAlertPreferences, type AlertState } from "./alerts-actions";
+import type { AlertDelivery } from "./alerts-store";
 
 function Feedback({ error, message }: AlertState) {
   return <>{error && <p className="analyst-error" role="alert">{error}</p>}
@@ -39,13 +40,40 @@ export function AlertPreferences({ watchlists, current }: {
   </form>;
 }
 
-export function CheckAlerts() {
+export function AlertDeliveryPreferences({ delivery, publicationAvailable }: {
+  delivery: AlertDelivery;
+  publicationAvailable: boolean;
+}) {
+  const [state, action, pending] = useActionState(saveAlertDelivery, {});
+  const [selected, setSelected] = useState(delivery);
+
+  return <form className="analyst-research-form" action={action}>
+    <fieldset className="analyst-alert-types">
+      <legend>When to check</legend>
+      <label><input type="radio" name="delivery" value="on_open" checked={selected === "on_open"}
+        onChange={() => setSelected("on_open")} /> When I open the inbox</label>
+      <label><input type="radio" name="delivery" value="on_publish" checked={selected === "on_publish"}
+        onChange={() => setSelected("on_publish")} disabled={!publicationAvailable} /> After each reviewed publication</label>
+    </fieldset>
+    {delivery === "on_publish" && !publicationAvailable &&
+      <p className="analyst-empty">Publication checks are paused for this workspace. Opening the inbox checks for updates.</p>}
+    <Feedback {...state} />
+    <div className="analyst-buttons">
+      <Button type="submit" disabled={pending || selected === delivery}>Save timing</Button>
+    </div>
+  </form>;
+}
+
+export function CheckAlerts({ onOpen }: { onOpen: boolean }) {
   const [state, action, pending] = useActionState(refreshAlerts, {});
+  const checkOnMount = useRef(onOpen);
   const started = useRef(false);
   useEffect(() => {
-    if (started.current) return;
+    if (!checkOnMount.current || started.current) return;
     started.current = true;
-    startTransition(() => action(new FormData()));
+    const request = new FormData();
+    request.set("intent", "open");
+    startTransition(() => action(request));
   }, [action]);
   return <form action={action} className="analyst-alert-control">
     <Button type="submit" disabled={pending}>{pending ? "Checking…" : "Check for updates"}</Button>

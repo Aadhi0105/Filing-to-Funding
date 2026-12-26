@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { alertSubscription, disableAlerts, markAlertsRead, saveAlertBatch, setAlertSubscription } from "./alerts-store";
+import { activeAlertSnapshot, checkAlertSubscription } from "./alert-check";
+import { canReceivePublicationAlerts } from "./alert-delivery";
+import { alertSubscription, disableAlerts, markAlertsRead, setAlertDelivery, setAlertSubscription } from "./alerts-store";
 import { mutationOwner, workspaceUuid } from "./mutation-auth";
-import { datasetCatalog, publishedChanges, ResearchUnavailable } from "./research-data";
+import { datasetCatalog, ResearchUnavailable } from "./research-data";
 
 export type AlertState = { message?: string; error?: string };
 
@@ -21,8 +23,7 @@ export async function saveAlertPreferences(_: AlertState, form: FormData): Promi
       throw new ResearchUnavailable("Choose a watchlist and at least one alert type.");
     }
     const catalog = await datasetCatalog();
-    const latest = catalog.versions.find(({ version }) => version === catalog.active_version);
-    if (!latest) throw new ResearchUnavailable("The current reviewed dataset is unavailable.");
+    const latest = activeAlertSnapshot(catalog);
     const updated = await setAlertSubscription(owner, { watchlist_id, filings, metrics },
       { cursor_version: latest.version, cursor_snapshot_id: latest.snapshot_id }, form.get("intent") === "reset");
     if (!updated) throw new ResearchUnavailable("The selected watchlist is unavailable.");
@@ -33,32 +34,43 @@ export async function saveAlertPreferences(_: AlertState, form: FormData): Promi
   }
 }
 
-export async function refreshAlerts(_: AlertState, _form: FormData): Promise<AlertState> {
+export async function saveAlertDelivery(_: AlertState, form: FormData): Promise<AlertState> {
+  try {
+    const owner = await mutationOwner("alerts");
+    const [delivery, duplicate] = form.getAll("delivery");
+    if (duplicate !== undefined || (delivery !== "on_open" && delivery !== "on_publish")) {
+      throw new ResearchUnavailable("Choose a delivery option.");
+    }
+    if (delivery === "on_publish" && !canReceivePublicationAlerts(owner)) {
+      throw new ResearchUnavailable("Publication checks are currently unavailable for this workspace.");
+    }
+    if (!await setAlertDelivery(owner, delivery)) {
+      throw new ResearchUnavailable("Enable alerts before choosing a delivery option.");
+    }
+    revalidatePath("/workspace/alerts");
+    return { message: "Delivery timing saved." };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function refreshAlerts(_: AlertState, form: FormData): Promise<AlertState> {
   try {
     const owner = await mutationOwner("alerts");
     const preference = await alertSubscription(owner);
     if (!preference) return { message: "Enable alerts to check for changes." };
+    if (form.get("intent") === "open" && preference.delivery === "on_publish" && canReceivePublicationAlerts(owner)) return {};
     const catalog = await datasetCatalog();
-    const latest = catalog.versions.find(({ version }) => version === catalog.active_version);
-    const baseline = catalog.versions.find(({ version }) => version === preference.cursor_version);
-    if (!latest) throw new ResearchUnavailable("The current reviewed dataset is unavailable.");
-    if (BigInt(latest.version.slice(1)) < BigInt(preference.cursor_version.slice(1))) {
-      return { message: "The active snapshot is older than your alert baseline. Your baseline is unchanged." };
-    }
-    if (baseline?.snapshot_id !== preference.cursor_snapshot_id) {
-      throw new ResearchUnavailable("The original alert baseline is unavailable. Restart from the active snapshot to resume checks.");
-    }
-    if (latest.version === baseline.version) return { message: "No new reviewed snapshot since the last check." };
-    const changes = await publishedChanges(baseline.version, latest.version);
-    if (changes.from_snapshot_id !== baseline.snapshot_id || changes.to_snapshot_id !== latest.snapshot_id) {
-      throw new ResearchUnavailable("The published catalog changed during this check. Try again.");
-    }
-    const count = await saveAlertBatch(owner, preference, {
-      cursor_version: latest.version, cursor_snapshot_id: latest.snapshot_id,
-    }, changes.events);
+    const outcome = await checkAlertSubscription(owner, preference, catalog, activeAlertSnapshot(catalog));
+    if (outcome.status === "older") return { message: "The dataset is rolled back. Your alert baseline is unchanged." };
+    if (outcome.status === "current") return { message: "No new reviewed snapshot since the last check." };
     revalidatePath("/workspace/alerts");
-    if (count === null) return { message: "Your alert settings or inbox changed during this check. Check again for the latest updates." };
-    return { message: count ? `${count} new ${count === 1 ? "alert" : "alerts"}.` : "No matching alerts in the new reviewed snapshot." };
+    if (outcome.status === "changed") {
+      return { message: "Your alert settings or inbox changed during this check. Check again for the latest updates." };
+    }
+    const { count } = outcome;
+    const message = count ? `${count} new ${count === 1 ? "alert" : "alerts"}.` : "No matching alerts in the new reviewed snapshot.";
+    return { message: outcome.remaining ? `${message} Check again to process the next reviewed release.` : message };
   } catch (error) {
     return failure(error);
   }

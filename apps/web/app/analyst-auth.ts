@@ -52,7 +52,7 @@ export function analystDatabase() {
   return pool;
 }
 
-async function activeAdmission(ownerId: string) {
+export async function activeAdmission(ownerId: string) {
   const { rowCount } = await analystDatabase().query(
     `SELECT 1 FROM analyst.pilot_admission
      WHERE owner_id = $1 AND revoked_at IS NULL AND expires_at > now()`,

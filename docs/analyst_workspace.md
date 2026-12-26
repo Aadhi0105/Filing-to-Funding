@@ -43,9 +43,11 @@ docker exec -i ftf-analyst-postgres psql -X -U postgres -d ftf_analyst \
   < database/analyst/003_saved_funding.sql
 docker exec -i ftf-analyst-postgres psql -X -U postgres -d ftf_analyst \
   < database/analyst/004_research_alerts.sql
+docker exec -i ftf-analyst-postgres psql -X -U postgres -d ftf_analyst \
+  < database/analyst/007_alert_delivery_preferences.sql
 ```
 
-For an existing analyst database, apply only the missing migrations in order.
+For an existing analyst database, apply only the missing migrations shown above in order. Migrations 005 and 006 cover hosted admission and backups.
 
 Put the following settings in a file under the Git-ignored `.local/` directory with permissions `600`. URL-encode the database password if needed. Use `openssl rand -hex 32` locally to generate the signing secret.
 
@@ -84,13 +86,13 @@ Manual principal and published maturity buckets use the same calculator. To carr
 
 ## Opt-in research alerts
 
-Choose an existing watchlist and opt into filing alerts, liquidity alerts, or both. Opening the inbox checks for updates automatically. Check for updates also runs the check on demand. New or changed preferences begin at the active reviewed version. Removing the followed watchlist or turning off alerts ends the subscription and retains past inbox entries.
+Choose an existing watchlist and opt into filing alerts, liquidity alerts, or both. **When I open the inbox** is the default check timing. Workspaces with background delivery can opt into **After each reviewed publication**. **Check for updates** runs a check on demand in either mode. New subscriptions and changes to what you follow begin at the active reviewed version. Changing timing preserves the cursor. Removing the followed watchlist or turning off alerts ends the subscription and retains past inbox entries.
 
 - Filing alerts identify periodic SEC accessions newly present in the published dataset for issuers already covered. The filed date is distinct from when the platform published the record.
 - Liquidity alerts identify supported changes to free cash flow, working capital or current ratio for the same fiscal quarter, calculation window, unit, and consolidated scope. The new value must cite a newly published filing. A basis change, methodology-only movement, or a new reporting period alone does not qualify.
-- The check compares the last processed version with the active reviewed version. It deduplicates events and stores the inbox and cursor together in one transaction. The comparison surfaces net changes across that interval. A temporary rollback preserves the previous baseline. Restart from active snapshot re-establishes the baseline if a referenced archive is unavailable.
+- Each check compares the last processed version with the next retained reviewed release up to the active version. It deduplicates events and stores the inbox and cursor together in one transaction. Replaying releases in order preserves changes that later reverse. A temporary rollback preserves the previous baseline. Restart from active snapshot re-establishes the baseline if a referenced archive is unavailable. [Background delivery and recovery](background_analyst_alerts.md#phase-142--delivery-recovery)
 
-The local inbox and the private hosted pilot fetch updates during signed-in use. Background delivery and email require separate hosting and delivery decisions. [Phase 13.4 hosted verification](hosted_alert_inbox.md)
+Publication delivery has been verified in the local synthetic pilot. The hosted pilot uses its existing signed-in inbox. [Phase 14.3 verification](background_analyst_alerts.md#phase-143--inbox-delivery-preferences) · [Phase 13.4 hosted verification](hosted_alert_inbox.md)
 
 ## Verify the pilot
 
