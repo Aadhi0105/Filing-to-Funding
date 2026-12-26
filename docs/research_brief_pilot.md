@@ -6,7 +6,7 @@ In the local private workspace, open **Research briefs**. Choose a published sna
 
 A change compares the same issuer, fiscal period, unit, reporting window, basis, and accounting scope. Both values require complete eligible evidence. The brief shows the earlier value, later value, delta, and newly cited filings when present. First availability, missing evidence, and incompatible reporting scopes have distinct outcomes. The archived snapshot supplies the issuer label while the cutoff controls its filing evidence.
 
-The brief uses only the existing metric and filing tools in a bounded plan of up to nine calls. Local synthesis selects headlines from those results. The optional configured model can order verified highlight IDs. Application code renders the figures, words, and citations from the checked results. Model output that fails validation falls back to local synthesis.
+The brief uses only the existing metric and filing tools in a bounded plan of up to nine calls. Rule-based synthesis selects headlines from those results. The optional configured model can order verified highlight IDs. Application code renders the figures, words, and citations from the checked results. Model output that fails validation falls back to rule-based synthesis.
 
 ## G10.3 · Local evaluation
 

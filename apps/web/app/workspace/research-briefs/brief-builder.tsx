@@ -21,10 +21,10 @@ const changeStatus: Record<Model["BriefRow"]["change_status"], string> = {
 };
 
 const synthesisLabel: Record<Brief["synthesis"], string> = {
-  local: "Local evidence synthesis",
+  local: "Rule-based synthesis",
   no_evidence: "No cited highlights available",
-  model_unavailable: "Local synthesis · Model unavailable",
-  model_fallback: "Local synthesis · Model selection could not be verified",
+  model_unavailable: "Rule-based synthesis · Model unavailable",
+  model_fallback: "Rule-based synthesis · Model selection could not be verified",
   model_selected: "Model-prioritized verified highlights",
 };
 
