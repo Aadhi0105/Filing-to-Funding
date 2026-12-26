@@ -35,6 +35,11 @@ if TOKEN:
 for path in ("/docs", "/openapi.json"):
     check(path + " is hidden", call(NEW, path)[0] == 404)
 
+for label, origin in (("current", OLD), ("new", NEW)):
+    status = call(origin, "/api/v1/datasets")[0]
+    if status != 200:
+        sys.exit(f"RESULT: NOT RUN. The {label} API returned {status}.")
+
 catalog = json.loads(call(OLD, "/api/v1/datasets")[1])
 live = catalog["active_version"]
 versions = [item["version"] for item in catalog["versions"]]

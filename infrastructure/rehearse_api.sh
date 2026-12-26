@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Build the reviewed API commit and check it on the private rehearsal service with 0% traffic.
+# This never changes the production service. Run it in Google Cloud Shell.
+set -euo pipefail
+
+COMMIT=74df4f42b042b989a9a25a11d3fd0d2a11ab7c17
+SERVICE=ftf-api-rehearsal
+CURRENT=g12-jp2
+NEW=g14a-history
+IMAGE=us-east4-docker.pkg.dev/filing-to-funding/ftf-private/api-history:${COMMIT:0:7}
+RUN=(--project filing-to-funding --region us-east4)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+LOG=$HOME/g14a-rehearsal.log
+: > "$LOG"
+
+trap 'echo "STOPPED. Last lines of the log:"; tail -n 15 "$LOG"' ERR
+
+if gcloud run revisions describe "$SERVICE-$NEW" "${RUN[@]}" >> "$LOG" 2>&1; then
+  echo "1/3 Image already built and deployed"
+  echo "2/3 Skipped"
+else
+  echo "1/3 Building the image (a few minutes)"
+  BUILD=$(mktemp -d)
+  git -C "$ROOT" archive "$COMMIT" | tar -x -C "$BUILD"
+  gcloud auth configure-docker us-east4-docker.pkg.dev --quiet >> "$LOG" 2>&1
+  docker build --platform linux/amd64 -f "$BUILD/infrastructure/docker/api.Dockerfile" -t "$IMAGE" "$BUILD" >> "$LOG" 2>&1
+  docker push "$IMAGE" >> "$LOG" 2>&1
+  DIGEST=$(gcloud artifacts docker images describe "$IMAGE" --project filing-to-funding \
+    --format='value(image_summary.fully_qualified_digest)' 2>> "$LOG")
+  [[ "$DIGEST" == *@sha256:* ]]
+  echo "2/3 Adding it to $SERVICE with 0% traffic"
+  gcloud run deploy "$SERVICE" "${RUN[@]}" --image "$DIGEST" --no-traffic \
+    --tag "$NEW" --revision-suffix "$NEW" --quiet >> "$LOG" 2>&1
+fi
+
+echo "3/3 Comparing it with the current version (about three minutes)"
+gcloud run revisions describe "$SERVICE-$NEW" "${RUN[@]}" --format='value(spec.containers[0].image)' 2>> "$LOG"
+for name in ftf-api-production "$SERVICE"; do
+  gcloud run services describe "$name" "${RUN[@]}" --format='value(status.traffic)' 2>> "$LOG" |
+    tr ';' '\n' | grep "'percent'" | sed "s/^/$name serving: /"
+done
+TOKEN=$(gcloud auth print-identity-token 2>> "$LOG")
+export TOKEN
+trap - ERR
+python3 "$ROOT/infrastructure/release_check.py" \
+  "https://$CURRENT---$SERVICE-h4ymxtkbeq-uk.a.run.app" "https://$NEW---$SERVICE-h4ymxtkbeq-uk.a.run.app"
