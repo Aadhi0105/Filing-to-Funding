@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle, BarChart3, Building2, CalendarDays, ChevronDown,
   Download, ExternalLink, FileText, Layers3,
 } from "lucide-react";
 import type { components } from "./api-types";
-import { FlowChart, fiscalLabel } from "./flow-chart";
+import {
+  basisLabels, dateLabel, displayValue, fiscalLabel, historyMetric, labelFor, periodKey, scopeLabels, statusLabel,
+  type HistoryMetric,
+} from "./metric-format";
+import { MetricHistoryPanel } from "./metric-history";
 import { DebtNotesView } from "./debt-notes-view";
 import { Workspace } from "./workspace";
 import { Button } from "../components/ui/button";
@@ -20,18 +24,24 @@ type Metric = Model["Metric"];
 type Section = "statements" | "debt";
 type Settings = {
   cik: string; mode: Mode; duration: Duration; filedBy: string; version: string; period: string; section: Section;
+  metric: HistoryMetric;
 };
 type Result = {
-  analysis?: Model["Analysis"];
+  analysis?: Model["Analysis"] & { history?: Model["MetricHistory"] };
   company?: Model["Company"];
   companies: Model["Company"][];
   periods: Period[];
   context: Context;
   exportUrl?: string;
 };
+type Loaded = {
+  key: string; catalog: Model["DatasetList"]; attempt: number; context: Context; company: Model["Company"];
+  companies: Model["Company"][]; periods: Period[]; path: string; params: string; share: string;
+};
 const base = "/api/v1";
 const defaultSettings: Settings = {
   cik: "0000049826", mode: "latest", duration: "quarter", filedBy: "", version: "", period: "", section: "statements",
+  metric: "free_cash_flow",
 };
 const modes: [Mode, string][] = [
   ["latest", "Latest reported"], ["filed_by", "Filed by date"], ["platform_snapshot", "Platform snapshot"],
@@ -39,71 +49,6 @@ const modes: [Mode, string][] = [
 const sections: [Section, string][] = [["statements", "Cash flow & metrics"], ["debt", "Debt & revolvers"]];
 const durations: [Duration, string][] = [["quarter", "Quarter"], ["annual", "Annual"], ["ttm", "Trailing 12 months"]];
 const keyMetrics = ["free_cash_flow", "operating_cash_flow", "fcf_margin", "current_ratio"];
-const metricLabels: Record<string, string> = {
-  operating_cash_flow: "Operating cash flow", cash_capex: "Cash capital expenditure", free_cash_flow: "Free cash flow",
-  fcf_margin: "FCF margin", cash_conversion: "Cash conversion", current_ratio: "Current ratio", cash_ratio: "Cash ratio",
-  working_capital: "Working capital", borrowing_debt: "Borrowing debt", net_borrowing_debt: "Net borrowing debt",
-  cash_to_debt: "Cash to borrowing debt", debt_to_assets: "Borrowing debt to assets",
-};
-const scopeLabels: Record<string, string> = {
-  historical_balance_sheet: "Reported balance sheet",
-  itw_from_fifo_change: "Consolidated · FIFO basis",
-  itw_before_fifo_change: "Consolidated · pre-FIFO basis",
-  dov_2020_continuing_operations: "Continuing operations · FY2020",
-  dov_including_esg: "Consolidated · including ESG",
-  dov_excluding_esg: "Continuing operations · excluding ESG",
-  rok_sensia_transition_year: "Consolidated · Sensia transition",
-  rok_before_sensia_transition: "Consolidated · before Sensia transition",
-};
-const basisLabels: Record<string, string> = {
-  consolidated: "Consolidated",
-  continuing_operations: "Continuing operations",
-};
-const statusLabels: Record<string, string> = {
-  available: "Available",
-  unsupported_by_snapshot: "Unavailable in this snapshot",
-  conflicting_observations: "Conflicting filing evidence",
-  missing_compatible_operands: "Missing compatible inputs",
-  missing_compatible_quarters: "Incomplete trailing window",
-  missing_compatible_denominator: "Missing compatible denominator",
-  unverified_borrowing_basis: "Borrowing basis unverified",
-  mixed_filings: "Inputs from different filings",
-  nonpositive_denominator: "Nonpositive denominator",
-};
-const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const fmtDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-
-function dateLabel(value?: string | null) {
-  return value ? fmtDate.format(new Date(`${value.slice(0, 10)}T12:00:00Z`)) : "—";
-}
-
-function statusLabel(value: string) {
-  return statusLabels[value] || value.replaceAll("_", " ");
-}
-
-function labelFor(metric: string) {
-  return metricLabels[metric] || metric.replaceAll("_", " ");
-}
-
-function displayValue(value: string | null, unit: string, compact = false) {
-  if (value === null) return "—";
-  const amount = Number(value);
-  if (unit === "USD") {
-    if (compact && Math.abs(amount) >= 1e6) {
-      const divisor = Math.abs(amount) >= 1e9 ? 1e9 : 1e6;
-      return `${amount < 0 ? "−" : ""}$${fmt.format(Math.abs(amount) / divisor)}${divisor === 1e9 ? "B" : "M"}`;
-    }
-    const [whole, fractional] = value.split(".");
-    return `${whole.startsWith("-") ? "−" : ""}$${BigInt(whole.replace("-", "")).toLocaleString("en-US")}${fractional && Number(fractional) ? `.${fractional}` : ""}`;
-  }
-  if (unit === "fraction") return `${fmt.format(amount * 100)}%`;
-  return `${fmt.format(amount)}×`;
-}
-
-function periodKey(period: Period) {
-  return `${period.fiscal_year}-${period.quarter || 0}`;
-}
-
 async function request<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal, cache: "no-store" });
   if (!response.ok) {
@@ -126,7 +71,13 @@ function initialSettings(): Settings {
     version: params.get("dataset_version") || "",
     period: params.get("period") || "",
     section: params.get("section") === "debt" ? "debt" : "statements",
+    metric: historyMetric(params.get("metric")),
   };
+}
+
+/** Identify everything except the chart metric, which can change without reloading the period. */
+function selectionKey({ metric: _, ...selection }: Settings) {
+  return JSON.stringify(selection);
 }
 
 function viewParams(settings: Settings, catalog: Model["DatasetList"]) {
@@ -144,9 +95,15 @@ export default function Explorer() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [attempt, retry] = useState(0);
-  const [evidenceMetric, setEvidenceMetric] = useState("free_cash_flow");
+  const [switching, setSwitching] = useState(false);
+  const [evidenceFor, setEvidenceFor] = useState<{ metric: string; period?: string }>({ metric: "free_cash_flow" });
+  const loaded = useRef<Loaded | null>(null);
 
-  useEffect(() => { setSettings(initialSettings()); }, []);
+  useEffect(() => {
+    const initial = initialSettings();
+    setSettings(initial);
+    setEvidenceFor({ metric: initial.metric });
+  }, []);
   useEffect(() => {
     const abort = new AbortController();
     request<Model["DatasetList"]>(`${base}/datasets`, abort.signal).then(setCatalog).catch((error: Error) => {
@@ -161,10 +118,33 @@ export default function Explorer() {
     const published = catalog;
     const abort = new AbortController();
     const signal = abort.signal;
+    async function loadAnalysis(selection: Loaded) {
+      const params = new URLSearchParams(selection.params);
+      params.set("history_metric", selected.metric);
+      const analysis = await request<Model["Analysis"] & { history?: Model["MetricHistory"] }>(
+        `${selection.path}/analysis?${params}`, signal,
+      );
+      if (signal.aborted) return;
+      const share = new URLSearchParams(selection.share);
+      // An API without metric history returns only the default free cash flow series.
+      if (!analysis.history || selected.metric === "free_cash_flow") params.delete("history_metric");
+      else share.set("metric", selected.metric);
+      loaded.current = selection;
+      setResult({
+        context: analysis.context, company: selection.company, companies: selection.companies, periods: selection.periods,
+        analysis, exportUrl: `${selection.path}/export.csv?${params}`,
+      });
+      window.history.replaceState(null, "", `?${share}`);
+    }
     async function update() {
-      setLoading(true);
       setMessage("");
+      const prior = loaded.current;
       try {
+        if (prior?.key === selectionKey(selected) && prior.catalog === published && prior.attempt === attempt) {
+          await loadAnalysis(prior);
+          return;
+        }
+        setLoading(true);
         const params = viewParams(selected, published);
         // Debt filters select among snapshot members even before their tracked alias history.
         const debtCutoff = selected.section === "debt" && selected.mode === "filed_by";
@@ -202,17 +182,18 @@ export default function Explorer() {
         share.set("period", periodKey(period));
         params.set("fiscal_year", String(period.fiscal_year));
         if (period.quarter) params.set("quarter", String(period.quarter));
-        const analysis = await request<Model["Analysis"]>(`${path}/analysis?${params}`, signal);
-        if (signal.aborted) return;
-        setResult({ context: analysis.context, company: issuer, companies, periods, analysis, exportUrl: `${path}/export.csv?${params}` });
-        window.history.replaceState(null, "", `?${share}`);
+        await loadAnalysis({
+          key: selectionKey({ ...selected, cik: issuer.cik, period: periodKey(period) }), catalog: published, attempt,
+          context: available.context, company: issuer, companies, periods, path, params: String(params), share: String(share),
+        });
       } catch (error) {
         if (!signal.aborted) {
+          loaded.current = null;
           setResult(undefined);
           setMessage(error instanceof Error ? error.message : "The data could not be loaded.");
         }
       } finally {
-        if (!signal.aborted) setLoading(false);
+        if (!signal.aborted) { setLoading(false); setSwitching(false); }
       }
     }
     void update();
@@ -222,9 +203,14 @@ export default function Explorer() {
   const controls = settings || defaultSettings;
   const active = catalog?.versions.find(({ version }) => version === catalog.active_version);
   const analysis = loading ? undefined : result?.analysis;
-  const primary = analysis?.metrics.find(({ metric }) => metric === evidenceMetric);
-  const evidence = analysis?.sources.filter(({ fact_id }) => primary?.fact_ids.includes(fact_id)) || [];
-  const quote = analysis?.metrics.find(({ metric }) => metric === "free_cash_flow");
+  const history = analysis?.history;
+  // A period chosen in the chart shows its own filing evidence. Otherwise use the selected period.
+  const evidencePoint = !switching && evidenceFor.period && history?.metric === evidenceFor.metric
+    ? history.points.find((point) => periodKey(point) === evidenceFor.period) : undefined;
+  const primary = evidencePoint || analysis?.metrics.find(({ metric }) => metric === evidenceFor.metric);
+  const evidencePeriod = evidencePoint || analysis?.period;
+  const evidence = (evidencePoint ? history?.sources : analysis?.sources)
+    ?.filter(({ fact_id }) => primary?.fact_ids.includes(fact_id)) || [];
   const company = loading ? undefined : result?.company;
   const hasDebtNotes = catalog?.versions.some(({ version, reviewed_debt_notes }) =>
     version === result?.context.dataset_version && reviewed_debt_notes === true) ?? false;
@@ -232,14 +218,27 @@ export default function Explorer() {
     setLoading(true);
     retry((value) => value + 1);
   }
-  function change(update: Partial<Settings>) {
-    setLoading(true);
+  function selectSettings(update: Partial<Settings>) {
     setSettings((current) => ({
       ...(current || defaultSettings),
       cik: result?.company?.cik || (current || defaultSettings).cik,
       period: result?.analysis ? periodKey(result.analysis.period) : (current || defaultSettings).period,
       ...update,
     }));
+  }
+  function change(update: Partial<Settings>) {
+    setLoading(true);
+    setEvidenceFor(({ metric }) => ({ metric }));
+    selectSettings(update);
+  }
+  function selectChartMetric(metric: HistoryMetric) {
+    setSwitching(true);
+    setEvidenceFor({ metric });
+    selectSettings({ metric });
+  }
+  function showEvidence(metric: string, period?: string) {
+    setEvidenceFor({ metric, period });
+    document.getElementById("filing-evidence")?.scrollIntoView({ block: "nearest" });
   }
 
   return (
@@ -252,7 +251,7 @@ export default function Explorer() {
             <div><h1>Company Explorer</h1><p>{controls.section === "debt"
               ? "Annual debt disclosures from qualified SEC filings."
               : "Liquidity and cash flow from qualified SEC filings."}</p></div>
-            {result?.exportUrl && !loading && <Button asChild><a href={result.exportUrl}><Download size={16} /> Export CSV</a></Button>}
+            {result?.exportUrl && !loading && !switching && <Button asChild><a href={result.exportUrl}><Download size={16} /> Export CSV</a></Button>}
           </header>
 
           <div className="segmented explorer-sections" role="group" aria-label="Company Explorer section">
@@ -340,7 +339,7 @@ export default function Explorer() {
               {keyMetrics.map((name) => {
                 const metric = analysis.metrics.find((item) => item.metric === name);
                 return metric && <button type="button" className="panel metric-card" key={name}
-                  onClick={() => { setEvidenceMetric(name); document.getElementById("filing-evidence")?.scrollIntoView({ block: "nearest" }); }}>
+                  onClick={() => showEvidence(name)}>
                   <span>{labelFor(name)}</span>
                   <strong>{displayValue(metric.value, metric.unit, true)}</strong>
                   <small>{metric.status === "available" ? scopeLabels[metric.scope_key] ?? basisLabels[metric.reporting_basis] ?? metric.reporting_basis : statusLabel(metric.status)}</small>
@@ -348,22 +347,10 @@ export default function Explorer() {
               })}
             </div>
 
-            <section className="panel chart-panel" aria-labelledby="chart-heading">
-              <div className="panel-heading"><div><h2 id="chart-heading">Free cash flow history</h2>
-                <p>{durations.find(([value]) => value === analysis.duration)?.[1]} · USD millions</p></div>
-                <span className="chart-badge">{analysis.context.dataset_version}</span></div>
-              <FlowChart points={analysis.series} />
-              <details className="chart-details">
-                <summary>View chart data</summary>
-                <div className="table-wrap"><table><thead><tr><th scope="col">Fiscal period</th><th scope="col">End date</th>
-                  <th scope="col">Reporting scope</th><th scope="col">Free cash flow</th><th scope="col">Status</th></tr></thead>
-                  <tbody>{analysis.series.map((point) => <tr key={periodKey(point)} data-testid="chart-data-row">
-                    <th scope="row">{fiscalLabel(point.fiscal_year, point.quarter)}</th><td>{dateLabel(point.period_end)}</td>
-                    <td>{scopeLabels[point.scope_key] || point.scope_key}</td>
-                    <td data-value={point.value ?? ""}>{displayValue(point.value, "USD")}</td><td>{statusLabel(point.status)}</td>
-                  </tr>)}</tbody></table></div>
-              </details>
-            </section>
+            <MetricHistoryPanel analysis={analysis} metric={controls.metric} switching={switching}
+              periodType={durations.find(([value]) => value === analysis.duration)?.[1] || ""}
+              selected={evidencePoint && periodKey(evidencePoint)} onMetric={selectChartMetric}
+              onPoint={(period) => showEvidence(history?.metric || "free_cash_flow", period)} />
 
             <div className="details-grid">
               <section className="panel data-panel" aria-labelledby="metrics-heading">
@@ -371,16 +358,16 @@ export default function Explorer() {
                   <p>Select a metric to inspect its filing evidence.</p></div></div>
                 <div className="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
                   <tbody>{analysis.metrics.map((metric: Metric) => <tr key={metric.metric} data-testid="metric-row">
-                    <th scope="row"><button type="button" className="text-button" aria-pressed={evidenceMetric === metric.metric}
-                      onClick={() => setEvidenceMetric(metric.metric)}>{labelFor(metric.metric)}</button></th>
+                    <th scope="row"><button type="button" className="text-button" aria-pressed={!evidencePoint && evidenceFor.metric === metric.metric}
+                      onClick={() => setEvidenceFor({ metric: metric.metric })}>{labelFor(metric.metric)}</button></th>
                     <td data-value={metric.value ?? ""}>{displayValue(metric.value, metric.unit)}</td><td>{statusLabel(metric.status)}</td>
                   </tr>)}</tbody></table></div>
               </section>
               <section id="filing-evidence" className="panel data-panel sources" aria-labelledby="evidence-heading">
                 <div className="panel-heading"><div><h2 id="evidence-heading">Filing evidence</h2>
-                  <p>{labelFor(evidenceMetric)} · {analysis.context.dataset_version}</p></div><FileText size={19} /></div>
+                  <p aria-live="polite">{labelFor(evidenceFor.metric)} · {evidencePeriod && fiscalLabel(evidencePeriod.fiscal_year, evidencePeriod.quarter)} · {analysis.context.dataset_version}</p></div><FileText size={19} /></div>
                 <div className="evidence-body">
-                  {!evidence.length && <p>{statusLabel(primary?.status || quote?.status || "No filing evidence for this selection")}</p>}
+                  {!evidence.length && <p>{statusLabel(primary?.status || "No filing evidence for this selection")}</p>}
                   {evidence.map((fact) => <article key={fact.fact_id} className="fact">
                     <div><strong>{labelFor(fact.concept)}</strong><span>{displayValue(fact.value, fact.unit, true)}</span></div>
                     <p>Filed {dateLabel(fact.filed_on)} · period ends {dateLabel(fact.period_end)}</p>

@@ -78,6 +78,15 @@ h1,h2,p { margin: 0; }
 .chart-badge { padding: 4px 7px; background: #edf4f8; border-radius: 5px; font-size: .79rem; color: #395970; font-weight: 650; }
 .chart, .chart-empty { min-height: 260px; width: 100%; }
 .chart-empty { display: grid; place-items: center; padding: 18px; color: var(--muted); text-align: center; }
+.chart-heading { flex-wrap: wrap; }
+.chart-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; }
+.chart-tools .field { min-width: 210px; }
+.chart-tools .chart-badge { margin-bottom: 6px; }
+.chart-summary { padding: 0 19px 4px; color: var(--muted); font-size: .86rem; }
+.chart-tooltip { white-space: pre-line; font-size: .82rem; line-height: 1.5; }
+.chart-filings { min-width: 190px; }
+.chart-filings > * { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.chart-filings a { text-decoration: underline; }
 .chart-details { border-top: 1px solid #e8eef4; }
 .chart-details summary { color: #176958; font-size: .89rem; font-weight: 650; padding: 11px 19px; }
 .details-grid { margin-top: 17px; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -124,6 +133,8 @@ tbody tr:last-child > * { border-bottom: 0; }
   .issuer { flex-wrap: wrap; }
   .issuer-context { margin: 2px 0 0; flex-basis: 100%; }
   .panel-heading { padding-inline: 13px; }
+  .chart-summary { padding-inline: 13px; }
+  .chart-tools, .chart-tools .field { width: 100%; }
   .controls { padding: 13px; }
 }
 @media (max-width: 410px) {

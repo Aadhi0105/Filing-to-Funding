@@ -12,7 +12,7 @@ function metricRow(page: import("@playwright/test").Page, name: string) {
 test("shows the audited quarter and downloads the same chart and table data", async ({ page }) => {
   await page.goto(itw);
   await expect(metricRow(page, fcf).getByText("$631,000,000", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("fcf-chart").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("metric-chart").locator("canvas")).toBeVisible();
   await page.getByText("View chart data", { exact: true }).click();
   const last = page.getByTestId("chart-data-row").last();
   await expect(last).toContainText("FY2026 Q2");
