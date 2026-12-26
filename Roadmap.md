@@ -101,15 +101,16 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.3 · Build the chart and metric selection
 
-**Status: Pending, 26 December 2026.** The chart is built and passes its browser tests on the rebuilt test database described in 14A.2. The browser suite still needs to run on the prepared snapshots. The live API does not serve metric history yet.
+**Status: Complete, 26 December 2026.** [PR 38](https://github.com/Aadhi0105/Filing-to-Funding/pull/38) The page is live. The public site shows only free cash flow until the API that serves metric history is deployed.
 
 - **Result.** Company Explorer has one chart with a switch for the 12 audited metrics, starting on free cash flow. The chart, data table, filing evidence, and CSV use the same version, cutoff, and period. The metric stays in the shared link. No API, SQL, or published data changed. [How it works](docs/company_explorer.md#metric-history)
 - **Points and gaps.** Choosing a chart point or table row shows that period's filings. The chart states how many periods have a value and explains an empty chart. Lines break at withheld values, missing fiscal periods, and changes of reporting or debt basis.
-- **Browser tests.** All nine new tests passed. They cover metric switching, cutoff and version changes, chart, table and CSV agreement, one-point and empty charts, a late response, a release change, keyboard use, and a phone layout. Published data has no debt basis change or reported zero, so that test edits a real response.
-- **Existing tests.** Three of the four Explorer tests passed. The fourth needs `v0002` and `v0003`, which the test database lacks. Seven tests in other suites failed there, and the same seven failed on unchanged `main`. The typecheck and production build passed.
+- **Prepared snapshots.** On the owner's Mac, all 29 browser tests that ran have passed against the six local versions, including all nine new chart tests and all four Explorer tests. Another 15 were skipped because they need optional features. The first run had three failures. One chart test assumed Linux keyboard behavior and was corrected. Two filing assistant tests needed a build with that feature switched on. All three passed on the rerun. The owner ran these checks and shared the output.
+- **New browser tests.** The nine tests cover metric switching, cutoff and version changes, chart, table and CSV agreement, one-point and empty charts, a late response, a release change, keyboard use, and a phone layout. Published data has no debt basis change or reported zero, so that test edits a real response.
+- **Other checks.** The typecheck and production build passed. After the merge, the live page showed the free cash flow chart and data table for Illinois Tool Works and Dover with no errors.
 - **Before the API is deployed.** The page was also run against the API code from before 14A.2. It kept the free cash flow chart, hid the switch, and logged no errors.
 - **Limitations.** The page asks for metric history on every period load, which adds the cost measured in 14A.2. No published period is missing between two others, so that break was checked with sample data only.
-- **To finish.** Run the browser suite on the prepared snapshots. Public use needs an API deployment with owner approval.
+- **Follow-ups.** Deploy the API, with owner approval, then check the metric switch and measure its speed on the public site.
 
 **Deliverable.** One chart in Company Explorer, FCF initially selected, and a metric switch using the same evidence and export context.
 
