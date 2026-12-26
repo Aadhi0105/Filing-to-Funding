@@ -18,8 +18,11 @@ LOCAL = ROOT / ".local"
 BASE_VERSION = "v0006"
 BASE_SNAPSHOT_ID = "23f49f719df28a0c11c6570aed12bc060c28d8fd637734623325fa5f8cf9aef1"
 READER = "ftf_phase2_reader"
-BASE_CHECKS = ("treasury_history",)
-CHECKS = ("sec_statement_conflicts", "peer_expansion", "filing_revisions")
+BASE_CHECKS = ("treasury_history", "peer_expansion")
+CHECKS = ("sec_statement_conflicts", "filing_revisions")
+# The reviewed peer check pins the v0006 Treasury row total, including its 15 reviewed sample rows.
+PEER_CHECK = ROOT / "database/tests/peer_expansion.sql"
+PEER_TREASURY_ROWS = 5181
 FILES = ("check.json", "treasury.csv", "review.json", "candidate.dump")
 TABLES_SQL = """
 SELECT string_agg(format('SELECT %L || to_jsonb(t)::text FROM %I.%I AS t',
@@ -113,6 +116,20 @@ def verify_curves(tool, database, rates, published_end):
     return len(rows)
 
 
+def extended_peer_check(added_rows):
+    pinned = f"(SELECT count(*) FROM core.treasury_yield_observations) <> {PEER_TREASURY_ROWS}\n"
+    script = PEER_CHECK.read_text(encoding="utf-8")
+    if script.count(pinned) != 1:
+        raise ValueError("The peer check no longer pins the published Treasury row total")
+    return script.replace(pinned, pinned.replace(str(PEER_TREASURY_ROWS), str(PEER_TREASURY_ROWS + added_rows)))
+
+
+def run_candidate_checks(tool, database, rates):
+    preparation.run_checks(tool, database, CHECKS)
+    datasets.run(preparation.psql(tool, database), input=extended_peer_check(3 * len(rates)), text=True,
+                 stdout=subprocess.DEVNULL)
+
+
 def verify_reader(tool, database, last_day):
     if preparation.query(tool, database, f"SELECT 1 FROM pg_roles WHERE rolname = '{READER}'").strip() != b"1":
         raise ValueError("Prepare the local API reader before building a candidate")
@@ -150,7 +167,7 @@ def build_database(tool, archive, stage, document, rates, base_counts, published
         if schema(tool, database) != structure:
             raise ValueError("The candidate changed the published schema or calculations")
         verify_curves(tool, database, rates, published_end)
-        preparation.run_checks(tool, database, CHECKS)
+        run_candidate_checks(tool, database, rates)
         preparation.verify_database(tool, database, notes, counts)
         with (stage / "candidate.dump").open("wb") as handle:
             datasets.run(tool("pg_dump", "--format=custom", "--no-owner", "--no-privileges", database), stdout=handle)
@@ -159,7 +176,7 @@ def build_database(tool, archive, stage, document, rates, base_counts, published
         preparation.verify_database(tool, database, notes, counts)
         if contents(tool, database) != after or schema(tool, database) != structure:
             raise ValueError("The restored candidate differs from the one that was checked")
-        preparation.run_checks(tool, database, CHECKS)
+        run_candidate_checks(tool, database, rates)
         days = verify_curves(tool, database, rates, published_end)
         verify_reader(tool, database, max(rates))
     return counts, days
@@ -190,7 +207,8 @@ def prepare(evidence_path, sources, catalog, output, *, treasury_archive=None, t
         "base_version": BASE_VERSION, "base_snapshot_id": BASE_SNAPSHOT_ID,
         "check_sha256": datasets.file_digest(evidence_path), "treasury_source_sha256": source["sha256"],
         "methodology": {path.relative_to(ROOT).as_posix(): datasets.file_digest(path) for path in (
-            Path(__file__), Path(coverage_backlog.__file__), ROOT / "database/load_treasury_history.sql")},
+            Path(__file__), Path(coverage_backlog.__file__), ROOT / "database/load_treasury_history.sql",
+            PEER_CHECK)},
     }
     if output.exists():
         packet = verify_packet(output)
@@ -212,7 +230,7 @@ def prepare(evidence_path, sources, catalog, output, *, treasury_archive=None, t
             "proposed_treasury_window": [window_start.isoformat(), max(rates).isoformat()],
             "treasury_dates_added": len(rates), "curve_days_checked": days,
             "published_rows_unchanged": True, "fresh_restore_verified": True, "read_only_access_verified": True,
-            "validation_checks": [*BASE_CHECKS, *CHECKS],
+            "validation_checks": [*BASE_CHECKS, *CHECKS, "peer_expansion_extended"],
             "files": {name: preparation.describe_file(stage / name) for name in FILES},
         }
         packet = {"candidate_id": datasets.digest(evidence), "evidence": evidence}

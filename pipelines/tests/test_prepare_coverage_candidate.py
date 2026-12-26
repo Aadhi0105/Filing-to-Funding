@@ -56,6 +56,13 @@ class CoverageCandidateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the reviewed"):
             candidate.verify_additions(before, before + added + Counter(["core.reported_facts\t{3}"]), rates)
 
+    def test_peer_check_changes_only_the_treasury_total(self):
+        original = candidate.PEER_CHECK.read_text().splitlines()
+        extended = candidate.extended_peer_check(72).splitlines()
+        changed = [(old.strip(), new.strip()) for old, new in zip(original, extended, strict=True) if old != new]
+        self.assertEqual(changed, [("OR (SELECT count(*) FROM core.treasury_yield_observations) <> 5181",
+                                    "OR (SELECT count(*) FROM core.treasury_yield_observations) <> 5253")])
+
 
 if __name__ == "__main__":
     unittest.main()
