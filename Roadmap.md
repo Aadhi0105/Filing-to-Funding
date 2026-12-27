@@ -174,6 +174,14 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.3 · Publish changed data with recovery
 
+**Status: Pending, 27 December 2026.** Built and proven on a controlled release in the cloud session. The rehearsal with the real 14B.1 candidate on the owner's computer is still outstanding. Nothing was published, so the public site still shows 19 November 2026 for filings and Treasury.
+
+- **What changed.** A candidate builder that extends the active version, a named review, conditional publication for the local and hosted catalogs, a release log that links each change to the previous version and its coverage record, and reviewed dismissal of irrelevant notices. [Process, evidence, and limits](docs/update_release.md)
+- **Gate evidence so far.** One continuous drill covers a positive Treasury update, a late value-changing amendment, failed candidates, a repeated request, and a rollback with the old archives intact. It records the API response at each boundary. The amendment is a controlled fixture. The pipeline suite ran 111 tests with 2 skipped, and the API suite ran 83 with 29 skipped because they need the full local release.
+- **Outstanding.** Run `bash infrastructure/rehearse_update.sh` on the owner's computer. It uses a private copy of the catalog.
+- **Limits.** The drill used PostgreSQL 16, while the hosted database uses 17. The SEC filing download is untested. New AOS, IEX, and LECO filings need reviewed samples first. A revised yield for a published Treasury day stays held.
+- **Separate approvals.** Publishing the candidate, the hosted migrations, and a rebuilt recovery image.
+
 **Deliverable.** A reviewable path from archived evidence through a validated candidate to an approved activation, with hold and rollback behavior.
 
 - For relevant filings or amendments, stage compatible facts with scope, sign, periods, and units. Reuse the current candidate validation, selection and source-link rules. An amendment changes only supported facts when it becomes eligible. Keep original evidence replayable. Use a lookback or exception process for late or corrected disclosures. Document what happens if evidence contradicts an earlier quiet-day claim. Record and correct the claim rather than concealing a coverage regression.
