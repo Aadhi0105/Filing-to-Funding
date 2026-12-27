@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,7 @@ from pipelines.rehearse_update import DATED, differences, responses
 FOLDER = datasets.ROOT / ".local/update-release"
 update.FOLDER, update.PASSWORDS, update.CERTIFICATE = FOLDER, FOLDER / "pgpass", FOLDER / "ca.pem"
 update.LOGIN, update.DRILL, update.DAYS = "ftf_update_release", joint.DRILL, 3
-RECOVERY_JOB, BASE, NEW = "filing-to-funding-recovery", "v0006", "v0007"
+RECOVERY_JOBS, BASE, NEW = "filing-to-funding-recovery", "v0006", "v0007"
 BACKUP, RECOVERED = FOLDER / "backup", FOLDER / "recovered.json"
 
 
@@ -118,25 +119,52 @@ def save_backup(record):
     return f"backups/{record['version']}-{checksum[:16]}", len(catalog["versions"])
 
 
+def recovery_job(bucket):
+    """Find the one job that restores backups from this archive. Its name ends with the release it was made for."""
+    found = {}
+    for job in json.loads(joint.gcloud("run", "jobs", "list", *joint.RUN, "--format=json").stdout or "[]"):
+        name, task = job["metadata"]["name"], job["spec"]["template"]["spec"]["template"]["spec"]
+        env = {item["name"]: item.get("value") for item in task["containers"][0].get("env", ())}
+        if name.startswith(RECOVERY_JOBS):
+            print(f"  Found {name}: {env.get('FILING_BACKUP_PREFIX')}, identity {task.get('serviceAccountName', 'default').split('@')[0]}")
+            if env.get("FILING_ARCHIVE_BUCKET") == bucket and env.get("FILING_BACKUP_PREFIX"):
+                found[name] = task["containers"][0]["image"], env["FILING_BACKUP_PREFIX"], task.get("serviceAccountName")
+    if len(found) != 1:
+        joint.stop(f"Expected one recovery job for this archive and found {len(found)}. Nothing was changed.")
+    return next((name, *values) for name, values in found.items())
+
+
+def require_archive_access(bucket, identity, prefix):
+    """Stop before any change if the recovery identity cannot read the new backup folder."""
+    policy = json.loads(joint.gcloud("storage", "buckets", "get-iam-policy", f"gs://{bucket}", *joint.HERE, "--format=json").stdout)
+    rules = [(binding["role"], binding.get("condition", {}).get("expression", "")) for binding in policy.get("bindings", ())
+             if f"serviceAccount:{identity}" in binding["members"]]
+    target = f"projects/_/buckets/{bucket}/objects/{prefix}/"
+    for role, expression in rules:
+        scope = re.fullmatch(r"""resource\.name\.startsWith\(['"]([^'"]+)['"]\)""", expression.strip())
+        if role.startswith("roles/storage.object") and (not expression or (scope and target.startswith(scope[1]))):
+            return
+    for role, expression in rules:
+        print(f"  Access: {role} {expression.replace(bucket, '(archive)') or 'without a condition'}")
+    joint.stop(f"The recovery identity cannot read {prefix}. Nothing was changed.")
+
+
 def recovery_stage():
     base, record, _, _ = local_release()
     require_base(live_catalog(), base)
     bucket = joint.source_settings()["bucket"]
-    job = json.loads(joint.gcloud("run", "jobs", "describe", RECOVERY_JOB, *joint.RUN, "--format=json").stdout)
-    container = job["spec"]["template"]["spec"]["template"]["spec"]["containers"][0]
-    settings = {item["name"]: item.get("value") for item in container["env"]}
-    if settings.get("FILING_ARCHIVE_BUCKET") != bucket or not settings.get("FILING_BACKUP_PREFIX"):
-        joint.stop(f"{RECOVERY_JOB} is not set up as expected. Nothing was changed.")
+    name, image, old_prefix, identity = recovery_job(bucket)
     prefix, count = save_backup(record)
+    require_archive_access(bucket, identity, prefix)
     print(f"Saving {count} versions to the private archive under {prefix}")
     joint.gcloud("storage", "cp", "--recursive", "--no-clobber", *map(str, sorted(BACKUP.iterdir())), f"gs://{bucket}/{prefix}/")
     digest = joint.build("recovery-joint", "recovery.Dockerfile")
-    if (container["image"], settings["FILING_BACKUP_PREFIX"]) != (digest, prefix):
-        print(f"  The recovery job used {settings['FILING_BACKUP_PREFIX']} and {container['image']}")
-        joint.gcloud("run", "jobs", "update", RECOVERY_JOB, *joint.RUN, "--image", digest,
+    if (image, old_prefix) != (digest, prefix):
+        print(f"  The recovery job used {old_prefix} and {image}")
+        joint.gcloud("run", "jobs", "update", name, *joint.RUN, "--image", digest,
                      "--update-env-vars", f"FILING_BACKUP_PREFIX={prefix}")
     print("Restoring it from the archive in a separate temporary database")
-    passed, event, seconds = joint.execute(RECOVERY_JOB)
+    passed, event, seconds = joint.execute(name)
     joint.expect("the backup restores", passed and event["event"] == "hosted_recovery_completed", event)
     if not joint.problems:
         datasets.write_json(RECOVERED, {"snapshot_id": record["snapshot_id"], "prefix": prefix})
