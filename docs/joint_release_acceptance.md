@@ -63,7 +63,7 @@ Each hosted step needs the owner's approval.
 5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal).
 6. **Final checks. Passed, 27 December 2026, with the owner's approval.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Results and limits](#final-hosted-checks)
 7. **Protected preview.** On 27 December 2026 the owner moved the private rehearsal service from `g14a-history` to `g14-joint`, so Vercel previews show v0007 with daily coverage and the Japan chart. Production is a separate service and did not change. The owner confirmed the Japan charts and the research pages. [Findings](#preview-review)
-8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
+8. **Signoff.** Speed, job time, database size, and cost passed on 27 December 2026. [Measurements](#speed-and-cost). The owner's activation decision is outstanding.
 
 ## Private API and coverage job
 
@@ -177,16 +177,36 @@ The research script adds a private API version, `g14-review`, with no traffic. I
 
 The full browser check then passed on the owner's computer: 42 passed and 7 were skipped, including the public research test that the cloud session's data could not support.
 
-## Cost before measurement
+## Speed and cost
 
-| Item | Estimate |
-| --- | --- |
-| One coverage job a day (measured at 10 to 14 seconds a run) | About US$0.05 a month before included usage, scaled from the [heartbeat estimate](hosting_and_budget.md#monthly-cost-model) at a one-minute minimum per run |
-| One more retained release | About 11 MB of database storage, from the average of four local releases. The free plan allows 500 MB |
-| API | No new always-on capacity |
+The owner ran the read-only [measuring script](../infrastructure/measure_joint_cost.py) on 27 December 2026. Both APIs read v0006, one request at a time, with 20 timed requests per page after three warm-ups.
 
-These are projections. On 27 December 2026 the hosted databases used an estimated 85 MB. The size of the four older versions was not readable and is assumed. The limit stays US$5 a month.
+| Request | Public API, median and p95 | New API, median and p95 |
+| --- | --- | --- |
+| Company page | 0.48 s, 0.62 s | 0.48 s, 0.59 s |
+| Overview | 0.76 s, 0.91 s | 0.74 s, 1.00 s |
+| Yield curve | 0.29 s, 0.51 s | 0.29 s, 0.45 s |
 
-**Measured on 27 December 2026.** All hosted databases use 98 MB of the 500 MB allowance, with v0007 at 14.2 MB. Speed, job time, and Google Cloud usage come from the read-only [measuring script](../infrastructure/measure_joint_cost.py), which has not run yet. Its list prices were read from Google's pages for [Cloud Run](https://cloud.google.com/run/pricing), [Artifact Registry](https://cloud.google.com/artifact-registry/pricing), [Secret Manager](https://cloud.google.com/secret-manager/pricing), and [Cloud Scheduler](https://cloud.google.com/scheduler/pricing). Storage uses a rounded-up US$0.023 per GiB. The billed amount and credits come from the billing report.
+All are under the two-second target. The Overview p95 is 0.09 s higher and its median is slightly lower. Twenty requests cannot show whether that is more than normal variation.
+
+| Item | Use in the last 30 days | Monthly estimate after release |
+| --- | --- | --- |
+| Three API services | 5,108 requests, 1,709 s billed | US$0.05 |
+| Hourly watchdog | 720 runs, median 14 s | US$0.85 |
+| Daily source check | 36 runs, median 20 s, longest 38 s | US$0.04 |
+| Daily coverage job, new | 8 rehearsal runs, median 11 s, longest 14 s | US$0.04 |
+| Container images | 0.39 GiB | US$0.04 |
+| Stored files and backups | 13 MB | Under US$0.01 |
+| Passwords and certificates | 12 stored versions | US$0.72 |
+| Schedules | 2, plus 1 to add | US$0.30 |
+| **Total at list price** | | **US$2.02 of US$5** |
+
+- **After included usage: about US$0.40 a month.** This is an estimate for the current traffic. It covers stored password versions beyond the six that are free. The other rows fit inside Google's monthly allowances, which are shared across the billing account.
+- **Billing report.** 1–27 December shows ₹77.98 of usage, ₹77.98 of savings, and ₹0.00 to pay. The welcome credit stands at ₹28,568 of ₹28,569.
+- **Database.** All hosted databases use 98 MB of the 500 MB allowance. v0007 uses 14.2 MB.
+- **Not measured.** Supabase data transfer. The API and jobs sent 95 MB in total over 30 days. Supabase's own figure is on its Usage page.
+- **Prices.** Read on 27 December 2026 from Google's pages for [Cloud Run](https://cloud.google.com/run/pricing), [Artifact Registry](https://cloud.google.com/artifact-registry/pricing), [Secret Manager](https://cloud.google.com/secret-manager/pricing), and [Cloud Scheduler](https://cloud.google.com/scheduler/pricing). Storage uses a rounded-up US$0.023 per GiB.
+
+**The Google Cloud free trial ends on 22 February 2027.** Google then stops the API and every job unless the billing account is upgraded first, so the public site would lose its data. Resources can be recovered for 30 days by upgrading, and are deleted after that. Google says the remaining credit is kept after an upgrade until it expires. [Google's trial rules](https://cloud.google.com/signup-faqs). The API, source check, and watchdog logins expire on 21 February 2027 UTC, and their [rotation](security_and_access.md) starts by 23 January.
 
 To pause daily coverage, turn off `FILING_COVERAGE_LOG` and stop the coverage job. The published cutoff returns and no record is deleted. The rehearsal proved this on 27 December 2026.
