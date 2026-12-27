@@ -117,7 +117,10 @@ BEGIN
     IF (previous->>'version', previous->>'snapshot_id') IS DISTINCT FROM (p_expected_version, p_expected_snapshot_id) THEN
         RAISE EXCEPTION 'The serving release changed. Expected %, found %', p_expected_version, previous->>'version';
     END IF;
-    IF p_entry->>'version' IS DISTINCT FROM 'v' || lpad((jsonb_array_length(release->'versions') + 1)::text, 4, '0')
+    -- Numbers come from the reviewed local catalog. A local version that was never hosted leaves a gap here.
+    IF COALESCE(p_entry->>'version', '') !~ '^v[0-9]{4,8}$' OR EXISTS (
+            SELECT FROM jsonb_array_elements(release->'versions') AS entry
+            WHERE substr(entry->>'version', 2)::int >= substr(p_entry->>'version', 2)::int)
         OR COALESCE(p_entry->>'snapshot_id', '') !~ '^[a-f0-9]{64}$'
         OR COALESCE(p_details->>'methodology_sha256', '') !~ '^[a-f0-9]{64}$' THEN
         RAISE EXCEPTION 'The new release does not follow the published history';

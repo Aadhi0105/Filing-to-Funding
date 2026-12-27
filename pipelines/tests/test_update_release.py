@@ -537,7 +537,7 @@ class UpdateDrillTest(unittest.TestCase):
                 hosted_release.publish(connection, SCHEMA, expected, record | (changes or {}), details | (detail_changes or {}), reason)
 
         for message, arguments in {
-            "published history": [{"version": "v0005"}], "disagree on row_counts": [{"row_counts": {}}],
+            "published history": [{"version": "v0000"}], "disagree on row_counts": [{"row_counts": {}}],
             "backwards": [{"sec_filing_cutoff": "2026-11-18"}, {"sec_filing_cutoff": "2026-11-18"}],
             "different entry": [{"version": "v0001"}],
             "missing or closed": [{"snapshot_id": "9" * 64}, {"snapshot_id": "9" * 64}],
@@ -546,6 +546,14 @@ class UpdateDrillTest(unittest.TestCase):
                 attempt(*arguments)
         with self.assertRaises(psycopg.errors.CheckViolation):
             attempt(reason=" ")
+        # The hosted catalog skips local versions that were never hosted, as it does for v0005.
+        skipped = f"ftf_api_v0007_{record['snapshot_id'][:12]}"
+        self.addCleanup(self.run_sql, "postgres", f"DROP DATABASE IF EXISTS {skipped}")
+        self.run_sql("postgres", f"CREATE DATABASE {skipped}")
+        with psycopg.connect(SERVER, dbname=self.main_database) as connection:
+            result = hosted_release.publish(connection, SCHEMA, expected, record | {"version": "v0007"}, details, "Drill")
+            self.assertEqual((result["outcome"], result["version"]), ("published", "v0007"))
+            connection.rollback()
         # Readers must not lose verified days without a separate decision.
         self.run_sql(self.main_database, f"UPDATE {SCHEMA}.state SET catalog = %s", [Jsonb(before[0])])
         document = copy.deepcopy(self.evidence.source.rows)
