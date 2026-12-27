@@ -168,7 +168,7 @@ The owner's first look, on 27 December 2026, confirmed v0007 and the three dates
 | --- | --- | --- |
 | Research Tools and Research Briefs rejected every request | Their two requests left out the browser's sign-in cookies, so the protected preview refused them. The public site has no sign-in, so it works there | Fixed on the branch. A local copy of the sign-in wall showed the same messages with the old code and results with the new code |
 | A brief with a fiscal year and no quarter gave an unclear message | The API needs both. The public site gives the same message | The form now says to choose a quarter or clear the year |
-| The Japan page is missing | The two Japan settings exist for production and two older preview branches only | Needs the owner's approval to add them for this branch's preview |
+| The Japan page is missing | The two Japan settings exist for production and two older preview branches only | Added on 27 December 2026 with the owner's approval, for this branch's preview only |
 
 The new browser test, the Japan chart tests, and the type check pass. One public research test cannot pass in the cloud session because its data copy lacks some 2024 filings. It needs a run on the owner's computer.
 
