@@ -11,7 +11,7 @@ Filing-to-Funding is a live financial research platform for ten U.S. industrial 
 Next.js, TypeScript, Python, FastAPI, PostgreSQL, Vercel, and Google Cloud Run
 
 - Built and deployed a full-stack SEC filing research platform covering ten U.S. industrial companies, 268 filings, and 2,192 qualified statement observations.
-- Implemented historical filing cutoffs, accession-linked financial calculations, and replay of five published datasets with their original methodology.
+- Implemented historical filing cutoffs, accession-linked financial calculations, and replay of six published datasets with their original methodology.
 - Verified snapshot restoration and rollback. Measured a slowest warm endpoint p95 of 0.85 seconds in a 120-request, low-load production benchmark.
 
 ## Evidence for interviews

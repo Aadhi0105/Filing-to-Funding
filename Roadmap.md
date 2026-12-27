@@ -126,13 +126,13 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.4 · Verify, then release with 14B.4
 
-**Status: Pending, 27 December 2026.** The Japan history chart is built and checked in the cloud session. Nothing is deployed.
+**Status: Complete, 27 December 2026. Live.** The Japan history chart is public, and the website and API changes are released.
 
 - **What changed.** Six annual Japan measures on the existing chart, from one new read-only API route. The two reviewed years have no common cutoff, so the chart gives each year its own reviewed-through date and does not join them. [Rules and evidence](docs/joint_release_acceptance.md)
 - **Checked.** 94 existing Japan responses are unchanged, and the page works without the new API. The API suite ran 84 tests with 29 skipped because they need the full local release. Eight browser tests could not pass on the partial cloud data and also fail on the previous `main`.
 - **Full browser check on the owner's computer.** Passed in two runs on 27 December 2026. The first run failed two tests and skipped the debt, refinancing, and public research tests because the check had left those features off. All nine passed once it turned them on.
 - **Protected preview.** The owner confirmed the Japan charts and research pages on 27 December 2026. The full browser check passed again, with 42 passed and 7 skipped.
-- **Outstanding.** The production API release and the joint activation decision.
+- **Live.** Website through [pull request 46](https://github.com/Aadhi0105/Filing-to-Funding/pull/46), merge `baa4749`. API version `g14-joint`, with the owner's approval. Existing and research responses matched the previous version, and the public pages passed a browser check. [Release steps](docs/joint_release_acceptance.md#going-live)
 
 **Deliverable.** Verification matrix and a release candidate exercising both market experiences with their existing qualified history.
 
@@ -202,17 +202,20 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.4 · Joint hosted acceptance and cost review
 
-**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. The private rehearsal catalog is ready on the hosted database. Nothing readers see has changed.
+**Status: Pending the first scheduled coverage run, 27 December 2026.** Everything else is live with the owner's approval. The public site serves v0007, with filings verified through 26 December and Treasury rates through 24 December 2026.
 
 - **Checked.** Holiday, weekend, part-checked day, failed and missed checks, a late amendment, publication, and rollback, with the page message recorded for each. [Scenario table](docs/joint_release_acceptance.md#daily-data-scenarios)
 - **Rehearsal catalog.** Refreshed and extended on 27 December 2026 with the owner's approval. The live catalog was unchanged. [Steps 1 and 2](docs/joint_release_acceptance.md#remaining-steps)
 - **Private API.** Added to the rehearsal service with no traffic on 27 December 2026. Existing responses and speed match the current version. [Step 4](docs/joint_release_acceptance.md#remaining-steps)
 - **Hosted coverage.** Six runs passed on the rehearsal catalog on 27 December 2026. They covered a first record, a repeat, a failed check, a refusal, and recovery. [Results](docs/joint_release_acceptance.md#hosted-coverage-results)
-- **Hosted release rehearsal.** v0007 was published, repeated, rolled back, and restored on the rehearsal catalog on 27 December 2026 with a placeholder review. Only the funding curve changed. It is not approved for publication. [Results](docs/joint_release_acceptance.md#hosted-v0007-rehearsal)
+- **Hosted release rehearsal.** v0007 was published, repeated, rolled back, and restored on the rehearsal catalog on 27 December 2026 with a placeholder review. Only the funding curve changed. [Results](docs/joint_release_acceptance.md#hosted-v0007-rehearsal)
 - **Final hosted checks.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access passed on 27 December 2026. Alerts had no receiver. They now have a subscription that does not expire, and failed and missed checks also go to the owner's email. [Results](docs/joint_release_acceptance.md#final-hosted-checks)
 - **Speed and cost.** Measured on 27 December 2026. Speed is close to the public API's, and the estimate is US$2.02 a month at list price against the US$5 limit. [Measurements](docs/joint_release_acceptance.md#speed-and-cost)
 - **Deadline.** The Google Cloud free trial ends on 22 February 2027. The API and jobs stop then unless the owner upgrades the billing account.
-- **Outstanding.** The activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
+- **Live release.** On 27 December 2026 the owner reviewed the candidate and approved publication. Only the funding rates changed, the v0006 archive is unchanged, and a cloud backup of v0006 and v0007 restored in 17 s. [Release record](docs/joint_release_acceptance.md#going-live)
+- **Daily coverage.** `filing-to-funding-coverage` runs at 19:30 New York after the 19:15 source check. A failure or a filing that needs review alerts the owner by email, and that alert was tested. The job's login expires on 27 March 2027.
+- **Not rechecked at release.** The private analyst pilot. Alert dispatch stayed off.
+- **Outstanding.** The first scheduled run on 27 December. Then remove the rehearsal database, logins, job, and secret, with approval.
 
 **Deliverable.** A protected-preview signoff and an activation decision for the owner.
 
