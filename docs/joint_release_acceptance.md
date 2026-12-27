@@ -1,6 +1,6 @@
 # Joint acceptance for metric history and daily data
 
-Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The full browser run on the owner's computer and every hosted step are outstanding. Nothing was deployed and no data was published.
+Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. Every hosted step is outstanding. Nothing was deployed and no data was published.
 
 ## Japan history chart
 
@@ -27,9 +27,11 @@ Extending the March 2025 review to a later date needs a separate source check. T
 | API suite | 84 run, 29 skipped because they need the full local release |
 | Browser tests on a production build | Japan, metric history, coverage, and Explorer tests passed where the data was available |
 
-Eight browser tests failed because the cloud copy lacks Treasury rows, some filings, and versions v0003 and v0005. The same eight failed on the unchanged `main` build. They need the full run below.
+Eight browser tests failed because the cloud copy lacks Treasury rows, some filings, and versions v0003 and v0005. The same eight failed on the unchanged `main` build. They passed in the full runs below.
 
-**First full run on the owner's computer, 27 December 2026.** 32 passed, 2 failed, and 14 were skipped. All the Japan, metric history, coverage, peer, funding export, and Explorer tests that ran passed. The two failures were filing assistant tests. The check had not turned on that feature, which is off in production. The debt, refinancing, and public research tests were among those skipped. The check now turns all of these on, and they still have to pass.
+**First full run on the owner's computer, 27 December 2026.** 32 passed, 2 failed, and 14 were skipped. All the Japan, metric history, coverage, peer, funding export, and Explorer tests that ran passed. The two failures were filing assistant tests. The check had not turned on that feature, which is off in production. The debt, refinancing, and public research tests were among those skipped. The check now turns all of these on.
+
+**Second run, same day.** The filing assistant, debt, refinancing, and public research tests all passed, 9 of 9. Every browser test that applies to this release has now passed on the full data. The tests still skipped cover the private analyst workspace and its local research tools, or a build with the Japan pages turned off.
 
 ## Daily data scenarios
 
@@ -54,7 +56,7 @@ The "awaiting review" message covers newer Treasury days in this setup. The Trea
 
 Each hosted step needs the owner's approval.
 
-1. **Full browser run.** `bash infrastructure/check_web.sh` on the owner's computer.
+1. **Hosted facts.** Run the read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) to confirm owners, permissions, versions, role expiry, and database size.
 2. **Rehearsal catalog.** Refresh `ftf_release_drill` from the live catalog and add the coverage and release tables to it. The live catalog is not changed.
 3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
 4. **Private API.** Build one image and add it to `ftf-api-rehearsal` with no traffic, reading the rehearsal catalog with coverage turned on.

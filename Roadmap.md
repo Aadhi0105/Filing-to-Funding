@@ -130,8 +130,8 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 - **What changed.** Six annual Japan measures on the existing chart, from one new read-only API route. The two reviewed years have no common cutoff, so the chart gives each year its own reviewed-through date and does not join them. [Rules and evidence](docs/joint_release_acceptance.md)
 - **Checked.** 94 existing Japan responses are unchanged, and the page works without the new API. The API suite ran 84 tests with 29 skipped because they need the full local release. Eight browser tests could not pass on the partial cloud data and also fail on the previous `main`.
-- **First full run on the owner's computer.** 32 passed, 2 failed, 14 skipped. The failures came from an optional feature the check had left off. The debt, refinancing, and public research tests were skipped and are now turned on.
-- **Outstanding.** The remaining browser tests on the owner's computer, then the API release, protected preview, and joint signoff.
+- **Full browser check on the owner's computer.** Passed in two runs on 27 December 2026. The first run failed two tests and skipped the debt, refinancing, and public research tests because the check had left those features off. All nine passed once it turned them on.
+- **Outstanding.** The the API release, protected preview, and joint signoff.
 
 **Deliverable.** Verification matrix and a release candidate exercising both market experiences with their existing qualified history.
 
