@@ -21,10 +21,9 @@ def run(schema):
         evidence = archive.download(f"sources/checks/{run_id}.json")
         with TemporaryDirectory(prefix="ftf-coverage-") as folder:
             document = json.loads(evidence)
-            for kind, extension in (("sec", "json"), ("treasury", "csv")):
-                for capture in document[kind]:
-                    content = archive.download(f"sources/{capture['sha256']}.{extension}")
-                    (Path(folder) / f"{capture['sha256']}.{extension}").write_bytes(content)
+            for capture in document["sec"]:
+                content = archive.download(f"sources/{capture['sha256']}.json")
+                (Path(folder) / f"{capture['sha256']}.json").write_bytes(content)
             # Reread the state in the writing transaction. A newer check makes this evidence stale.
             with connect("FILING_COVERAGE_DB", r"ftf_coverage_runner_[ab]") as connection:
                 connection.execute("SET LOCAL statement_timeout = '8s'")
@@ -35,7 +34,8 @@ def run(schema):
     except Exception as error:
         refresh_dataset.emit("coverage_failed", "ERROR", run_id=run_id, error_type=type(error).__name__)
         raise RuntimeError("Filing coverage was not recorded") from None
-    needs_review = result["outcome"] in ("held", "corrected") or bool(result["findings"])
+    waiting = [row for row in result["findings"] if row.get("finding") != "dismissed_notice"]
+    needs_review = result["outcome"] in ("held", "corrected") or bool(waiting)
     refresh_dataset.emit("coverage_recorded", "WARNING" if needs_review else "INFO", **result)
     # The heartbeat only proves that checks run. This alerts when they run but coverage stays behind.
     today = refresh_dataset.now().astimezone(refresh_dataset.EASTERN).date()

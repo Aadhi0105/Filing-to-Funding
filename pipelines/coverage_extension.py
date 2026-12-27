@@ -30,6 +30,14 @@ def read_state(connection, schema):
     return catalog, source or {}, history
 
 
+def read_exceptions(connection, schema):
+    rows = connection.execute(sql.SQL(
+        "SELECT accession, cik, form_type, filed_on, decision FROM {} ORDER BY sequence"
+    ).format(sql.Identifier(schema, "coverage_exceptions"))).fetchall()
+    names = ("accession", "cik", "form_type", "filed_on", "decision")
+    return [dict(zip(names, (value.isoformat() if isinstance(value, date) else value for value in row))) for row in rows]
+
+
 def require_same_run(evidence, source):
     opened, closed = (datetime.fromisoformat(source[key]) for key in ("started_at", "finished_at"))
     captures = [*evidence["sec"], *evidence["treasury"]]
@@ -37,7 +45,7 @@ def require_same_run(evidence, source):
         raise ValueError("The archived evidence was not captured by this check run")
 
 
-def decide(evidence, archive, entry, history):
+def decide(evidence, archive, entry, history, exceptions=()):
     """Return the outcome, the verified day, and the findings that explain it."""
     cutoff = date.fromisoformat(entry["sec_filing_cutoff"])
     current = history[-1][1] if history else cutoff
@@ -45,11 +53,12 @@ def decide(evidence, archive, entry, history):
     if evidence["reviewed_version"] != entry["version"] or entry["row_counts"]["issuers"] != len(issuers):
         raise ValueError("The source check was made for a different release or roster")
     # Always compare from the original cutoff, so a late arrival inside an earlier interval is found.
-    found, summary = coverage_backlog.backlog(
-        evidence, archive, cutoff, date.fromisoformat(entry["treasury_window"][1]),
+    # Treasury is reviewed separately, so a Treasury problem cannot hold or advance filing coverage.
+    found, summary = coverage_backlog.filing_backlog(
+        evidence, archive, cutoff, entry.get("added_filings", ()), exceptions,
     )
     findings = [{key: row[key] for key in FINDING_FIELDS} for row in found]
-    seen = {row["accession"] for row in findings}
+    seen = {row["accession"] for row in findings} | coverage_backlog.dismissed_notices(exceptions).keys()
     for _, _, earlier in history:
         for row in earlier:
             if row["finding"] in DATED_FINDINGS and row["accession"] not in seen:
@@ -59,12 +68,13 @@ def decide(evidence, archive, entry, history):
              for row in findings if row["finding"] in DATED_FINDINGS]
     if dated and min(dated) < current:
         return "corrected", max(min(dated), cutoff), findings
-    if any(row["finding"] not in DATED_FINDINGS for row in findings):
+    waiting = [row for row in findings if row["finding"] != "dismissed_notice"]
+    if any(row["finding"] not in DATED_FINDINGS for row in waiting):
         return "held", current, findings
     verified = date.fromisoformat(summary["verified_through"])
     if verified > current:
         return "extended", verified, findings
-    return ("held" if findings else "unchanged"), current, findings
+    return ("held" if waiting else "unchanged"), current, findings
 
 
 def record(connection, schema, evidence_bytes, archive):
@@ -82,7 +92,7 @@ def record(connection, schema, evidence_bytes, archive):
     previous = history[-1][1] if history else date.fromisoformat(entry["sec_filing_cutoff"])
     evidence = json.loads(evidence_bytes)
     require_same_run(evidence, source)
-    outcome, verified, findings = decide(evidence, archive, entry, history)
+    outcome, verified, findings = decide(evidence, archive, entry, history, read_exceptions(connection, schema))
     (sequence,) = connection.execute(
         sql.SQL("SELECT {}(%s, %s, %s, %s, %s, %s, %s, %s, %s)").format(sql.Identifier(schema, "record_coverage")),
         [entry["version"], entry["snapshot_id"], run_id, outcome, previous, verified,

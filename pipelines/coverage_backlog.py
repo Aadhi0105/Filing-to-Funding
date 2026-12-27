@@ -19,11 +19,12 @@ INVENTORIES = (ROOT / "docs/sec_filing_inventory.csv", expand_cohort.INVENTORY, 
 DAY_BUFFER = timedelta(hours=6)
 RELATED_FORMS = re.compile(r"10-[KQ]T(/A)?|NT 10-[KQ](/A)?")
 NON_RELIANCE = "4.02"
+DISMISSIBLE_FORMS = re.compile(r"8-K(/A)?|NT 10-[KQ](/A)?")
 COLUMNS = ("ticker", "cik", "finding", "form_type", "accession", "report_end", "filed_on", "accepted_at_utc",
            "filing_url", "source_sha256", "source_retrieved_at")
 
 
-def reviewed_filings():
+def reviewed_filings(added=()):
     filings = defaultdict(dict)
     released = {issuer[0] for issuer in ISSUERS}
     for path in INVENTORIES:
@@ -33,7 +34,20 @@ def reviewed_filings():
                     filings[row["cik"]][row["accession"]] = {
                         key: row[key] for key in ("form_type", "report_end", "filed_on", "accepted_at_utc", "filing_url")
                     }
+    # Filings published by a later update are listed in its catalog record.
+    for row in added:
+        filings[row["cik"]][row["accession"]] = {key: value for key, value in row.items() if key not in ("cik", "accession")}
     return filings
+
+
+def dismissed_notices(exceptions):
+    """Keep the latest decision for each notice. A report, amendment, or transition report cannot be dismissed."""
+    decisions = {}
+    for row in exceptions:
+        if row["decision"] not in ("dismissed", "reinstated") or not DISMISSIBLE_FORMS.fullmatch(row["form_type"]):
+            raise ValueError("Only a reviewed notice can be dismissed")
+        decisions[row["accession"]] = row
+    return {accession: row for accession, row in decisions.items() if row["decision"] == "dismissed"}
 
 
 def payload(source, archive, extension):
@@ -73,7 +87,7 @@ def submissions(cik, document, cutoff):
     return rows
 
 
-def issuer_backlog(issuer, source, document, reviewed, cutoff):
+def issuer_backlog(issuer, source, document, reviewed, cutoff, dismissed):
     cik, ticker = issuer[:2]
     observed = submissions(cik, document, cutoff)
     # Older filings sit in separate SEC history files, which the daily check does not capture.
@@ -102,18 +116,25 @@ def issuer_backlog(issuer, source, document, reviewed, cutoff):
     for accession, row in observed.items():
         later = date.fromisoformat(row["filed_on"]) > cutoff
         if row["form_type"] in sec.FORMS:
+            if accession in reviewed:
+                continue
             if later:
                 add("later_filing", accession, row)
-            elif accession not in reviewed and row["report_end"] >= first_period:
+            elif row["report_end"] >= first_period:
                 add("unreviewed_earlier_filing", accession, row)
         elif later:
             if RELATED_FORMS.fullmatch(row["form_type"]) or NON_RELIANCE in row["items"].split(","):
-                add("related_disclosure", accession, row)
+                decision = dismissed.get(accession)
+                matches = decision and (decision["cik"], decision["form_type"], decision["filed_on"]) == (
+                    cik, row["form_type"], row["filed_on"])
+                add("dismissed_notice" if matches else "related_disclosure", accession, row)
             else:
                 others[row["form_type"]] += 1
 
     verified = max(completed_day(source["retrieved_at"]), cutoff)
     for finding in findings:
+        if finding["finding"] == "dismissed_notice":
+            continue
         day = date.fromisoformat(finding["filed_on"])
         verified = min(verified, day - timedelta(days=1) if day > cutoff else cutoff)
     return findings, {
@@ -157,18 +178,18 @@ def published_curves(manifest, archive, cutoff):
     return {day: rates for day, rates in curves.items() if day <= cutoff}
 
 
-def backlog(evidence, archive, sec_cutoff, treasury_cutoff, baseline=None):
+def filing_backlog(evidence, archive, sec_cutoff, added=(), exceptions=()):
     sources = {source["cik"]: source for source in evidence["sec"]}
     if len(sources) != len(evidence["sec"]) or sources.keys() != {issuer[0] for issuer in ISSUERS}:
         raise ValueError("Source-check evidence must cover each of the ten reviewed issuers once")
-    reviewed = reviewed_filings()
+    reviewed, dismissed = reviewed_filings(added), dismissed_notices(exceptions)
     findings, issuers = [], []
     for issuer in ISSUERS:
         source = sources[issuer[0]]
         if (source["source_kind"], source["source_url"]) != ("sec_submissions", sec.endpoint(issuer[0], "sec_submissions")):
             raise ValueError("Unexpected SEC source in the evidence")
         found, summary = issuer_backlog(
-            issuer, source, json.loads(payload(source, archive, "json")), reviewed[issuer[0]], sec_cutoff,
+            issuer, source, json.loads(payload(source, archive, "json")), reviewed[issuer[0]], sec_cutoff, dismissed,
         )
         findings += found
         issuers.append(summary)
@@ -176,9 +197,15 @@ def backlog(evidence, archive, sec_cutoff, treasury_cutoff, baseline=None):
         "reviewed_version": evidence["reviewed_version"], "published_filing_cutoff": sec_cutoff.isoformat(),
         "issuers_checked": len(issuers), "verified_through": min(row["verified_through"] for row in issuers),
         "findings": dict(sorted(Counter(row["finding"] for row in findings).items())), "issuers": issuers,
-        "treasury": {"published_through": treasury_cutoff.isoformat(),
-                     **treasury_backlog(evidence["treasury"], archive, treasury_cutoff, baseline)},
     }
+
+
+def backlog(evidence, archive, sec_cutoff, treasury_cutoff, baseline=None):
+    findings, summary = filing_backlog(evidence, archive, sec_cutoff)
+    return findings, {**summary, "treasury": {
+        "published_through": treasury_cutoff.isoformat(),
+        **treasury_backlog(evidence["treasury"], archive, treasury_cutoff, baseline),
+    }}
 
 
 def main():

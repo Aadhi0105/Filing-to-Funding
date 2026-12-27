@@ -59,8 +59,8 @@ If the review finds nothing and Treasury has no new days, only the coverage date
 
 ## Before publication
 
-- [The publisher](../pipelines/publish_dataset.py) fixes both cutoffs at 19 November 2026 and has no path for this candidate.
-- [The hosted recovery job](../pipelines/hosted_recovery.py) runs the peer check with the v0006 Treasury total, so it would reject the candidate.
+- When this review ran, [the publisher](../pipelines/publish_dataset.py) fixed both cutoffs at 19 November 2026 and had no path for this candidate. Module 14B.3 adds one. [Update release](update_release.md)
+- [The hosted recovery job](../pipelines/hosted_recovery.py) runs the peer check with the v0006 Treasury total, so it would have rejected the candidate. Module 14B.3 changes the check to set aside reviewed additions first.
 - The Funding page limits its Treasury date to the filing cutoff. Extending Treasury alone would leave it on 19 November rates.
 
 ## Limits
