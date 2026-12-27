@@ -120,17 +120,18 @@ def save_backup(record):
 
 
 def recovery_job(bucket):
-    """Find the one job that restores backups from this archive. Its name ends with the release it was made for."""
+    """Find the one job that restores the serving version, or the new one after an earlier attempt. Older drills are left alone."""
     found = {}
     for job in json.loads(joint.gcloud("run", "jobs", "list", *joint.RUN, "--format=json").stdout or "[]"):
         name, task = job["metadata"]["name"], job["spec"]["template"]["spec"]["template"]["spec"]
         env = {item["name"]: item.get("value") for item in task["containers"][0].get("env", ())}
         if name.startswith(RECOVERY_JOBS):
             print(f"  Found {name}: {env.get('FILING_BACKUP_PREFIX')}, identity {task.get('serviceAccountName', 'default').split('@')[0]}")
-            if env.get("FILING_ARCHIVE_BUCKET") == bucket and env.get("FILING_BACKUP_PREFIX"):
+            current = (env.get("FILING_BACKUP_PREFIX") or "").startswith((f"backups/{BASE}-", f"backups/{NEW}-"))
+            if env.get("FILING_ARCHIVE_BUCKET") == bucket and current:
                 found[name] = task["containers"][0]["image"], env["FILING_BACKUP_PREFIX"], task.get("serviceAccountName")
     if len(found) != 1:
-        joint.stop(f"Expected one recovery job for this archive and found {len(found)}. Nothing was changed.")
+        joint.stop(f"Expected one recovery job for {BASE} and found {len(found)}. Nothing was changed.")
     return next((name, *values) for name, values in found.items())
 
 
