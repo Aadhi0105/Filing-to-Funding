@@ -1,6 +1,6 @@
 # Joint acceptance for metric history and daily data
 
-Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The private API and daily coverage passed on the hosted rehearsal catalog. So did the v0007 release, rollback, and restore. The watchdog and access checks, proven pause, preview, and signoff are outstanding. Nothing public was deployed and no data was published.
+Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The private API and daily coverage passed on the hosted rehearsal catalog. So did the v0007 release, rollback, and restore. The final checks passed too. The preview, cost review, and signoff are outstanding. Nothing public was deployed and no data was published.
 
 ## Japan history chart
 
@@ -60,8 +60,8 @@ Each hosted step needs the owner's approval.
 2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
 3. **Rehearsal database. Done, 27 December 2026, with the owner's approval.** v0007 was restored beside the existing databases. [Setup](#hosted-v0007-rehearsal)
 4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
-5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal). A hosted day-to-day advance and a proven pause are outstanding.
-6. **Final checks.** Confirm a day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Script and limits](#final-hosted-checks)
+5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal).
+6. **Final checks. Passed, 27 December 2026, with the owner's approval.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Results and limits](#final-hosted-checks)
 7. **Protected preview.** The owner reviews the pages.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
 
@@ -131,9 +131,21 @@ The source check took 17 seconds and the coverage jobs 10 to 11. The database ho
 
 ## Final hosted checks
 
-**Open finding, 27 December 2026: alerts have no receiver.** The three hosted alerts (review required, check failed, and 36-hour refresh missed) are on and send to the topic `ftf-hosted-alerts`. That topic has no subscription, so nobody receives them. A subscription existed for the November drill. Pub/Sub removes one after 31 unused days by default, which is the likely cause but is not confirmed. The fix needs the owner's approval.
+**Passed on 27 December 2026 with the owner's approval.**
 
-The first `check` run found that every address of the three Cloud Run services refuses anonymous visitors, and that the daily check and hourly watchdog schedules are on. It then stopped at this finding. `run` stopped at the same point and changed nothing. Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py <stage>`.
+| Check | Result |
+| --- | --- |
+| Anonymous access | Every address of the three Cloud Run services answered 403 |
+| Schedules | Daily check at 19:15 New York and hourly watchdog are on. None runs the coverage rehearsal |
+| Day-to-day advance | A new check left the date alone. Coverage then moved it from 25 to 26 December, a Saturday |
+| Pause | The paused version showed v0007's published date and no result changed. The active version kept its records |
+| Watchdog | The normal run read the live check. The overdue test sent an alert that reached the subscription 46 seconds after the test started |
+| Email | The owner received the same alert by email at 11:08 UTC |
+| Live catalog | Unchanged |
+
+**Fixed during this check: alerts had no receiver.** Three hosted alerts were on, but their topic `ftf-hosted-alerts` had no subscription. Pub/Sub removes a subscription after 31 unused days by default, which is the likely cause but is not confirmed. The owner created `ftf-hosted-alerts-review`, which does not expire, and added email to the failed and missed alerts. The review-required alert goes to the subscription only.
+
+Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py <stage>`.
 
 | Stage | What it does |
 | --- | --- |
@@ -158,4 +170,4 @@ Both stages passed on a simulated Google Cloud. Nine faults were each caught: a 
 
 These are projections. On 27 December 2026 the hosted databases used an estimated 85 MB. The size of the four older versions was not readable and is assumed. Actual size, job time, and billed cost have to be read from the hosted accounts in step 8. The limit stays US$5 a month.
 
-To pause daily coverage, turn off `FILING_COVERAGE_LOG` and stop the coverage job. The published cutoff returns and no record is deleted. The rehearsal must prove this.
+To pause daily coverage, turn off `FILING_COVERAGE_LOG` and stop the coverage job. The published cutoff returns and no record is deleted. The rehearsal proved this on 27 December 2026.
