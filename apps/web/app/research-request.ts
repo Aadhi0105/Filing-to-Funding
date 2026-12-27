@@ -6,6 +6,14 @@ export type ResearchTool = ResearchResult["tool"];
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
+// The API needs both parts of an explicit quarterly or trailing period, and only the year of an annual one.
+function periodError(duration: string, year: string, quarter: string) {
+  if (duration === "annual") return quarter ? "Clear the fiscal quarter for a fiscal-year view." : null;
+  if (year && !quarter) return "Choose a fiscal quarter for that year, or clear the year to use the latest period.";
+  if (quarter && !year) return "Enter a fiscal year for that quarter, or choose the latest period.";
+  return null;
+}
+
 export type Brief = Models["ResearchBrief"];
 export type ToolOutcome = { result?: ResearchResult; error?: string };
 export type BriefOutcome = { brief?: Brief; error?: string };
@@ -25,6 +33,9 @@ export async function submitTool(form: FormData, endpoint: string): Promise<Tool
   const quarter = field(form, "quarter");
   const topic = field(form, "topic");
   let args: Record<string, string | number | null>;
+
+  const period = tool === "get_metric" ? periodError(field(form, "duration"), year, quarter) : null;
+  if (period) return { error: period };
 
   switch (tool) {
     case "search_filings":
@@ -51,7 +62,7 @@ export async function submitTool(form: FormData, endpoint: string): Promise<Tool
     }).toString();
     const response = await fetch(`${endpoint}?${query}`, {
       method: "POST", body, headers: { "Content-Type": "application/json" },
-      credentials: "omit", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10_000),
+      redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10_000),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -82,6 +93,8 @@ export async function submitBrief(form: FormData, endpoint: string, allowModel: 
   if (companies.length < 2 || companies.length > 3 || companies.some((cik) => !/^\d{10}$/.test(cik))) {
     return { error: "Choose two or three issuers." };
   }
+  const period = periodError(read("duration"), read("fiscal_year"), read("quarter"));
+  if (period) return { error: period };
   const body: Models["BriefArguments"] = {
     companies,
     metric: read("metric") as Models["BriefArguments"]["metric"],
@@ -98,7 +111,7 @@ export async function submitBrief(form: FormData, endpoint: string, allowModel: 
     }).toString();
     const response = await fetch(`${endpoint}?${query}`, {
       method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" },
-      credentials: "omit", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000),
+      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000),
     });
     const data = await response.json();
     if (!response.ok) {

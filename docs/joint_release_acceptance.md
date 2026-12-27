@@ -62,7 +62,7 @@ Each hosted step needs the owner's approval.
 4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
 5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal).
 6. **Final checks. Passed, 27 December 2026, with the owner's approval.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Results and limits](#final-hosted-checks)
-7. **Protected preview.** On 27 December 2026 the owner moved the private rehearsal service from `g14a-history` to `g14-joint`, so Vercel previews show v0007 with daily coverage and the Japan chart. Production is a separate service and did not change. The owner's page review is outstanding.
+7. **Protected preview.** On 27 December 2026 the owner moved the private rehearsal service from `g14a-history` to `g14-joint`, so Vercel previews show v0007 with daily coverage and the Japan chart. Production is a separate service and did not change. The owner's page review is in progress. [Findings](#preview-review)
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
 
 ## Private API and coverage job
@@ -159,6 +159,18 @@ Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joi
 - **Public site.** On 27 December 2026 the public address returned 404 for API documentation, private, and unknown routes.
 
 Both stages passed on a simulated Google Cloud. Nine faults were each caught: a public caller, an open address, a paused schedule, a date that did not move, a changed live catalog, a pause that kept the date, a pause that changed other results, a missing alert, and a run before 06:00. The script reuses the paused version if it already exists.
+
+## Preview review
+
+The owner's first look, on 27 December 2026, confirmed v0007 and the three dates on the Overview and research pages. It also found three problems. None comes from the v0007 data.
+
+| Problem | Cause | Status |
+| --- | --- | --- |
+| Research Tools and Research Briefs rejected every request | Their two requests left out the browser's sign-in cookies, so the protected preview refused them. The public site has no sign-in, so it works there | Fixed on the branch. A local copy of the sign-in wall showed the same messages with the old code and results with the new code |
+| A brief with a fiscal year and no quarter gave an unclear message | The API needs both. The public site gives the same message | The form now says to choose a quarter or clear the year |
+| The Japan page is missing | The two Japan settings exist for production and two older preview branches only | Needs the owner's approval to add them for this branch's preview |
+
+The new browser test, the Japan chart tests, and the type check pass. One public research test cannot pass in the cloud session because its data copy lacks some 2024 filings. It needs a run on the owner's computer.
 
 ## Cost before measurement
 
