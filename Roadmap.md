@@ -208,6 +208,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 - **Private API.** Added to the rehearsal service with no traffic on 27 December 2026. Existing responses and speed match the current version. [Step 4](docs/joint_release_acceptance.md#remaining-steps)
 - **Hosted coverage.** Six runs passed on the rehearsal catalog on 27 December 2026. They covered a first record, a repeat, a failed check, a refusal, and recovery. [Results](docs/joint_release_acceptance.md#hosted-coverage-results)
 - **Hosted release rehearsal.** v0007 was published, repeated, rolled back, and restored on the rehearsal catalog on 27 December 2026 with a placeholder review. Only the funding curve changed. It is not approved for publication. [Results](docs/joint_release_acceptance.md#hosted-v0007-rehearsal)
+- **Open finding.** Hosted alerts are on but have no receiver. [Details](docs/joint_release_acceptance.md#final-hosted-checks)
 - **Outstanding.** A hosted day-to-day advance, watchdog and access checks, measured speed and cost, a proven pause, and the owner's activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
 
 **Deliverable.** A protected-preview signoff and an activation decision for the owner.

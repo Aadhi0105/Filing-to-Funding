@@ -131,7 +131,9 @@ The source check took 17 seconds and the coverage jobs 10 to 11. The database ho
 
 ## Final hosted checks
 
-Prepared on 27 December 2026. Nothing has run on the hosted system. Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py <stage>`.
+**Open finding, 27 December 2026: alerts have no receiver.** The three hosted alerts (review required, check failed, and 36-hour refresh missed) are on and send to the topic `ftf-hosted-alerts`. That topic has no subscription, so nobody receives them. A subscription existed for the November drill. Pub/Sub removes one after 31 unused days by default, which is the likely cause but is not confirmed. The fix needs the owner's approval.
+
+The first `check` run found that every address of the three Cloud Run services refuses anonymous visitors, and that the daily check and hourly watchdog schedules are on. It then stopped at this finding. `run` stopped at the same point and changed nothing. Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py <stage>`.
 
 | Stage | What it does |
 | --- | --- |
