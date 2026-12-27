@@ -182,14 +182,20 @@ def pause(auth):
     joint.gcloud("run", "services", "update-traffic", joint.SERVICE, *joint.RUN, "--remove-tags", PAUSED)
 
 
+def messages(subscription):
+    """Read the waiting alert messages without acknowledging them."""
+    found = []
+    for item in listed("pubsub", "subscriptions", "pull", subscription, *joint.HERE, "--limit=50"):
+        message = item["message"]
+        published = datetime.fromisoformat(message["publishTime"][:19] + "+00:00")
+        found.append((published, json.loads(base64.b64decode(message.get("data", "")) or "{}").get("incident", {})))
+    return sorted(found, key=lambda item: item[0])
+
+
 def delivered(policy, subscription, since):
-    """Read the private subscription without acknowledging its messages."""
     deadline = time.monotonic() + ALERT_WAIT
     while time.monotonic() < deadline:
-        for item in listed("pubsub", "subscriptions", "pull", subscription, *joint.HERE, "--limit=50"):
-            message = item["message"]
-            published = datetime.fromisoformat(message["publishTime"][:19] + "+00:00")
-            incident = json.loads(base64.b64decode(message.get("data", "")) or "{}").get("incident", {})
+        for published, incident in messages(subscription):
             if published >= since and incident.get("policy_name") == policy:
                 return (published - since).total_seconds()
         time.sleep(10)

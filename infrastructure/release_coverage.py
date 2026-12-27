@@ -165,6 +165,18 @@ def alert_stage():
     joint.expect("the test alert arrives", waited is not None)
     if waited is not None:
         print(f"Alert received {waited:.0f}s after the test. An email should arrive too")
+        return
+    # Show where the message stopped. This only reads.
+    logs = joint.gcloud("logging", "read", ALERT_FILTER, *joint.HERE, "--freshness=1h", "--limit=20", "--format=json").stdout
+    for entry in json.loads(logs or "[]"):
+        print(f"  Matching log: {entry['timestamp'][:19]}, {entry.get('severity')}, {entry['resource']['type']}, "
+              f"{entry.get('jsonPayload', {}).get('event', 'no event')}")
+    policy = next(item for item in checks.monitoring("alertPolicies?pageSize=100")["alertPolicies"] if item["displayName"] == ALERT)
+    print(f"  Alert: enabled {policy.get('enabled')}, created {policy.get('creationRecord', {}).get('mutateTime', '')[:19]}, "
+          f"channels {len(policy.get('notificationChannels', ()))}, problem {policy.get('validity', 'none')}")
+    print(f"  Filter kept as written: {policy['conditions'][0].get('conditionMatchedLog', {}).get('filter') == ALERT_FILTER}")
+    for message in checks.messages(subscription):
+        print(f"  Alert message: {message[0]:%H:%M:%S} UTC, {message[1].get('policy_name')}, {message[1].get('state')}")
 
 
 def pause_stage():
