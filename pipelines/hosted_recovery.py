@@ -11,7 +11,7 @@ from time import monotonic
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from pipelines import debt_note_publication as debt, publish_dataset, refresh_dataset
+from pipelines import debt_note_publication as debt, publish_dataset, refresh_dataset, update_publication
 
 
 def download_backup(destination):
@@ -78,13 +78,13 @@ def restore(working, backup, catalog):
             counts = subprocess.check_output([*psql, "-Atq", "-c", publish_dataset.COUNTS_SQL], text=True)
             if json.loads(counts) != record["row_counts"] or details["snapshot_id"] != record["snapshot_id"]:
                 raise ValueError(f"Recovered identity or counts differ for {record['version']}")
-            checks = ["filing_revisions", "treasury_history", "fiscal_period_metrics"]
-            if "peer_expansion" in details["input_hashes"]:
-                checks += ["peer_expansion", "sec_statement_conflicts"]
-            elif "cohort" in details["input_hashes"]:
-                checks += ["cohort_expansion", "sec_statement_conflicts"]
+            checks = update_publication.recovery_checks(details["input_hashes"])
+            updates = []
+            if update_publication.KIND in details["input_hashes"]:
+                updates = json.loads((folder / update_publication.FILENAME).read_bytes())["updates"]
             for check in checks:
-                subprocess.run([*psql, "-q", "-f", f"database/tests/{check}.sql"], check=True, stdout=subprocess.DEVNULL)
+                subprocess.run([*psql, "-q"], input=update_publication.check_script(check, updates), text=True,
+                               check=True, stdout=subprocess.DEVNULL)
             if "debt_notes" in details["input_hashes"]:
                 output = subprocess.check_output([*psql, "-Atq", "-c", debt.READ_SQL])
                 debt.verify_database(json.loads((folder / debt.FILENAME).read_bytes()), output)

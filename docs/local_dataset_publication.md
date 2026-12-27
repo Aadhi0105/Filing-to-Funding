@@ -69,6 +69,10 @@ python3 -B -m pipelines.publish_dataset publish \
 
 The cohort capture directory holds the SEC submissions and company-facts manifest in `sec.json` and the original sample filing manifest in `sample-statements.jsonl`. Their source archives must be available in the repository’s ignored `.local/source-cache` directory. The expanded statement history in this release covers only the checked sample facts. Run [web app preparation](company_explorer.md) after publishing.
 
+## Publish a reviewed update
+
+Later filings and Treasury days extend the active version through a reviewed candidate. [Update release and rollback](update_release.md)
+
 ## Publish the reviewed debt notes
 
 G7.2 extends the verified six-issuer reference snapshot using eight original filing notes. See [debt evidence publication and historical replay](debt_note_publication.md).

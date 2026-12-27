@@ -318,13 +318,15 @@ def backup(directory, destination):
     return {"backup_active_version": active["version"], "versions": len(catalog["versions"])}
 
 
-def activate(directory, version):
+def activate(directory, version, expected=None):
     from apps.api.prepare_local import prepare_record
 
     with publication.publication_lock(directory):
         if (directory / BACKUP).exists():
             raise ValueError("Use a working catalog to change the active version")
         catalog = publication.read_catalog(directory)
+        if expected and catalog["active_version"] not in (expected, version):
+            raise ValueError("The active version changed after this activation was approved")
         record = publication.catalog_entry(catalog, version)
         _, details = publication.snapshot_details(directory, record["snapshot_id"])
         prepare_record(directory, record, details)
@@ -352,6 +354,7 @@ def main():
     recover.add_argument("--database", required=True)
     switch = actions.add_parser("activate", help="Activate a verified published version")
     switch.add_argument("--version", required=True)
+    switch.add_argument("--expected", help="Stop unless this version is active")
     actions.add_parser("status", help="Show active version and freshness status")
     args = parser.parse_args()
     directory = args.directory.resolve()
@@ -372,7 +375,7 @@ def main():
             record = publication.restore(directory, args.version, args.database)
             emit("restore_completed", version=record["version"], row_counts=record["row_counts"])
         elif args.action == "activate":
-            emit("activation_completed", **activate(directory, args.version))
+            emit("activation_completed", **activate(directory, args.version, args.expected))
         else:
             record = publication.catalog_entry(publication.read_catalog(directory))
             data = health(directory, date.fromisoformat(record["sec_filing_cutoff"]),

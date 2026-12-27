@@ -15,7 +15,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import uuid4
 
-from pipelines import debt_note_publication as debt, debt_note_qualification, expand_cohort
+from pipelines import debt_note_publication as debt, debt_note_qualification, expand_cohort, update_publication
 from pipelines.backfill_sec import CUTOFF, HISTORY_KIND, MANIFEST as SEC_MANIFEST
 from pipelines.load_pilot import ROOT, compose_psql
 from pipelines.qualify_sec import MANIFEST as STATEMENT_MANIFEST
@@ -94,21 +94,31 @@ def methodology():
     return {path.relative_to(ROOT).as_posix(): file_digest(path) for path in sorted(paths)}
 
 
-def peer_bundle(content):
+def reviewed_bundle(content):
     bundle = json.loads(content)
     packet = bundle["candidate"]
     evidence = packet["evidence"]
     if packet["candidate_id"] != digest(evidence):
-        raise ValueError("The peer candidate identity does not match its review packet")
+        raise ValueError("The candidate identity does not match its review packet")
     artifacts = bundle["artifacts"]
     if set(artifacts) != set(evidence["files"]) - {"candidate.dump"}:
-        raise ValueError("The peer release is missing reviewed artifacts")
+        raise ValueError("The release is missing reviewed artifacts")
     for name, text in artifacts.items():
         data = text.encode("utf-8")
         checksum = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
         if evidence["files"][name] != checksum:
-            raise ValueError(f"Peer candidate artifact checksum mismatch for {name}")
+            raise ValueError(f"Candidate artifact checksum mismatch for {name}")
     return bundle
+
+
+def update_bundle(content):
+    updates = json.loads(content)["updates"]
+    if not updates:
+        raise ValueError("The update evidence is empty")
+    for update in updates:
+        reviewed_bundle(canonical(update))
+        update_publication.check_files(update["candidate"]["evidence"]["files"])
+    return updates
 
 
 def capture_identity(captures):
@@ -129,15 +139,18 @@ def capture_identity(captures):
         })
     peer_watermarks = {}
     if "peer_expansion" in captures:
-        bundle = peer_bundle(captures["peer_expansion"])
+        bundle = reviewed_bundle(captures["peer_expansion"])
         artifacts = bundle["artifacts"]
         _, peer_watermarks = capture_identity({
             "sec": artifacts["sec.json"].encode(),
             "statements": artifacts["statements.jsonl"].encode(),
         })
         inputs["peer_expansion"] = digest(bundle)
+    updates = update_bundle(captures[update_publication.KIND]) if update_publication.KIND in captures else []
+    if updates:
+        inputs[update_publication.KIND] = digest({"updates": updates})
     for kind, content in captures.items():
-        if kind in {"cohort", "peer_expansion"}:
+        if kind in {"cohort", "peer_expansion", update_publication.KIND}:
             continue
         if kind == "debt_notes":
             bundle = json.loads(content)
@@ -172,6 +185,17 @@ def capture_identity(captures):
     if peer_watermarks.keys() & watermarks.keys():
         raise ValueError("Peer release and baseline captures overlap")
     watermarks.update(peer_watermarks)
+    # Each update replaces the watermark of a source it captured again.
+    for update in updates:
+        newer = {}
+        for key, source in update_publication.captures(update):
+            timestamp = datetime.fromisoformat(source["retrieved_at"])
+            if timestamp.utcoffset() is None or key in newer:
+                raise ValueError(f"Invalid or duplicate capture watermark for {key}")
+            newer[key] = {"retrieved_at": timestamp.astimezone(timezone.utc).isoformat(timespec="microseconds"),
+                          "sha256": source["sha256"]}
+        require_current_sources({key: watermarks[key] for key in newer.keys() & watermarks.keys()}, newer)
+        watermarks.update(newer)
     return inputs, watermarks
 
 
@@ -319,6 +343,8 @@ def snapshot_manifests(input_hashes):
         files["debt_notes"] = debt.FILENAME
     if "peer_expansion" in input_hashes:
         files["peer_expansion"] = PEER_FILENAME
+    if update_publication.KIND in input_hashes:
+        files[update_publication.KIND] = update_publication.FILENAME
     return files
 
 
@@ -345,11 +371,12 @@ def snapshot_details(directory, snapshot_id):
     dump = folder / "snapshot.dump"
     if file_digest(dump) != details["dump_sha256"]:
         raise ValueError("The archived dataset does not match its recorded checksum")
-    if "peer_expansion" in captures:
-        evidence = peer_bundle(captures["peer_expansion"])["candidate"]["evidence"]
+    if update_publication.KIND in captures or "peer_expansion" in captures:
+        evidence = (update_bundle(captures[update_publication.KIND])[-1] if update_publication.KIND in captures
+                    else reviewed_bundle(captures["peer_expansion"]))["candidate"]["evidence"]
         if (evidence["files"]["candidate.dump"] != {"sha256": details["dump_sha256"], "bytes": dump.stat().st_size}
                 or evidence["database_counts"] != details["row_counts"]):
-            raise ValueError("The archived peer dataset does not match its reviewed backup")
+            raise ValueError("The archived dataset does not match its reviewed backup")
     return folder, details
 
 
@@ -386,9 +413,37 @@ def publish_debt_notes_locked(directory, *, prepare):
     return publish_captures_locked(directory, captures, prepare=prepare)
 
 
+def update_base(directory, captures, inputs):
+    """Return the exact snapshot that the latest update extends, after checking that nothing else differs."""
+    updates = update_bundle(captures[update_publication.KIND])
+    evidence = updates[-1]["candidate"]["evidence"]
+    _, base = snapshot_details(directory, evidence["inputs"]["base_snapshot_id"])
+    expected = {kind: checksum for kind, checksum in inputs.items() if kind != update_publication.KIND}
+    if updates[:-1]:
+        expected[update_publication.KIND] = digest({"updates": updates[:-1]})
+    if base["input_hashes"] != expected:
+        raise ValueError("An update must extend the exact reviewed base snapshot")
+    cutoff, window = evidence["proposed_filing_cutoff"], evidence["proposed_treasury_window"]
+    if (cutoff < base["sec_filing_cutoff"] or window[0] != base["treasury_window"][0]
+            or window[1] < base["treasury_window"][1]):
+        raise ValueError("An update cannot move published coverage backwards")
+    return evidence, base
+
+
+def coverage_dates(captures):
+    if update_publication.KIND in captures:
+        evidence = update_bundle(captures[update_publication.KIND])[-1]["candidate"]["evidence"]
+        return evidence["proposed_filing_cutoff"], evidence["proposed_treasury_window"]
+    return CUTOFF.isoformat(), [WINDOW_START.isoformat(), WINDOW_END.isoformat()]
+
+
 def snapshot_methodology(directory, captures, inputs, watermarks):
+    if update_publication.KIND in captures:
+        evidence, base = update_base(directory, captures, inputs)
+        return {**base["methodology_files"], **evidence["inputs"]["methodology"],
+                **{name: file_digest(ROOT / name) for name in update_publication.METHODOLOGY}}
     if "peer_expansion" in captures:
-        bundle = peer_bundle(captures["peer_expansion"])
+        bundle = reviewed_bundle(captures["peer_expansion"])
         evidence = bundle["candidate"]["evidence"]
         _, base = snapshot_details(directory, evidence["inputs"]["base_snapshot_id"])
         if (base["input_hashes"] != {kind: checksum for kind, checksum in inputs.items() if kind != "peer_expansion"}
@@ -414,17 +469,23 @@ def snapshot_methodology(directory, captures, inputs, watermarks):
     return {**base["methodology_files"], **{name: file_digest(ROOT / name) for name in debt.METHODOLOGY}}
 
 
+def update_checks(directory, captures, inputs):
+    evidence, base = update_base(directory, captures, inputs)
+    return [*base["validation_checks"], *evidence["validation_checks"]]
+
+
 def publish_captures_locked(directory, captures, *, prepare=None, build=None):
     catalog = read_catalog(directory)
     active = catalog_entry(catalog) if catalog["active_version"] else None
     inputs, watermarks = capture_identity(captures)
     files = snapshot_methodology(directory, captures, inputs, watermarks)
+    filing_cutoff, treasury_window = coverage_dates(captures)
     identity = {
         "format_version": FORMAT_VERSION,
         "input_hashes": inputs,
         "methodology_sha256": digest(files),
-        "sec_filing_cutoff": CUTOFF.isoformat(),
-        "treasury_window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
+        "sec_filing_cutoff": filing_cutoff,
+        "treasury_window": treasury_window,
     }
     snapshot_id = digest(identity)
     if active:
@@ -437,6 +498,10 @@ def publish_captures_locked(directory, captures, *, prepare=None, build=None):
         _, previous = snapshot_details(directory, catalog["versions"][-1]["snapshot_id"])
         if "peer_expansion" in previous["input_hashes"] and "peer_expansion" not in inputs:
             raise ValueError("Candidate would discard published peer evidence")
+        if update_publication.KIND in previous["input_hashes"] and update_publication.KIND not in inputs:
+            raise ValueError("Candidate would discard a published update")
+        if (filing_cutoff < previous["sec_filing_cutoff"] or treasury_window[1] < previous["treasury_window"][1]):
+            raise ValueError("Candidate would move published coverage backwards")
         require_current_sources(previous["source_watermarks"], watermarks)
         if "debt_notes" in previous["input_hashes"] and "debt_notes" not in inputs:
             raise ValueError("Candidate would discard published debt evidence")
@@ -459,6 +524,7 @@ def publish_captures_locked(directory, captures, *, prepare=None, build=None):
                 **identity, "snapshot_id": snapshot_id, "source_watermarks": watermarks,
                 "methodology_files": files, "row_counts": counts,
                 "validation_checks": list(dict.fromkeys(
+                    update_checks(directory, captures, inputs) if update_publication.KIND in captures else
                     PEER_CHECKS if "peer_expansion" in captures else
                     CHECKS + (COHORT_CHECKS if "cohort" in captures else ()) + ((debt.CHECK,) if "debt_notes" in captures else ())
                 )),
@@ -472,6 +538,8 @@ def publish_captures_locked(directory, captures, *, prepare=None, build=None):
         "published_at": datetime.now(timezone.utc).isoformat(), "row_counts": details["row_counts"],
         "sec_filing_cutoff": details["sec_filing_cutoff"], "treasury_window": details["treasury_window"],
     }
+    if update_publication.KIND in captures:
+        record["added_filings"] = update_publication.added_filings(update_bundle(captures[update_publication.KIND]))
     if prepare:
         prepare(directory, record, details)
     catalog["versions"].append(record)

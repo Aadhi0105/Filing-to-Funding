@@ -31,7 +31,7 @@ This is implemented and proven in a disposable database. It is **not enabled on 
 | Failed, blocked, running, or replaced check | None | Stays |
 | Missing issuer, stale evidence, changed snapshot, or active rollback | None, the job fails with an alert | Stays |
 
-A withdrawn or briefly unavailable reviewed filing appears as missing. If it returns unchanged, the next clean check advances again. A new filing stays pending until a reviewed release includes it. There is no way yet to dismiss a notice that proves irrelevant. That exception process belongs to 14B.3.
+A withdrawn or briefly unavailable reviewed filing appears as missing. If it returns unchanged, the next clean check advances again. A new filing stays pending until a reviewed release includes it. A reviewer can dismiss a notice that proves irrelevant. [Reviewed exceptions](update_release.md#dismiss-an-irrelevant-notice)
 
 The check reads the SEC submissions list. It does not detect a document replaced at the same address without a change to the listed details.
 

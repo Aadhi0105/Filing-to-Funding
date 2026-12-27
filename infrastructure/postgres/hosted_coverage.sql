@@ -43,6 +43,23 @@ DROP TRIGGER IF EXISTS coverage_log_append_only ON :"schema".coverage_log;
 CREATE TRIGGER coverage_log_append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON :"schema".coverage_log
     FOR EACH STATEMENT EXECUTE FUNCTION :"schema".protect_coverage_log();
 
+-- A reviewed decision that a notice does not affect the published data. An administrator adds it after approval.
+-- To reverse a decision, add a 'reinstated' row. Reports, amendments, and transition reports cannot be dismissed.
+CREATE TABLE IF NOT EXISTS :"schema".coverage_exceptions (
+    sequence bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    accession text NOT NULL CHECK (accession ~ '^[0-9]{10}-[0-9]{2}-[0-9]{6}$'),
+    cik text NOT NULL CHECK (cik ~ '^[0-9]{10}$'),
+    form_type text NOT NULL CHECK (form_type ~ '^(8-K|NT 10-[KQ])(/A)?$'),
+    filed_on date NOT NULL,
+    decision text NOT NULL CHECK (decision IN ('dismissed', 'reinstated')),
+    reviewer text NOT NULL CHECK (btrim(reviewer) <> ''),
+    reason text NOT NULL CHECK (btrim(reason) <> ''),
+    decided_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+DROP TRIGGER IF EXISTS coverage_exceptions_append_only ON :"schema".coverage_exceptions;
+CREATE TRIGGER coverage_exceptions_append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON :"schema".coverage_exceptions
+    FOR EACH STATEMENT EXECUTE FUNCTION :"schema".protect_coverage_log();
+
 -- The only write path. It checks the serving snapshot, the check run, the roster, and the interval under one lock.
 CREATE OR REPLACE FUNCTION :"schema".record_coverage(
     p_version text, p_snapshot_id text, p_run_id text, p_outcome text, p_previous date,
@@ -122,6 +139,14 @@ ALTER TABLE :"schema".coverage_log ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS ftf_coverage_read ON :"schema".coverage_log;
 CREATE POLICY ftf_coverage_read ON :"schema".coverage_log FOR SELECT TO :"reader", ftf_coverage_recorder USING (true);
 GRANT SELECT ON :"schema".coverage_log TO :"reader", ftf_coverage_recorder;
+
+REVOKE ALL ON TABLE :"schema".coverage_exceptions FROM PUBLIC, :"reader", ftf_coverage_recorder;
+ALTER TABLE :"schema".coverage_exceptions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ftf_coverage_exceptions_read ON :"schema".coverage_exceptions;
+CREATE POLICY ftf_coverage_exceptions_read ON :"schema".coverage_exceptions FOR SELECT TO ftf_coverage_recorder USING (true);
+-- The reviewer and the reason stay private to administrators.
+GRANT SELECT (sequence, accession, cik, form_type, filed_on, decision) ON :"schema".coverage_exceptions
+    TO ftf_coverage_recorder;
 
 GRANT USAGE ON SCHEMA :"schema" TO ftf_coverage_recorder;
 GRANT SELECT (singleton, catalog, refresh_status) ON :"schema".state TO ftf_coverage_recorder;
