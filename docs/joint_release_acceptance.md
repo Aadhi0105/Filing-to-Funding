@@ -60,7 +60,7 @@ Each hosted step needs the owner's approval.
 2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
 3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
 4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
-5. **Hosted scenarios. Daily coverage passed, 27 December 2026, with the owner's approval.** [Results](#hosted-coverage-results). The v0007 publish, repeat, rollback, and restore are outstanding.
+5. **Hosted scenarios. Daily coverage passed, 27 December 2026, with the owner's approval.** [Results](#hosted-coverage-results). The [v0007 rehearsal](#hosted-v0007-rehearsal) is prepared and has not run.
 6. **Watchdog and access.** Confirm the overdue alert, refused anonymous access, and the closed private pilot.
 7. **Protected preview.** The owner reviews the pages.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
@@ -99,6 +99,20 @@ The owner ran six jobs against the rehearsal catalog on 27 December 2026. The ve
 | 6. Coverage from it | 25 Dec 2026 | 27 Dec, 09:17 | Review required | Unchanged, record 2 | 14 s |
 
 No filing needed attention. "Review required" refers to newer Treasury days. Run 6 did not add 26 December because the check started at 04:17 New York, before that day counts as complete at 06:00. The database holds two records, and the live catalog's data and last check were unchanged. A hosted day-to-day advance has not been shown yet.
+
+## Hosted v0007 rehearsal
+
+Prepared on 27 December 2026. Nothing has run on the hosted database. `infrastructure/rehearse_joint_update.py` publishes the reviewed candidate to `ftf_release_drill` with a placeholder review. That review does not approve v0007 for publication. The final reviewed snapshot will have a different identifier and its own database.
+
+| Stage | What it does |
+| --- | --- |
+| Permissions | `update_rehearsal_access.sql` adds one role that can create its own database and change the rehearsal catalog. It cannot read or change the live catalog. |
+| `access` | Saves a new password in a private file on the Mac and copies the command that turns the role on for seven days |
+| `prepare` | Publishes in a private copy of the local catalog, then restores that snapshot beside the hosted releases |
+| `run` | Refuses an earlier filing date and a wrong serving version, publishes, repeats, runs a new source check and coverage, rolls back, and restores |
+| `remove` | Drops the rehearsal database and the private files after the rehearsal catalog stops listing the version |
+
+Every stage passed locally on PostgreSQL 16, and on 17.12 with the same container commands and a verified certificate. These runs used the small controlled release. The role was denied the live schema, the refresh status, the release history, and new roles. Tests that changed the live catalog view and the archived results were both caught.
 
 ## Cost before measurement
 
