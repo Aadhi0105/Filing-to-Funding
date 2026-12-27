@@ -21,9 +21,11 @@ children=()
 trap 'for child in ${children[@]+"${children[@]}"}; do kill "$child" 2> /dev/null || true; done' EXIT
 
 export NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_FILING_JAPAN_PILOT_ENABLED=1 NEXT_PUBLIC_FILING_JAPAN_DATASETS=1
+# The filing assistant is off in the live site. It is built here so its tests can run.
+export NEXT_PUBLIC_FILING_ASSISTANT_ENABLED=1
 echo "1/2 Building the site"
 (cd apps/web && npx next build) >> "$LOG" 2>&1 || { tail -n 15 "$LOG"; stop "The build failed."; }
-FILING_JAPAN_DATASETS=1 FILING_JAPAN_CANDIDATE="$ROOT/apps/api/data/japan/march-2025.json" FILING_JAPAN_ACTIVE_VERSION=jp-v0002 \
+FILING_PUBLIC_RESEARCH_ENABLED=1 FILING_JAPAN_DATASETS=1 FILING_JAPAN_CANDIDATE="$ROOT/apps/api/data/japan/march-2025.json" FILING_JAPAN_ACTIVE_VERSION=jp-v0002 \
   "$python" -B -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000 --log-level warning >> "$LOG" 2>&1 &
 children+=($!)
 (cd apps/web && exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000) >> "$LOG" 2>&1 &
@@ -37,6 +39,7 @@ done
 echo "2/2 Running the browser tests (a few minutes)"
 cd apps/web
 FILING_BROWSER_CHANNEL=${FILING_BROWSER_CHANNEL-chrome} FILING_TEST_JAPAN_PILOT=1 FILING_TEST_JAPAN_DATASETS=1 \
+  FILING_TEST_DEBT_UI=1 FILING_TEST_PUBLIC_RESEARCH=1 \
   npx playwright test --trace off --reporter=line --workers=1 "$@" 2>&1 | tee -a "$LOG" | tail -n 40 ||
   stop "Some browser tests failed."
 echo "RESULT: BROWSER TESTS PASSED"

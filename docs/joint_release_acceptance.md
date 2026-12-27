@@ -29,6 +29,8 @@ Extending the March 2025 review to a later date needs a separate source check. T
 
 Eight browser tests failed because the cloud copy lacks Treasury rows, some filings, and versions v0003 and v0005. The same eight failed on the unchanged `main` build. They need the full run below.
 
+**First full run on the owner's computer, 27 December 2026.** 32 passed, 2 failed, and 14 were skipped. All the Japan, metric history, coverage, peer, funding export, and Explorer tests that ran passed. The two failures were filing assistant tests. The check had not turned on that feature, which is off in production. The debt, refinancing, and public research tests were among those skipped. The check now turns all of these on, and they still have to pass.
+
 ## Daily data scenarios
 
 The real publisher, database functions, API, and production website ran together on the controlled release from the [update rehearsal](update_release.md#rehearsal-evidence). The amendment is made up. Hubbell did not file it. Each row is what the page showed.
