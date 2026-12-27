@@ -65,6 +65,16 @@ Each hosted step needs the owner's approval.
 7. **Protected preview.** On 27 December 2026 the owner moved the private rehearsal service from `g14a-history` to `g14-joint`, so Vercel previews show v0007 with daily coverage and the Japan chart. Production is a separate service and did not change. The owner confirmed the Japan charts and the research pages. [Findings](#preview-review)
 8. **Signoff.** Speed, job time, database size, and cost passed on 27 December 2026. [Measurements](#speed-and-cost). The owner's activation decision is outstanding.
 
+## Going live
+
+Each step needs the owner's approval.
+
+1. **Website. Done, 27 December 2026.** [Pull request 46](https://github.com/Aadhi0105/Filing-to-Funding/pull/46) merged as `baa4749`. In a browser, the public Research Tools, Research Briefs, and Japan pages worked on v0006 with no page errors.
+2. **Live coverage tables.** Prepared, not applied. Apply `hosted_coverage.sql` to `ftf_release`. The rehearsal login shares the role that gains live access, so the same transaction turns that login off. The rehearsal coverage job then stops working. The live job gets its own login.
+3. **Production API** with `FILING_COVERAGE_LOG=1`, only after step 2.
+4. **Daily coverage job** with a new identity, login, and schedule after the daily source check.
+5. **v0007**, after the owner's own review. It needs `hosted_release.sql` on the live catalog, its own database, and a rebuilt recovery image.
+
 ## Private API and coverage job
 
 Run each stage from the repository root with `python3 infrastructure/rehearse_joint.py <stage>`. Both images are built from the merged commit `a1476bc`.
