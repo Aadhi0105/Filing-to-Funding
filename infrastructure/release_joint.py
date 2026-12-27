@@ -17,6 +17,7 @@ from rehearse_joint_research import PUBLIC, requests, settings
 
 REHEARSED = "ftf-api-rehearsal-g14-review"
 joint.SERVICE = "ftf-api-production"
+CHART = "Operating cash flow by year"
 OLD, NEW = (f"{joint.SERVICE}-{name}" for name in (joint.CURRENT, joint.NEW))
 
 
@@ -64,13 +65,15 @@ def move(revision):
     time.sleep(5)
 
 
-def public_site(history):
+def public_site(chart):
     status, text, _ = joint.fetch(f"{PUBLIC}/api/v1/datasets", None)
     active = json.loads(text)["active_version"] if status == 200 else f"status {status}"
     joint.expect("the public site still shows v0006", active == "v0006", active)
-    status = joint.fetch(f"{PUBLIC}/api/v1/japan/history", None)[0]
-    joint.expect(f"Japan history answers {history}", status == history, status)
-    print(f"  Public site: {active}, Japan history {'on' if status == 200 else 'off'}")
+    # The page reads the history on the server. The public proxy does not offer that route.
+    status, text, _ = joint.fetch(f"{PUBLIC}/international/japan", None)
+    shown = status == 200 and CHART in text
+    joint.expect(f"the Japan chart is {'on' if chart else 'off'}", status == 200 and shown == chart, f"status {status}")
+    print(f"  Public site: {active}, Japan chart {'on' if shown else 'off'}")
 
 
 def prepare_stage():
@@ -96,14 +99,14 @@ def live_stage():
         print("Public traffic did not move.")
         return
     move(NEW)
-    public_site(200)
+    public_site(True)
     if joint.problems:
         print("To undo: python3 infrastructure/release_joint.py rollback")
 
 
 def rollback_stage():
     move(OLD)
-    public_site(404)
+    public_site(False)
 
 
 STAGES = {"prepare": prepare_stage, "live": live_stage, "rollback": rollback_stage}
