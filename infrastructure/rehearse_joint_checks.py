@@ -1,8 +1,9 @@
 """Finish the hosted rehearsal: private access, a day-to-day advance, a safe pause, and the watchdog alert.
 
-.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py check|run
+.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py alerts|check|run
 
-`check` only reads settings and confirms that private addresses refuse anonymous visitors. `run` writes one source check and
+`alerts` shows where each alert is delivered. `check` only reads settings and confirms that private addresses refuse anonymous
+visitors. `run` writes one source check and
 one coverage record to the rehearsal catalog, adds a private API version with no traffic, and sends one watchdog test alert.
 """
 
@@ -66,6 +67,32 @@ def alert_route():
     if not subscriptions:
         joint.stop("The overdue alert has no subscription that can be read. Nothing was changed.")
     return policies[0]["displayName"], subscriptions[0]
+
+
+def alerts_stage():
+    """Show each alert, its channels, and who can receive them. Email addresses are not printed."""
+    def short(name):
+        return (name or "none").rsplit("/", 1)[-1]
+
+    channels = {channel["name"]: channel for channel in
+                monitoring("notificationChannels?pageSize=100").get("notificationChannels", ())}
+    for policy in monitoring("alertPolicies?pageSize=100").get("alertPolicies", ()):
+        print(f"  Alert {policy['displayName']}: {'on' if policy.get('enabled', True) else 'OFF'}, "
+              f"overdue check: {OVERDUE in json.dumps(policy.get('conditions', ()))}")
+        for name in policy.get("notificationChannels", ()):
+            channel = channels.get(name)
+            print("    Channel: " + (f"{channel['type']}, {'on' if channel.get('enabled', True) else 'OFF'}, "
+                                     f"topic {short(channel['labels'].get('topic'))}" if channel else "missing"))
+        if not policy.get("notificationChannels"):
+            print("    Channel: none")
+    for topic in listed("pubsub", "topics", "list", *joint.HERE):
+        print(f"  Topic {short(topic['name'])}")
+    subscriptions = listed("pubsub", "subscriptions", "list", *joint.HERE)
+    for item in subscriptions:
+        print(f"  Subscription {short(item['name'])}: topic {short(item['topic'])}, state {item.get('state')}, "
+              f"push {bool(item.get('pushConfig'))}, expires after {item.get('expirationPolicy', {}).get('ttl', 'never')} unused")
+    if not subscriptions:
+        print("  Subscriptions: none")
 
 
 def check_access():
@@ -195,7 +222,7 @@ def run_stage():
     joint.finish()
 
 
-STAGES = {"check": check_stage, "run": run_stage}
+STAGES = {"alerts": alerts_stage, "check": check_stage, "run": run_stage}
 
 
 def main():
