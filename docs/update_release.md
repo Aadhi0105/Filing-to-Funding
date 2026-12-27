@@ -1,6 +1,6 @@
 # Update release and rollback
 
-Module 14B.3 publishes later filings and Treasury days as a new version, after review, with a way back. It is proven in a disposable database. **Nothing here is enabled on the hosted service and no update has been published.** The hosted steps each need separate approval.
+Module 14B.3 publishes later filings and Treasury days as a new version, after review, with a way back. It is proven in a disposable database and in a private copy of the owner's catalog. **Nothing here is enabled on the hosted service and no update has been published.** The hosted steps each need separate approval.
 
 ## Path from evidence to release
 
@@ -79,9 +79,19 @@ FILING_COVERAGE_DRILL_DSN='host=/tmp port=55499 user=admin dbname=postgres' FILI
 
 `infrastructure/rehearse_update.sh` does the same with the real candidate on the owner's computer. It copies the catalog, publishes there, compares every company's responses, repeats, rolls back, and removes the copy. It stops if the real catalog changed.
 
+The owner ran it on 27 December 2026 with candidate `c174271d7868…`, and it passed.
+
+| Boundary | Version | Filing cutoff | Treasury date | 10-year yield |
+| --- | --- | --- | --- | --- |
+| Before, and after two refused requests | v0006 | 19 Nov 2026 | 19 Nov 2026 | 5.04% |
+| Published in the copy | v0007 | 24 Dec 2026 | 24 Dec 2026 | 5.04% |
+| Rolled back | v0006 | 19 Nov 2026 | 19 Nov 2026 | 5.04% |
+| Restored | v0007 | 24 Dec 2026 | 24 Dec 2026 | 5.04% |
+
+Only the funding rate response changed. A repeat returned `already_active`. The restored archive passed five recovery checks with 268 filings, 2,192 statement observations, and 5,238 yields over 1,746 days. The rehearsal used a placeholder review, which does not approve publication.
+
 ## Limits
 
-- The real 14B.1 candidate has not been through the rehearsal yet.
 - The filing download in step 2 has not been run against the SEC. The amendment test supplies the files directly.
 - AOS, IEX, and LECO filings are refused because their statements need reviewed samples first.
 - A revised Treasury yield for a published day stays held. There is no path yet to publish the revision.
@@ -90,7 +100,7 @@ FILING_COVERAGE_DRILL_DSN='host=/tmp port=55499 user=admin dbname=postgres' FILI
 
 ## Before enabling it
 
-1. Pass the rehearsal with the real candidate and complete its review.
+1. Complete the owner's review of the real candidate.
 2. Refresh the hosted drill catalog, then apply `hosted_coverage.sql` and `hosted_release.sql` with `-v schema=ftf_release_drill`.
 3. Prepare, publish, repeat, and roll back on the drill catalog, and compare the private API responses.
 4. Rebuild the recovery job image, because the old one rejects any update.

@@ -174,13 +174,13 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.3 · Publish changed data with recovery
 
-**Status: Pending, 27 December 2026.** Built and proven on a controlled release in the cloud session. The rehearsal with the real 14B.1 candidate on the owner's computer is still outstanding. Nothing was published, so the public site still shows 19 November 2026 for filings and Treasury.
+**Status: Complete as a rehearsal, 27 December 2026.** Proven on a controlled release in the cloud session and with the real 14B.1 candidate in a private copy of the catalog on the owner's computer. Nothing was published, so the public site still shows 19 November 2026 for filings and Treasury.
 
 - **What changed.** A candidate builder that extends the active version, a named review, conditional publication for the local and hosted catalogs, a release log that links each change to the previous version and its coverage record, and reviewed dismissal of irrelevant notices. [Process, evidence, and limits](docs/update_release.md)
-- **Gate evidence so far.** One continuous drill covers a positive Treasury update, a late value-changing amendment, failed candidates, a repeated request, and a rollback with the old archives intact. It records the API response at each boundary. The amendment is a controlled fixture. The pipeline suite ran 111 tests with 2 skipped, and the API suite ran 83 with 29 skipped because they need the full local release.
-- **Outstanding.** Run `bash infrastructure/rehearse_update.sh` on the owner's computer. It uses a private copy of the catalog.
+- **Controlled drill.** One continuous drill covers a positive Treasury update, a late value-changing amendment, failed candidates, a repeated request, and a rollback with the old archives intact. It records the API response at each boundary. The amendment is a controlled fixture. The pipeline suite ran 111 tests with 2 skipped, and the API suite ran 83 with 29 skipped because they need the full local release.
+- **Real candidate.** `c174271d7868…` moved the private copy from v0006 to v0007, with both dates at 24 December 2026 and 5,238 Treasury yields. Only the rate response changed. Two bad requests were refused, a repeat added no version, recovery checks passed, and the rollback returned the v0006 responses exactly.
 - **Limits.** The drill used PostgreSQL 16, while the hosted database uses 17. The SEC filing download is untested. New AOS, IEX, and LECO filings need reviewed samples first. A revised yield for a published Treasury day stays held.
-- **Separate approvals.** Publishing the candidate, the hosted migrations, and a rebuilt recovery image.
+- **Separate approvals.** The owner's review of the candidate, its publication, the hosted migrations, and a rebuilt recovery image.
 
 **Deliverable.** A reviewable path from archived evidence through a validated candidate to an approved activation, with hold and rollback behavior.
 
