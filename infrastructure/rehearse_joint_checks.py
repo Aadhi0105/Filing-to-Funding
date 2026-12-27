@@ -18,8 +18,6 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rehearse_joint as joint
-from pipelines.rehearse_update import DATED, differences, responses
-from rehearse_joint_update import PrivateApi
 
 PAUSED = "g14-paused"
 DAILY = "filing-to-funding-source-check"
@@ -158,6 +156,10 @@ def advance(auth):
 
 
 def pause(auth):
+    # These need the project's Python environment. The alert helpers below do not.
+    from pipelines.rehearse_update import DATED, differences, responses
+    from rehearse_joint_update import PrivateApi
+
     serving, active = joint.traffic(), joint.page(auth)
     revision = f"{joint.SERVICE}-{PAUSED}"
     if not joint.exists("run", "revisions", "describe", revision, *joint.RUN):

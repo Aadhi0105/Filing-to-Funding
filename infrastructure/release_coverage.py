@@ -1,18 +1,21 @@
 """Turn on daily filing coverage for the live catalog. Each stage needs the owner's approval.
 
-python3 infrastructure/release_coverage.py check|access|job|run|schedule|pause
+python3 infrastructure/release_coverage.py check|access|job|run|schedule|alert|pause
 
 The job has its own identity, password, and database login. It can only add coverage records. It cannot change the published
-data, the source checks, or the active version. `run` records coverage once, and `schedule` then repeats it every day.
+data, the source checks, or the active version. `run` records coverage once, and `schedule` then repeats it every day. `alert`
+sends the owner a message when the job fails or finds something to review, and sends one test message.
 Secrets are never printed.
 """
 
 import json
 import shutil
 import sys
+import time
 from datetime import datetime, timezone
 
 import rehearse_joint as joint
+import rehearse_joint_checks as checks
 from rehearse_joint_research import PUBLIC
 
 joint.PURPOSE, joint.DRILL = "live", "ftf_release"
@@ -23,6 +26,10 @@ joint.LOGIN_DAYS = 90
 JOB, SCHEDULE, DAILY = joint.COVERAGE_JOB, "filing-to-funding-daily-coverage", "filing-to-funding-source-check"
 # The source check starts at 19:15 and has finished within 40 seconds. A late check makes coverage wait for the next day.
 TIME, ZONE = "30 19 * * *", "America/New_York"
+ALERT = "Daily coverage needs attention"
+# The job logs a warning when a filing needs review or coverage falls behind, and an error when it fails.
+ALERT_FILTER = (f'(resource.type="cloud_run_job" AND resource.labels.job_name="{JOB}" AND severity>=WARNING) OR '
+                f'(resource.type="cloud_scheduler_job" AND resource.labels.job_id="{SCHEDULE}" AND severity>=ERROR)')
 LOCATION = (*joint.HERE, "--location", joint.REGION)
 PAGES = ("companies", "overview", "peers?duration=annual", "funding/curve",
          "companies/0000049826/analysis?fiscal_year=2026&quarter=2", "companies/0000029905/analysis?fiscal_year=2025&duration=annual")
@@ -127,13 +134,46 @@ def schedule_stage():
     print(f"{SCHEDULE} runs every day at 19:30 New York, 15 minutes after the source check")
 
 
+def alert_stage():
+    if not there("schedule"):
+        joint.stop("Finish the schedule stage first.")
+    route, subscription = checks.alert_route()
+    policies = checks.monitoring("alertPolicies?pageSize=100")["alertPolicies"]
+    auth = joint.gcloud("auth", "print-access-token", private=True).stdout.strip()
+    if not any(policy["displayName"] == ALERT for policy in policies):
+        channels = next(policy["notificationChannels"] for policy in policies if policy["displayName"] == route)
+        status, text, _ = joint.fetch(f"https://monitoring.googleapis.com/v3/projects/{joint.PROJECT}/alertPolicies", auth, {
+            "displayName": ALERT, "combiner": "OR", "enabled": True, "notificationChannels": channels,
+            "documentation": {"mimeType": "text/markdown", "content": (
+                "The daily coverage job failed, or a filing needs review. The public site keeps the last verified date.")},
+            "conditions": [{"displayName": "Coverage warning or failure", "conditionMatchedLog": {"filter": ALERT_FILTER}}],
+            "alertStrategy": {"notificationRateLimit": {"period": "3600s"}, "autoClose": "1800s"}})
+        if status != 200:
+            joint.stop(f"The alert was not created (status {status}): {text[:200]}")
+        print(f"Created the alert '{ALERT}' with {len(channels)} channels, the same as '{route}'. Waiting two minutes")
+        time.sleep(120)
+    since = datetime.now(timezone.utc).replace(microsecond=0)
+    status, text, _ = joint.fetch("https://logging.googleapis.com/v2/entries:write", auth, {"entries": [{
+        "logName": f"projects/{joint.PROJECT}/logs/coverage-alert-test", "severity": "WARNING",
+        "resource": {"type": "cloud_run_job", "labels": {
+            "project_id": joint.PROJECT, "location": joint.REGION, "job_name": JOB}},
+        "jsonPayload": {"event": "coverage_alert_test", "message": "Test only. Nothing is wrong."}}]})
+    if status != 200:
+        joint.stop(f"The test message was not written (status {status}): {text[:200]}")
+    print("Sent a test message. Waiting up to five minutes for the alert")
+    waited = checks.delivered(ALERT, subscription, since)
+    joint.expect("the test alert arrives", waited is not None)
+    if waited is not None:
+        print(f"Alert received {waited:.0f}s after the test. An email should arrive too")
+
+
 def pause_stage():
     joint.gcloud("scheduler", "jobs", "pause", SCHEDULE, *LOCATION)
     print("Daily coverage is paused. The public site keeps the last verified date and no record is deleted.")
 
 
 STAGES = {"check": check_stage, "access": joint.access_stage, "job": joint.job_stage, "run": run_stage,
-          "schedule": schedule_stage, "pause": pause_stage}
+          "schedule": schedule_stage, "alert": alert_stage, "pause": pause_stage}
 
 
 def main():
