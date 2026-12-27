@@ -4,8 +4,9 @@ import hashlib
 import json
 import os
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
@@ -88,6 +89,46 @@ class JapanLiquidity(BaseModel):
     scope: Literal["consolidated"] = "consolidated"
     issuers: list[JapanIssuer]
     benchmark: JapanBenchmark
+
+
+JapanMetric = Literal["operating_cash_flow", "cash", "current_assets", "current_liabilities",
+                      "working_capital", "current_ratio"]
+
+
+class JapanHistoryPoint(BaseModel):
+    period_start: date | None
+    period_end: date
+    value: str | None
+    status: Literal["available", "period_not_ended", "not_filed_by_cutoff", "no_reviewed_filing",
+                    "missing_compatible_operands", "nonpositive_denominator"]
+    # Filings for this year were reviewed up to this day. It can be earlier than the selected cutoff.
+    evidence_through: date | None
+    covers_cutoff: bool
+    citations: list[str]
+
+
+class JapanMetricHistory(BaseModel):
+    metric: JapanMetric
+    unit: Literal["JPY_millions", "x"]
+    points: list[JapanHistoryPoint]
+
+
+class JapanIssuerHistory(BaseModel):
+    name: str
+    ticker: str
+    metrics: list[JapanMetricHistory]
+
+
+class JapanHistory(BaseModel):
+    dataset_version: str
+    snapshot_id: str
+    filed_by: date
+    cutoff_timezone: Literal["Asia/Tokyo"] = "Asia/Tokyo"
+    currency: Literal["JPY"] = "JPY"
+    amount_scale: Literal[1000000] = 1000000
+    accounting_basis: Literal["IFRS"] = "IFRS"
+    scope: Literal["consolidated"] = "consolidated"
+    issuers: list[JapanIssuerHistory]
 
 
 def require_enabled():
@@ -199,6 +240,51 @@ def benchmark_at(observed_on, eligible_on, yields_percent, cutoff):
                           source_url=f"{MOF_RATES}/index.htm", method_url=f"{MOF_RATES}/qa.htm")
 
 
+def select_version(request, dataset_version, expected_snapshot_id):
+    for name in ("dataset_version", "period_end", "filed_by", "expected_snapshot_id"):
+        if len(request.query_params.getlist(name)) > 1:
+            raise HTTPException(422, "Choose one value for each Japan filter")
+    baseline, candidate, catalog, candidate_unavailable = snapshot_inputs()
+    selected = dataset_version or catalog.active_version
+    if selected == NEXT_VERSION and candidate_unavailable:
+        raise HTTPException(503, "The reviewed Japan candidate could not be verified")
+    version = next((entry for entry in catalog.versions if entry.version == selected), None)
+    if version is None:
+        raise HTTPException(404, "Japan dataset version unavailable")
+    if expected_snapshot_id is not None and version.snapshot_id != expected_snapshot_id:
+        raise HTTPException(409, "The selected Japan snapshot changed. Reload the page.")
+    return baseline, candidate, version
+
+
+def tokyo_day(value, default):
+    try:
+        return date.fromisoformat(value) if value is not None else default
+    except ValueError as error:
+        raise HTTPException(422, "Choose a valid Tokyo cutoff") from error
+
+
+def period_issuers(baseline, candidate, period, cutoff):
+    if period.period_end.isoformat() == baseline["periodEnd"]:
+        return original_issuers(baseline, cutoff)
+    return backfill_issuers(candidate, cutoff)
+
+
+def history_value(metric, facts):
+    """Return an exact value, its status, and its sources from one year's reported facts."""
+    if metric in facts:
+        return str(facts[metric].amount_jpy_millions), "available", [facts[metric].citation]
+    inputs = [facts.get(key) for key in ("current_assets", "current_liabilities")]
+    if metric not in ("working_capital", "current_ratio") or None in inputs:
+        return None, "missing_compatible_operands", []
+    assets, liabilities = (fact.amount_jpy_millions for fact in inputs)
+    citations = list(dict.fromkeys(fact.citation for fact in inputs))
+    if metric == "working_capital":
+        return str(assets - liabilities), "available", citations
+    if liabilities <= 0:
+        return None, "nonpositive_denominator", citations
+    return format(Decimal(assets) / liabilities, "f"), "available", citations
+
+
 @router.get("/datasets", response_model=JapanCatalog)
 def japan_datasets():
     return snapshot_inputs()[2]
@@ -212,36 +298,62 @@ def japan_liquidity(
     filed_by: Annotated[str | None, Query(pattern=DATE_PATTERN)] = None,
     expected_snapshot_id: Annotated[str | None, Query(pattern=r"^[a-f0-9]{64}$")] = None,
 ):
-    for name in ("dataset_version", "period_end", "filed_by", "expected_snapshot_id"):
-        if len(request.query_params.getlist(name)) > 1:
-            raise HTTPException(422, "Choose one value for each Japan filter")
-    baseline, candidate, catalog, candidate_unavailable = snapshot_inputs()
-    selected = dataset_version or catalog.active_version
-    if selected == NEXT_VERSION and candidate_unavailable:
-        raise HTTPException(503, "The reviewed Japan candidate could not be verified")
-    version = next((entry for entry in catalog.versions if entry.version == selected), None)
-    if version is None:
-        raise HTTPException(404, "Japan dataset version unavailable")
-    if expected_snapshot_id is not None and version.snapshot_id != expected_snapshot_id:
-        raise HTTPException(409, "The selected Japan snapshot changed. Reload the page.")
+    baseline, candidate, version = select_version(request, dataset_version, expected_snapshot_id)
     period = version.periods[0] if period_end is None else next(
         (item for item in version.periods if item.period_end.isoformat() == period_end), None)
     if period is None:
         raise HTTPException(422, "The reporting year is unavailable in this Japan dataset")
-    try:
-        cutoff = date.fromisoformat(filed_by) if filed_by is not None else period.reviewed_through
-    except ValueError as error:
-        raise HTTPException(422, "Choose a valid Tokyo cutoff") from error
+    cutoff = tokyo_day(filed_by, period.reviewed_through)
     if not period.period_end <= cutoff <= period.reviewed_through:
         raise HTTPException(422, "The Tokyo cutoff is outside this reporting year's reviewed window")
 
     if period.period_end.isoformat() == baseline["periodEnd"]:
         original = baseline["benchmark"]
         benchmark = benchmark_at(original["observedOn"], original["availableOn"], original["yieldsPct"], cutoff)
-        issuers = original_issuers(baseline, cutoff)
     else:
         rates = candidate["benchmark"]
         benchmark = benchmark_at(rates["observed_on"], rates["eligible_on"], rates["yields_percent"], cutoff)
-        issuers = backfill_issuers(candidate, cutoff)
+    issuers = period_issuers(baseline, candidate, period, cutoff)
     return JapanLiquidity(dataset_version=version.version, snapshot_id=version.snapshot_id, period=period,
                           filed_by=cutoff, issuers=issuers, benchmark=benchmark)
+
+
+@router.get("/history", response_model=JapanHistory)
+def japan_history(
+    request: Request,
+    dataset_version: Annotated[str | None, Query(pattern=VERSION_PATTERN)] = None,
+    filed_by: Annotated[str | None, Query(pattern=DATE_PATTERN)] = None,
+    expected_snapshot_id: Annotated[str | None, Query(pattern=r"^[a-f0-9]{64}$")] = None,
+):
+    """Apply one Tokyo cutoff to every reviewed year and say where a year's evidence stops before it."""
+    baseline, candidate, version = select_version(request, dataset_version, expected_snapshot_id)
+    periods = sorted(version.periods, key=lambda period: period.period_end)
+    latest = max(period.reviewed_through for period in periods)
+    cutoff = tokyo_day(filed_by, latest)
+    if not periods[0].period_end <= cutoff <= latest:
+        raise HTTPException(422, "The Tokyo cutoff is outside this dataset's reviewed dates")
+
+    issuers = {}
+    for period in periods:
+        ended = period.period_end <= cutoff
+        through = min(cutoff, period.reviewed_through) if ended else None
+        # An issuer's name is needed even for a year that has not ended, so read that year's first day.
+        for issuer in period_issuers(baseline, candidate, period, through or period.period_end):
+            entry = issuers.setdefault(issuer.ticker, JapanIssuerHistory(
+                name=issuer.name, ticker=issuer.ticker,
+                metrics=[JapanMetricHistory(metric=metric, unit="x" if metric == "current_ratio" else "JPY_millions", points=[])
+                         for metric in get_args(JapanMetric)]))
+            for history in entry.metrics:
+                if not ended:
+                    value, status, citations = None, "period_not_ended", []
+                elif not issuer.filings:
+                    value, citations = None, []
+                    status = "not_filed_by_cutoff" if through == cutoff else "no_reviewed_filing"
+                else:
+                    value, status, citations = history_value(history.metric, issuer.facts)
+                history.points.append(JapanHistoryPoint(
+                    period_start=period.period_start if history.metric == "operating_cash_flow" else None,
+                    period_end=period.period_end, value=value, status=status, evidence_through=through,
+                    covers_cutoff=through == cutoff, citations=citations))
+    return JapanHistory(dataset_version=version.version, snapshot_id=version.snapshot_id, filed_by=cutoff,
+                        issuers=sorted(issuers.values(), key=lambda issuer: issuer.ticker))

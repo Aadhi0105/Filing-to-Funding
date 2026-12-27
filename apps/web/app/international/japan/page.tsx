@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import type { components } from "../../api-types";
 import { Workspace } from "../../workspace";
 import { japanDatasetsEnabled, japanPilotEnabled } from "../../feature-flags";
-import { japanRead } from "./japan-api";
+import { japanHistory, japanRead } from "./japan-api";
 import { JapanDatasetControls } from "./japan-dataset-controls";
+import { JapanHistoryPanel } from "./japan-history";
 import { JapanLiquidityPanels, displayDate } from "./japan-liquidity";
 import pilot from "./japan-v0001.json";
 import styles from "./japan.module.css";
@@ -73,6 +74,7 @@ export default async function JapanPilot({ searchParams }: { searchParams: Promi
 
   let alert: string | null = null;
   let report: JapanReport | null = null;
+  let history: components["schemas"]["JapanHistory"] | null | undefined;
   if (japanDatasetsEnabled && !catalog) {
     alert = "The Japan dataset catalog is unavailable. Try again shortly.";
   } else if (japanDatasetsEnabled && !version) {
@@ -83,10 +85,12 @@ export default async function JapanPilot({ searchParams }: { searchParams: Promi
     alert = "Choose one valid cutoff between " + displayDate(shownPeriod.period_end) + " and " +
       displayDate(shownPeriod.reviewed_through) + ".";
   } else if (version && period) {
-    const candidate = await japanRead("liquidity", new URLSearchParams({
-      dataset_version: version.version, period_end: period.period_end, filed_by: cutoff,
-      expected_snapshot_id: version.snapshot_id,
-    }));
+    const selection = { dataset_version: version.version, filed_by: cutoff, expected_snapshot_id: version.snapshot_id };
+    const [candidate, points] = await Promise.all([
+      japanRead("liquidity", new URLSearchParams({ ...selection, period_end: period.period_end })),
+      japanHistory(new URLSearchParams(selection)),
+    ]);
+    history = points && (points.snapshot_id !== version.snapshot_id || points.filed_by !== cutoff) ? null : points;
     if (candidate?.snapshot_id === version.snapshot_id && candidate.dataset_version === version.version &&
         candidate.period.period_end === period.period_end && candidate.filed_by === cutoff) report = candidate;
     else alert = "The selected Japan data is unavailable. Reload to try again.";
@@ -129,6 +133,9 @@ export default async function JapanPilot({ searchParams }: { searchParams: Promi
 
     {alert && <p className="panel notice error" role="alert">{alert}</p>}
     {report && <JapanLiquidityPanels report={report} />}
+    {report && history && <JapanHistoryPanel key={history.snapshot_id + history.filed_by} history={history} />}
+    {report && history === null && <p className="panel notice error" role="alert">
+      The annual history is unavailable. Reload to try again.</p>}
 
     <section className="panel research-section" aria-labelledby="japan-comparability">
       <div className="panel-heading"><div>

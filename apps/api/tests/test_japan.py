@@ -1,10 +1,13 @@
+from decimal import ROUND_HALF_UP, Decimal
 from os import environ
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from apps.api import japan
 from apps.api.main import app
 
 CANDIDATE = environ.get("FILING_TEST_JAPAN_CANDIDATE") or str(
@@ -81,3 +84,64 @@ class JapanApiTest(TestCase):
             self.assertTrue(after["issuers"][0]["facts"]["cash"]["citation"].endswith("S100W56G.pdf#page=111"))
             self.assertEqual(after["benchmark"]["yields_percent"]["10Y"], "1.497")
             self.assertNotIn("retrieved_at", str(after))
+
+    def test_history_uses_one_cutoff_and_reports_earlier_evidence(self):
+        # The routes alone, so these reads do not use up the request limit shared by the other tests.
+        routes = FastAPI()
+        routes.include_router(japan.router)
+        self.client = TestClient(routes)
+        with patch.dict(environ, {"FILING_JAPAN_DATASETS": "1", "FILING_JAPAN_CANDIDATE": CANDIDATE,
+                                  "FILING_JAPAN_ACTIVE_VERSION": "jp-v0002"}):
+            def history(query=""):
+                return self.client.get(BASE + "/history?" + query).raise_for_status().json()
+
+            def points(result, ticker, metric):
+                issuer = next(entry for entry in result["issuers"] if entry["ticker"] == ticker)
+                return next(entry for entry in issuer["metrics"] if entry["metric"] == metric)["points"]
+
+            latest = history()
+            self.assertEqual(latest["filed_by"], "2026-06-24")
+            older, newer = points(latest, "6501", "operating_cash_flow")
+            self.assertEqual((older["value"], older["evidence_through"], older["covers_cutoff"]), ("1172240", "2025-07-31", False))
+            self.assertEqual((newer["value"], newer["evidence_through"], newer["covers_cutoff"]), ("1668061", "2026-06-24", True))
+            self.assertEqual((older["period_start"], points(latest, "6501", "cash")[0]["period_start"]), ("2024-04-01", None))
+            ratio = points(latest, "7011", "current_ratio")[1]
+            self.assertTrue(ratio["value"].startswith("1.27673"))
+            self.assertEqual(len(ratio["citations"]), 2)
+
+            views = {}
+            # Every point agrees with the published single-year view on the day its evidence stops.
+            for query in ("", "filed_by=2026-06-22", "filed_by=2025-07-30", "filed_by=2025-07-31", "filed_by=2025-06-25",
+                          "filed_by=2026-01-15", "filed_by=2026-03-31"):
+                result = history(query)
+                for issuer in result["issuers"]:
+                    for metric in issuer["metrics"]:
+                        for point in metric["points"]:
+                            with self.subTest(query=query, ticker=issuer["ticker"], metric=metric["metric"], end=point["period_end"]):
+                                if point["evidence_through"] is None:
+                                    self.assertEqual((point["value"], point["status"]), (None, "period_not_ended"))
+                                    self.assertLess(result["filed_by"], point["period_end"])
+                                    continue
+                                self.assertLessEqual(point["evidence_through"], result["filed_by"])
+                                key = (point["period_end"], point["evidence_through"])
+                                if key not in views:
+                                    views[key] = self.client.get(BASE + "/liquidity", params={
+                                        "period_end": key[0], "filed_by": key[1]}).raise_for_status().json()
+                                view = views[key]
+                                single = next(entry for entry in view["issuers"] if entry["ticker"] == issuer["ticker"])
+                                shown = single.get(metric["metric"], single["facts"].get(metric["metric"], {}).get("amount_jpy_millions"))
+                                self.assertEqual(point["value"] is None, shown is None)
+                                self.assertEqual(point["status"] == "available", shown is not None)
+                                if metric["metric"] == "current_ratio" and shown:
+                                    self.assertEqual(str(Decimal(point["value"]).quantize(Decimal("0.01"), ROUND_HALF_UP)), shown)
+                                elif shown is not None:
+                                    self.assertEqual(point["value"], str(shown))
+            self.assertEqual(points(history("filed_by=2026-06-22"), "7011", "cash")[1]["status"], "not_filed_by_cutoff")
+            self.assertEqual(len(points(history("dataset_version=jp-v0001"), "6501", "cash")), 1)
+            for query, status in (("filed_by=2025-03-30", 422), ("filed_by=2026-06-25", 422), ("filed_by=2026-02-30", 422),
+                                  ("dataset_version=jp-v0001&filed_by=2025-07-31", 422), ("dataset_version=jp-v0009", 404),
+                                  ("expected_snapshot_id=" + "a" * 64, 409), ("filed_by=2026-06-22&filed_by=2026-06-23", 422)):
+                with self.subTest(query=query):
+                    self.assertEqual(self.client.get(BASE + "/history?" + query).status_code, status)
+        with patch.dict(environ, {"FILING_JAPAN_DATASETS": "0"}):
+            self.assertEqual(self.client.get(BASE + "/history").status_code, 404)
