@@ -341,7 +341,8 @@ def execute(job, *options):
         events = [entry["jsonPayload"] for entry in entries]
         final = [event for event in events if event["event"] in (
             "coverage_recorded", "coverage_failed", "refresh_completed", "refresh_failed", "refresh_skipped",
-            "source_heartbeat_current", "source_heartbeat_overdue", "source_heartbeat_unavailable")]
+            "source_heartbeat_current", "source_heartbeat_overdue", "source_heartbeat_unavailable",
+            "hosted_recovery_completed")]
         if final:
             return done.returncode == 0, final[0], seconds
         time.sleep(5)
