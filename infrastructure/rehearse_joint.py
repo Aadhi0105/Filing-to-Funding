@@ -30,6 +30,7 @@ SECRET, ACCOUNT, LOGIN = "ftf-runtime-coverage-db", "ftf-coverage-rehearsal", "f
 IDENTITY = f"{ACCOUNT}@{PROJECT}.iam.gserviceaccount.com"
 REGISTRY = f"{REGION}-docker.pkg.dev/{PROJECT}/ftf-private"
 DRILL = "ftf_release_drill"
+PURPOSE = "rehearsal"
 LOGIN_DAYS = 14
 ROOT = Path(__file__).resolve().parents[1]
 LOG = Path.home() / "g14-joint-rehearsal.log"
@@ -271,7 +272,7 @@ def access_stage():
         stop("Run this stage on your Mac. It puts the database command on the clipboard.")
     settings = source_settings()
     if not exists("iam", "service-accounts", "describe", IDENTITY, *HERE):
-        gcloud("iam", "service-accounts", "create", ACCOUNT, *HERE, "--display-name", "Coverage rehearsal job")
+        gcloud("iam", "service-accounts", "create", ACCOUNT, *HERE, "--display-name", f"Coverage {PURPOSE} job")
         print(f"Created the identity {ACCOUNT}")
         time.sleep(10)
     if not exists("secrets", "describe", SECRET, *HERE):
@@ -290,7 +291,7 @@ def access_stage():
     scope = f"projects/_/buckets/{settings['bucket']}/objects/sources/"
     gcloud("storage", "buckets", "add-iam-policy-binding", f"gs://{settings['bucket']}", *HERE, "--member", member,
            "--role", "roles/storage.objectViewer",
-           f"--condition=^:^title=coverage-rehearsal-sources:expression=resource.name.startsWith('{scope}')")
+           f"--condition=^:^title=coverage-{PURPOSE}-sources:expression=resource.name.startsWith('{scope}')")
     print("The identity can read its password, the database certificate, and archived source checks only")
     expiry = (datetime.now(timezone.utc) + timedelta(days=LOGIN_DAYS)).strftime("%Y-%m-%d %H:%M:%S+00")
     copy(f"ALTER ROLE {LOGIN} LOGIN PASSWORD '{scram(password)}' VALID UNTIL '{expiry}';\n")
@@ -318,7 +319,7 @@ def job_stage():
                f"FILING_ARCHIVE_BUCKET={settings['bucket']}")),
            f"--set-secrets=/secrets/coverage/password={SECRET}:{version},"
            f"{settings['ca_file']}={settings['ca_secret']}:{settings['ca_version']}")
-    print(f"Created {COVERAGE_JOB}. It has no schedule and can only write to the rehearsal catalog.")
+    print(f"Created {COVERAGE_JOB}. It has no schedule and can only write coverage records to {DRILL}.")
 
 
 def execute(job, *options):
