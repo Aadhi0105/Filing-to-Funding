@@ -3,7 +3,7 @@ import type { components } from "./api-types";
 type Model = components["schemas"];
 export type HistoryMetric = Model["MetricHistory"]["metric"];
 export type ChartPoint = Omit<Model["Point"], "period_end"> & {
-  period_end: string | null; fact_ids?: number[]; debt_basis?: string | null;
+  period_end: string | null; fact_ids?: number[]; debt_basis?: string | null; label?: string;
 };
 
 export const metricGroups: [string, HistoryMetric[]][] = [
@@ -15,6 +15,7 @@ const historyMetrics = metricGroups.flatMap(([, metrics]) => metrics);
 const metricLabels: Record<string, string> = {
   operating_cash_flow: "Operating cash flow", cash_capex: "Cash capital expenditure", free_cash_flow: "Free cash flow",
   fcf_margin: "FCF margin", cash_conversion: "Cash conversion", current_ratio: "Current ratio", cash_ratio: "Cash ratio",
+  cash: "Cash and cash equivalents", current_assets: "Current assets", current_liabilities: "Current liabilities",
   working_capital: "Working capital", borrowing_debt: "Borrowing debt", net_borrowing_debt: "Net borrowing debt",
   cash_to_debt: "Cash to borrowing debt", debt_to_assets: "Borrowing debt to assets",
 };
@@ -50,6 +51,9 @@ const statusLabels: Record<string, string> = {
   unsupported_fiscal_period: "Fiscal period not supported",
   invalid_capex_basis: "Capital expenditure sign not accepted",
   invalid_borrowing_basis: "Borrowing inputs do not reconcile",
+  period_not_ended: "Year not ended at this cutoff",
+  not_filed_by_cutoff: "Not filed by this cutoff",
+  no_reviewed_filing: "No reviewed filing",
 };
 const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const preciseFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
@@ -70,6 +74,7 @@ export function labelFor(metric: string) {
 export function displayValue(value: string | null, unit: string, compact = false, precise = false) {
   if (value === null) return "—";
   const amount = Number(value);
+  if (unit === "JPY_millions") return `${amount < 0 ? "−" : ""}¥${BigInt(value.replace("-", "")).toLocaleString("en-US")}M`;
   if (unit === "USD") {
     if (compact && Math.abs(amount) >= 1e6) {
       const divisor = Math.abs(amount) >= 1e9 ? 1e9 : 1e6;
@@ -131,7 +136,7 @@ export function chartSlots(points: ChartPoint[]) {
         slots.push({ label: fiscalLabel(year, quarter) });
       }
     }
-    slots.push({ label: fiscalLabel(point.fiscal_year, point.quarter), point });
+    slots.push({ label: point.label || fiscalLabel(point.fiscal_year, point.quarter), point });
   });
   return slots;
 }

@@ -126,6 +126,12 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.4 · Verify, then release with 14B.4
 
+**Status: Pending, 27 December 2026.** The Japan history chart is built and checked in the cloud session. Nothing is deployed.
+
+- **What changed.** Six annual Japan measures on the existing chart, from one new read-only API route. The two reviewed years have no common cutoff, so the chart gives each year its own reviewed-through date and does not join them. [Rules and evidence](docs/joint_release_acceptance.md)
+- **Checked.** 94 existing Japan responses are unchanged, and the page works without the new API. The API suite ran 84 tests with 29 skipped because they need the full local release. Eight browser tests could not pass on the partial cloud data and also fail on the previous `main`.
+- **Outstanding.** The full browser run on the owner's computer, then the API release, protected preview, and joint signoff.
+
 **Deliverable.** Verification matrix and a release candidate exercising both market experiences with their existing qualified history.
 
 - Cover latest, Filed by date, and explicit archives. Verify before and at a real filing or amendment boundary and verify that a missing scope stays missing. Compare exact API, accessible table, and CSV values, statuses, version, period, and cutoff. Recheck Peer Comparison, Overview, Debt & revolvers, and the manual funding flow for unintended side effects.
@@ -193,6 +199,11 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 **Gate.** Prove one reviewed positive update, a late or value-changing amendment using a real or controlled fixture, a failed candidate, a repeat activation request, and a rollback with a preserved old archive. Capture the expected public response at each boundary.
 
 ### 14B.4 · Joint hosted acceptance and cost review
+
+**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. No hosted step has run.
+
+- **Checked.** Holiday, weekend, part-checked day, failed and missed checks, a late amendment, publication, and rollback, with the page message recorded for each. [Scenario table](docs/joint_release_acceptance.md#daily-data-scenarios)
+- **Outstanding.** Hosted rehearsal, watchdog and access checks, measured speed and cost, a proven pause, and the owner's activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
 
 **Deliverable.** A protected-preview signoff and an activation decision for the owner.
 

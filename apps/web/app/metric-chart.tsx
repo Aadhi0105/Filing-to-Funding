@@ -20,6 +20,7 @@ function axisLabel(value: number, unit: string) {
   const amount = Math.abs(value).toLocaleString("en-US", { maximumFractionDigits: 2 });
   const sign = value < 0 ? "−" : "";
   if (unit === "USD") return `${sign}$${amount}M`;
+  if (unit === "JPY_millions") return `${sign}¥${amount}M`;
   return `${sign}${amount}${unit === "fraction" ? "%" : "×"}`;
 }
 
@@ -36,7 +37,7 @@ export function MetricChart({ points, unit, name, selected, onPoint }: {
     const slots = chartSlots(points);
     chart.setOption({
       animation: false,
-      grid: { left: 68, right: 24, top: 24, bottom: 44 },
+      grid: { left: unit === "JPY_millions" ? 92 : 68, right: 24, top: 24, bottom: 44 },
       tooltip: { trigger: "axis", formatter: (items: unknown) => {
         const { dataIndex } = (items as { dataIndex: number }[])[0];
         const { label, point } = slots[dataIndex];

@@ -6,11 +6,24 @@ import { hostedApiConnection } from "../../hosted-api";
 type JapanResponses = {
   datasets: components["schemas"]["JapanCatalog"];
   liquidity: components["schemas"]["JapanLiquidity"];
+  history: components["schemas"]["JapanHistory"];
 };
 
 export async function japanRead<Path extends keyof JapanResponses>(
   path: Path, parameters?: URLSearchParams,
 ): Promise<JapanResponses[Path] | null> {
+  const response = await japanFetch(path, parameters);
+  return response?.ok ? await response.json().catch(() => null) as JapanResponses[Path] | null : null;
+}
+
+/** An API released before history was added answers 404. Callers then leave the chart out. */
+export async function japanHistory(parameters: URLSearchParams) {
+  const response = await japanFetch("history", parameters);
+  if (response?.status === 404) return undefined;
+  return response?.ok ? await response.json().catch(() => null) as JapanResponses["history"] | null : null;
+}
+
+async function japanFetch(path: keyof JapanResponses, parameters?: URLSearchParams): Promise<Response | null> {
   try {
     let base: string;
     const outgoing = new Headers();
@@ -27,10 +40,9 @@ export async function japanRead<Path extends keyof JapanResponses>(
     }
     const url = new URL("/api/v1/japan/" + path, base);
     if (parameters) url.search = parameters.toString();
-    const response = await fetch(url, {
+    return await fetch(url, {
       headers: outgoing, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(6000),
     });
-    return response.ok ? await response.json() as JapanResponses[Path] : null;
   } catch {
     return null;
   }

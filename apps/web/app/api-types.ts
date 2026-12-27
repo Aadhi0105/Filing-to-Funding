@@ -38,6 +38,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/japan/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Japan History
+         * @description Apply one Tokyo cutoff to every reviewed year and say where a year's evidence stops before it.
+         */
+        get: operations["japan_history_api_v1_japan_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets": {
         parameters: {
             query?: never;
@@ -955,6 +975,73 @@ export interface components {
             /** Amendment Scope */
             amendment_scope?: string | null;
         };
+        /** JapanHistory */
+        JapanHistory: {
+            /** Dataset Version */
+            dataset_version: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Filed By
+             * Format: date
+             */
+            filed_by: string;
+            /**
+             * Cutoff Timezone
+             * @default Asia/Tokyo
+             * @constant
+             */
+            cutoff_timezone: "Asia/Tokyo";
+            /**
+             * Currency
+             * @default JPY
+             * @constant
+             */
+            currency: "JPY";
+            /**
+             * Amount Scale
+             * @default 1000000
+             * @constant
+             */
+            amount_scale: 1000000;
+            /**
+             * Accounting Basis
+             * @default IFRS
+             * @constant
+             */
+            accounting_basis: "IFRS";
+            /**
+             * Scope
+             * @default consolidated
+             * @constant
+             */
+            scope: "consolidated";
+            /** Issuers */
+            issuers: components["schemas"]["JapanIssuerHistory"][];
+        };
+        /** JapanHistoryPoint */
+        JapanHistoryPoint: {
+            /** Period Start */
+            period_start: string | null;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Value */
+            value: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "period_not_ended" | "not_filed_by_cutoff" | "no_reviewed_filing" | "missing_compatible_operands" | "nonpositive_denominator";
+            /** Evidence Through */
+            evidence_through: string | null;
+            /** Covers Cutoff */
+            covers_cutoff: boolean;
+            /** Citations */
+            citations: string[];
+        };
         /** JapanIssuer */
         JapanIssuer: {
             /** Name */
@@ -973,6 +1060,15 @@ export interface components {
             current_ratio: string | null;
             /** Scope Note */
             scope_note?: string | null;
+        };
+        /** JapanIssuerHistory */
+        JapanIssuerHistory: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Metrics */
+            metrics: components["schemas"]["JapanMetricHistory"][];
         };
         /** JapanLiquidity */
         JapanLiquidity: {
@@ -1019,6 +1115,21 @@ export interface components {
             /** Issuers */
             issuers: components["schemas"]["JapanIssuer"][];
             benchmark: components["schemas"]["JapanBenchmark"];
+        };
+        /** JapanMetricHistory */
+        JapanMetricHistory: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "operating_cash_flow" | "cash" | "current_assets" | "current_liabilities" | "working_capital" | "current_ratio";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "JPY_millions" | "x";
+            /** Points */
+            points: components["schemas"]["JapanHistoryPoint"][];
         };
         /** JapanPeriod */
         JapanPeriod: {
@@ -1774,6 +1885,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JapanLiquidity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    japan_history_api_v1_japan_history_get: {
+        parameters: {
+            query?: {
+                dataset_version?: string | null;
+                filed_by?: string | null;
+                expected_snapshot_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JapanHistory"];
                 };
             };
             /** @description Validation Error */

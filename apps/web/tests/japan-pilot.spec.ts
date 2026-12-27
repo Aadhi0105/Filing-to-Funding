@@ -43,7 +43,7 @@ test("the Japan pilot replays issuer filings and the JGB release day", async ({ 
 
 test("selects reviewed Japan versions and years without mixing cutoff windows", async ({ page }) => {
   test.skip(process.env.FILING_TEST_JAPAN_DATASETS !== "1", "Requires the Japan catalog and reviewed candidate");
-  await page.goto(route);
+  await page.goto(route + "?dataset_version=jp-v0001");
   const versions = page.getByLabel("Japan dataset", { exact: true });
   const years = page.getByLabel("Reporting year", { exact: true });
   const cutoff = page.getByLabel("Filed by (Tokyo)", { exact: true });
@@ -71,4 +71,36 @@ test("selects reviewed Japan versions and years without mixing cutoff windows", 
   await expect(cutoff).toHaveValue("2026-06-24");
   await expect(comparison.getByText("1,323,480", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Company Explorer", exact: true })).toHaveAttribute("href", "/");
+});
+
+test("charts each reviewed year without presenting different cutoffs as one view", async ({ page }) => {
+  test.skip(process.env.FILING_TEST_JAPAN_DATASETS !== "1", "Requires the Japan catalog and reviewed candidate");
+  await page.goto(route + "?dataset_version=jp-v0002");
+  const panel = page.getByRole("region", { name: "Operating cash flow by year", exact: true }).first();
+  const rows = page.getByTestId("japan-history-row");
+  await expect(panel).toBeVisible();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("¥1,172,240M");
+  await expect(rows.nth(0)).toContainText("Jul 31, 2025");
+  await expect(rows.nth(0)).toContainText("Earlier than the selected cutoff");
+  await expect(rows.nth(1)).toContainText("¥1,668,061M");
+  await expect(rows.nth(1)).not.toContainText("Earlier than the selected cutoff");
+  await expect(page.getByText(/Mar 2025 filings were reviewed only through Jul 31, 2025/)).toBeVisible();
+  await expect(page.getByTestId("metric-chart")).toHaveCount(1);
+  await expect(rows.nth(1).getByRole("link")).toHaveAttribute("href", /#page=118$/);
+
+  await page.getByLabel("Company", { exact: true }).selectOption("7011");
+  await page.getByLabel("Chart metric", { exact: true }).selectOption("current_ratio");
+  await expect(rows.nth(1)).toContainText("1.2767×");
+  await expect(rows.nth(1).getByRole("link")).toHaveCount(2);
+
+  await page.goto(route + "?dataset_version=jp-v0002&period_end=2025-03-31&filed_by=2025-06-25");
+  await expect(rows.nth(0)).toContainText("¥1,172,240M");
+  await expect(rows.nth(1)).toContainText("Year not ended at this cutoff");
+  await page.getByLabel("Company", { exact: true }).selectOption("7011");
+  await expect(rows.nth(0)).toContainText("Not filed by this cutoff");
+  await expect(page.getByTestId("metric-chart")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
