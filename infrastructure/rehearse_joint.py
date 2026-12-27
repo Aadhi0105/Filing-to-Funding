@@ -209,6 +209,7 @@ def api_stage():
         stop("Traffic on the private service changed. Tell Claude before continuing.")
     print("Comparing it with the current private API (about two minutes)")
     compare_api()
+    finish()
 
 
 def compare_api():
@@ -248,7 +249,6 @@ def compare_api():
         times = sorted([request(tag, path, auth)[2] for _ in range(23)][3:])
         print(f"  {label}: median {times[9]:.2f}s, p95 {times[18]:.2f}s")
         expect(f"{label} p95 is under 2 seconds", times[18] < 2)
-    finish()
 
 
 def scram(password):

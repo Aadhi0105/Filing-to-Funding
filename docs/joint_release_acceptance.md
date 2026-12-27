@@ -70,8 +70,8 @@ Each hosted step needs the owner's approval.
 Each step needs the owner's approval.
 
 1. **Website. Done, 27 December 2026.** [Pull request 46](https://github.com/Aadhi0105/Filing-to-Funding/pull/46) merged as `baa4749`. In a browser, the public Research Tools, Research Briefs, and Japan pages worked on v0006 with no page errors.
-2. **Live coverage tables.** Prepared, not applied. Apply `hosted_coverage.sql` to `ftf_release`. The rehearsal login shares the role that gains live access, so the same transaction turns that login off. The rehearsal coverage job then stops working. The live job gets its own login.
-3. **Production API** with `FILING_COVERAGE_LOG=1`, only after step 2.
+2. **Live coverage tables. Done, 27 December 2026, with the owner's approval.** `hosted_coverage.sql` was applied to `ftf_release` in one transaction, which also turned off the rehearsal login. Both tables are empty. The catalog, snapshot list, and last check kept the same fingerprints. The recording function matches the merged file, and differs from the rehearsed copy only by a comment line. The API reader can read coverage records and cannot write them. No coverage login can sign in.
+3. **Production API.** Prepared, not deployed. [Script](../infrastructure/release_joint.py) stages: `prepare` adds the rehearsed image with `FILING_COVERAGE_LOG=1` and no public traffic, then compares it with the current version. `live` repeats the comparison and moves traffic. `rollback` returns to `g14a-history`. Readers get the Japan history chart, and the update notice names the waiting Treasury rates.
 4. **Daily coverage job** with a new identity, login, and schedule after the daily source check.
 5. **v0007**, after the owner's own review. It needs `hosted_release.sql` on the live catalog, its own database, and a rebuilt recovery image.
 
