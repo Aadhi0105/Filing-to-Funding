@@ -32,7 +32,8 @@ class ExplorerAPIIntegration(unittest.TestCase):
         six = {"DOV", "ITW", "ROK", "AOS", "IEX", "LECO"}
         self.assertEqual({item["ticker"] for item in original["companies"]}, six)
         companies = self.get("companies")
-        expected = six | {"FLS", "HUBB", "IR", "XYL"} if catalog["active_version"] == "v0006" else six
+        expanded = catalog["active_version"] in {"v0006", "v0007"}
+        expected = six | {"FLS", "HUBB", "IR", "XYL"} if expanded else six
         self.assertEqual({item["ticker"] for item in companies["companies"]}, expected)
         contract = self.client.get("/openapi.json").json()
         self.assertIn("text/csv", contract["paths"]["/api/v1/companies/{cik}/export.csv"]["get"]["responses"]["200"]["content"])

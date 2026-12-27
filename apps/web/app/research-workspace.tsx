@@ -8,6 +8,7 @@ import type { components } from "./api-types";
 import { coverageEnd } from "./coverage";
 import { peerMetrics as metrics } from "./peer-settings";
 import { Workspace } from "./workspace";
+import { OverviewCompanyCard } from "./overview-company-card";
 import { analystWorkspaceEnabled } from "./feature-flags";
 import { SaveFundingForm } from "./workspace/funding-forms";
 import { FilingAssistantForm } from "./filing-assistant-form";
@@ -155,20 +156,14 @@ function Overview({ query, filters }: { query: string; filters: Filters }) {
         })))} />
     </div>
     <div className="cohort-grid">
-    {result.rows.map(({ company, period, note, metrics: values }) => <article className="panel cohort-card" key={company.cik}>
-      <header>
-        <span className="ticker">{company.ticker}</span>
-        <h2>{company.name}</h2>
-        <p>{period ? `FY${period.fiscal_year} Q${period.quarter} · ${date(period.period_end)}` : "No eligible fiscal quarter"}</p>
-      </header>
-      <dl>{Object.entries(metrics).map(([key, name]) => <div key={key}>
-        <dt>{name}</dt><dd><MetricCell metric={values.find((entry) => entry.metric === key)} /></dd>
-      </div>)}</dl>
-      {note && <p className="filing-detail">{note}</p>}
-      {period && <Link className="view-link" href={explorerLink(company.cik, period, "quarter", filters)}>
-        Explore {company.ticker} <ArrowRight size={15} />
-      </Link>}
-    </article>)}
+      {result.rows.map(({ company, period, note, metrics: values }) => <OverviewCompanyCard
+        key={company.cik} ticker={company.ticker} name={company.name} note={note}
+        period={period ? `FY${period.fiscal_year} Q${period.quarter} · ${date(period.period_end)}` : "No eligible fiscal quarter"}
+        metrics={Object.entries(metrics).map(([key, label]) => ({
+          label, value: <MetricCell metric={values.find((entry) => entry.metric === key)} />,
+        }))}
+        link={period ? { href: explorerLink(company.cik, period, "quarter", filters), label: `Explore ${company.ticker}` } : undefined}
+      />)}
     </div>
     <p className="research-footnote">Undrawn credit, covenants, debt maturities, hedges, and cash restrictions are outside this assessment.</p>
   </>;

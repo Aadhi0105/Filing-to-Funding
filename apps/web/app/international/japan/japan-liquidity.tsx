@@ -5,6 +5,7 @@ type Report = components["schemas"]["JapanLiquidity"];
 type Issuer = components["schemas"]["JapanIssuer"];
 const yenMillions = new Intl.NumberFormat("en-US");
 const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+export const issuerEvidenceId = (ticker: string) => "issuer-" + ticker;
 export const displayDate = (day: string) => dateLabel.format(new Date(day + "T00:00:00Z"));
 
 const reportedMetrics = [
@@ -42,7 +43,7 @@ export function JapanLiquidityPanels({ report }: { report: Report }) {
               <th scope="row">Annual filing</th>
               {issuers.map(({ ticker, filings }) => {
                 const original = filings.find((filing) => filing.document_type === "annual");
-                return <td key={ticker}>{original
+                return <td key={ticker} id={issuerEvidenceId(ticker)} tabIndex={-1}>{original
                   ? <a href={original.evidence_url}>Filed {displayDate(original.filed_on)}</a>
                   : "Unavailable at this cutoff"}</td>;
               })}
@@ -84,7 +85,7 @@ export function JapanLiquidityPanels({ report }: { report: Report }) {
         </table>
       </div>
       {issuers.every((issuer) => issuer.filings.length === 0) &&
-        <p className={styles.notes}>Neither annual report was eligible at this cutoff.</p>}
+        <p className={styles.notes}>No annual reports were eligible at this cutoff.</p>}
       {issuers.map(({ ticker, name, scope_note, facts }) => scope_note &&
         <p className={styles.notes} key={ticker}><strong>{name}</strong> {scope_note}
           {facts.operating_cash_flow && <> <a href={facts.operating_cash_flow.citation}>Cash-flow statement</a></>}

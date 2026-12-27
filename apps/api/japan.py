@@ -11,14 +11,18 @@ from typing import Annotated, Literal, get_args
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
-from pipelines.ingest_japan import MOF_RATES, liquidity_metrics, read_candidate, replay
+from pipelines.ingest_japan import MOF_RATES, filing_order, liquidity_metrics, read_candidate, replay, replay_filings
 from pipelines.publish_dataset import ROOT, digest
+from pipelines.qualify_japan_roster import read_roster
 
 BASELINE = ROOT / "apps/web/app/international/japan/japan-v0001.json"
 BASELINE_ID = "3a222ceb2df0016699d4849e157f54bd268e8eef392fcb41cae31c23ae3d9b6e"
 CANDIDATE_ID = "8ff4b00f10aea601aa27217ba7a72f3112ac86f8fd6ce574a6e58bc217635b7a"
 BASE_VERSION = "jp-v0001"
 NEXT_VERSION = "jp-v0002"
+ROSTER_VERSION = "jp-v0003"
+ROSTER = ROOT / "apps/api/data/japan/roster-preview.json"
+ROSTER_ID = "748e137e73996bb3d1f6cecce6bdfb426af8cb6d17643cfeeca2abb951f3a054"
 DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 VERSION_PATTERN = r"^jp-v[0-9]{4}$"
 FACT_KEYS = {
@@ -162,7 +166,7 @@ def reviewed_candidate():
         raise HTTPException(503, "The reviewed Japan candidate could not be verified") from error
 
 
-def japan_catalog(baseline, candidate, active):
+def japan_catalog(baseline, candidate, roster, active):
     base_period = JapanPeriod(period_start=baseline["periodStart"], period_end=baseline["periodEnd"],
                               reviewed_through=baseline["coverageEnd"])
     versions = [
@@ -174,7 +178,17 @@ def japan_catalog(baseline, candidate, active):
                                reviewed_through=candidate["reviewed_through"])
         identity = digest({"baseline_id": BASELINE_ID, "candidate_id": candidate["candidate_id"]})
         versions.append(JapanVersion(version=NEXT_VERSION, snapshot_id=identity, periods=[base_period, backfill],
-                                     status="active" if active == NEXT_VERSION else "candidate"))
+                                     status="active" if active == NEXT_VERSION else
+                                     "archived" if active == ROSTER_VERSION else "candidate"))
+        if roster is not None:
+            parent_periods = [base_period, backfill]
+            if set(roster) != {period.period_end.isoformat() for period in parent_periods} or any(
+                JapanPeriod.model_validate(roster[period.period_end.isoformat()]) != period for period in parent_periods
+            ):
+                raise HTTPException(503, "The Japan roster review windows do not match the parent dataset")
+            successor_id = digest({"parent_id": identity, "roster_id": ROSTER_ID})
+            versions.append(JapanVersion(version=ROSTER_VERSION, snapshot_id=successor_id, periods=parent_periods,
+                                         status="active" if active == ROSTER_VERSION else "candidate"))
     if active not in {record.version for record in versions}:
         raise HTTPException(503, "The active Japan dataset is unavailable")
     return JapanCatalog(active_version=active, versions=versions)
@@ -191,7 +205,15 @@ def snapshot_inputs():
             raise
         candidate = None
         candidate_unavailable = True
-    return baseline, candidate, japan_catalog(baseline, candidate, active), candidate_unavailable
+    roster = None
+    if os.environ.get("FILING_JAPAN_ROSTER_PREVIEW") == "1":
+        try:
+            if candidate is None:
+                raise ValueError("The reviewed parent dataset is unavailable")
+            roster = read_roster(ROSTER, ROSTER_ID)
+        except (OSError, ValueError, KeyError) as error:
+            raise HTTPException(503, "The Japan roster preview could not be verified") from error
+    return baseline, candidate, japan_catalog(baseline, candidate, roster, active), candidate_unavailable, roster
 
 
 def source_page(url, page):
@@ -218,19 +240,21 @@ def original_issuers(baseline, cutoff):
     return result
 
 
-def backfill_issuers(candidate, cutoff):
+def replayed_issuers(issuers):
     result = []
-    for issuer in replay(candidate, cutoff)["issuers"].values():
+    for issuer in issuers.values():
         filings = [
             JapanFiling(document_id=filing["document_id"],
                         document_type="annual" if filing["document_type"] == "120" else "amendment",
                         filed_on=filing["filed_at"][:10], eligible_on=filing["eligible_on"],
-                        evidence_url=source_page(filing["source"]["url"], 1 if filing["document_type"] == "120" else 2),
+                        evidence_url=source_page(filing["source"]["url"],
+                                                 filing.get("cover_page", 1 if filing["document_type"] == "120" else 2)),
                         amendment_scope=filing.get("amendment_scope"))
             for filing in issuer["filings"]
         ]
         result.append(JapanIssuer(name=issuer["name"], ticker=issuer["ticker"], filings=filings, facts=issuer["facts"],
-                                  working_capital=issuer["working_capital"], current_ratio=issuer["current_ratio"]))
+                                  working_capital=issuer["working_capital"], current_ratio=issuer["current_ratio"],
+                                  scope_note=issuer.get("scope_note") if filings else None))
     return sorted(result, key=lambda issuer: issuer.ticker)
 
 
@@ -244,7 +268,7 @@ def select_version(request, dataset_version, expected_snapshot_id):
     for name in ("dataset_version", "period_end", "filed_by", "expected_snapshot_id"):
         if len(request.query_params.getlist(name)) > 1:
             raise HTTPException(422, "Choose one value for each Japan filter")
-    baseline, candidate, catalog, candidate_unavailable = snapshot_inputs()
+    baseline, candidate, catalog, candidate_unavailable, roster = snapshot_inputs()
     selected = dataset_version or catalog.active_version
     if selected == NEXT_VERSION and candidate_unavailable:
         raise HTTPException(503, "The reviewed Japan candidate could not be verified")
@@ -253,7 +277,7 @@ def select_version(request, dataset_version, expected_snapshot_id):
         raise HTTPException(404, "Japan dataset version unavailable")
     if expected_snapshot_id is not None and version.snapshot_id != expected_snapshot_id:
         raise HTTPException(409, "The selected Japan snapshot changed. Reload the page.")
-    return baseline, candidate, version
+    return baseline, candidate, version, roster if selected == ROSTER_VERSION else None
 
 
 def tokyo_day(value, default):
@@ -263,10 +287,19 @@ def tokyo_day(value, default):
         raise HTTPException(422, "Choose a valid Tokyo cutoff") from error
 
 
-def period_issuers(baseline, candidate, period, cutoff):
-    if period.period_end.isoformat() == baseline["periodEnd"]:
-        return original_issuers(baseline, cutoff)
-    return backfill_issuers(candidate, cutoff)
+def period_issuers(baseline, candidate, period, cutoff, roster):
+    end = period.period_end.isoformat()
+    if end == baseline["periodEnd"]:
+        original = original_issuers(baseline, cutoff)
+    else:
+        original = replayed_issuers(replay(candidate, cutoff)["issuers"])
+    if roster is None:
+        return original
+    filings = roster[end]["filings"]
+    issuers = {filing["issuer_id"]: {key: filing[key] for key in ("name", "ticker", "scope_note")}
+               for filing in filings if filing["document_type"] == "120"}
+    ordered = sorted(filings, key=filing_order)
+    return original + replayed_issuers(replay_filings(issuers, ordered, cutoff))
 
 
 def history_value(metric, facts):
@@ -298,7 +331,7 @@ def japan_liquidity(
     filed_by: Annotated[str | None, Query(pattern=DATE_PATTERN)] = None,
     expected_snapshot_id: Annotated[str | None, Query(pattern=r"^[a-f0-9]{64}$")] = None,
 ):
-    baseline, candidate, version = select_version(request, dataset_version, expected_snapshot_id)
+    baseline, candidate, version, roster = select_version(request, dataset_version, expected_snapshot_id)
     period = version.periods[0] if period_end is None else next(
         (item for item in version.periods if item.period_end.isoformat() == period_end), None)
     if period is None:
@@ -313,7 +346,7 @@ def japan_liquidity(
     else:
         rates = candidate["benchmark"]
         benchmark = benchmark_at(rates["observed_on"], rates["eligible_on"], rates["yields_percent"], cutoff)
-    issuers = period_issuers(baseline, candidate, period, cutoff)
+    issuers = period_issuers(baseline, candidate, period, cutoff, roster)
     return JapanLiquidity(dataset_version=version.version, snapshot_id=version.snapshot_id, period=period,
                           filed_by=cutoff, issuers=issuers, benchmark=benchmark)
 
@@ -326,7 +359,7 @@ def japan_history(
     expected_snapshot_id: Annotated[str | None, Query(pattern=r"^[a-f0-9]{64}$")] = None,
 ):
     """Apply one Tokyo cutoff to every reviewed year and say where a year's evidence stops before it."""
-    baseline, candidate, version = select_version(request, dataset_version, expected_snapshot_id)
+    baseline, candidate, version, roster = select_version(request, dataset_version, expected_snapshot_id)
     periods = sorted(version.periods, key=lambda period: period.period_end)
     latest = max(period.reviewed_through for period in periods)
     cutoff = tokyo_day(filed_by, latest)
@@ -338,7 +371,7 @@ def japan_history(
         ended = period.period_end <= cutoff
         through = min(cutoff, period.reviewed_through) if ended else None
         # An issuer's name is needed even for a year that has not ended, so read that year's first day.
-        for issuer in period_issuers(baseline, candidate, period, through or period.period_end):
+        for issuer in period_issuers(baseline, candidate, period, through or period.period_end, roster):
             entry = issuers.setdefault(issuer.ticker, JapanIssuerHistory(
                 name=issuer.name, ticker=issuer.ticker,
                 metrics=[JapanMetricHistory(metric=metric, unit="x" if metric == "current_ratio" else "JPY_millions", points=[])
