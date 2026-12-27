@@ -59,11 +59,30 @@ Each hosted step needs the owner's approval.
 1. **Hosted facts. Done, 27 December 2026.** The read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) found v0006 active in both catalogs and the same published data in each. The API, source check, and heartbeat logins expire on 21 February 2027 (UTC).
 2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
 3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
-4. **Private API.** Build one image and add it to `ftf-api-rehearsal` with no traffic, reading the rehearsal catalog with coverage turned on.
-5. **Hosted scenarios.** Run a source check, a coverage record, and a simulated failure against the rehearsal catalog. Then publish v0007 there, repeat, roll back, and restore.
+4. **Private API and coverage job. Prepared, not run.** Use the [staged script](#private-api-and-coverage-job).
+5. **Hosted scenarios.** The script's `run` stage records coverage, repeats it, simulates a failure, and recovers. Then publish v0007 to the rehearsal catalog, repeat, roll back, and restore.
 6. **Watchdog and access.** Confirm the overdue alert, refused anonymous access, and the closed private pilot.
 7. **Protected preview.** The owner reviews the pages.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
+
+## Private API and coverage job
+
+Run each stage from the repository root with `python3 infrastructure/rehearse_joint.py <stage>`. Both images are built from the merged commit `a1476bc`.
+
+| Stage | What it changes |
+| --- | --- |
+| `check` | Nothing. It confirms the login, Docker, and the settings of the daily source check |
+| `api` | Builds the API image and adds it to `ftf-api-rehearsal` with no traffic, then compares it with the current version |
+| `access` | Creates a job identity and a stored password. The identity can read that password, the database certificate, and archived source checks. The stage puts the command that turns on the database login on the clipboard. The login lasts 14 days |
+| `job` | Builds the job image and creates `ftf-coverage-rehearsal`, with no schedule and no retries |
+| `run` | Runs six jobs against the rehearsal catalog and checks the private API after each one. It fails if the live catalog's version or last check changes |
+| `remove` | Removes the job, identity, password, and private address, and copies the command that turns the login off. Images stay |
+
+- **Source checks reuse the daily job.** The script names the rehearsal catalog for that run only. The saved job and its schedule do not change. One new check contacts the SEC and the Treasury in the usual way. The simulated failure can send the existing internal alert.
+- **Do not start `run` near 19:15 New York.** The daily check would change the live record and fail the comparison.
+- **The next deployment to `ftf-api-rehearsal` must remove the rehearsal settings** with `--remove-env-vars FILING_ROLLBACK_DRILL,FILING_COVERAGE_LOG`. Cloud Run keeps them for later versions of that service. Production is a separate service.
+
+The stages passed against a simulated Google Cloud on 27 December 2026. The installed `gcloud` accepted every command, the generated password command worked on a real PostgreSQL server, and a simulated change to the live catalog was caught.
 
 ## Cost before measurement
 
