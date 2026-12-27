@@ -1,6 +1,6 @@
 # Joint acceptance for metric history and daily data
 
-Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The private API and daily coverage passed on the hosted rehearsal catalog. The v0007 rehearsal, watchdog and access checks, preview, and signoff are outstanding. Nothing public was deployed and no data was published.
+Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The private API and daily coverage passed on the hosted rehearsal catalog. So did the v0007 release, rollback, and restore. The watchdog and access checks, proven pause, preview, and signoff are outstanding. Nothing public was deployed and no data was published.
 
 ## Japan history chart
 
@@ -58,9 +58,9 @@ Each hosted step needs the owner's approval.
 
 1. **Hosted facts. Done, 27 December 2026.** The read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) found v0006 active in both catalogs and the same published data in each. The API, source check, and heartbeat logins expire on 21 February 2027 (UTC).
 2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
-3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
+3. **Rehearsal database. Done, 27 December 2026, with the owner's approval.** v0007 was restored beside the existing databases. [Setup](#hosted-v0007-rehearsal)
 4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
-5. **Hosted scenarios. Daily coverage passed, 27 December 2026, with the owner's approval.** [Results](#hosted-coverage-results). The [v0007 rehearsal](#hosted-v0007-rehearsal) is set up. Its `run` stage is outstanding.
+5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal). A hosted day-to-day advance and a proven pause are outstanding.
 6. **Watchdog and access.** Confirm the overdue alert, refused anonymous access, and the closed private pilot.
 7. **Protected preview.** The owner reviews the pages.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
@@ -102,7 +102,7 @@ No filing needed attention. "Review required" refers to newer Treasury days. Run
 
 ## Hosted v0007 rehearsal
 
-Setup finished on 27 December 2026 with the owner's approval. The role works until 3 January 2027. `prepare` restored `ftf_api_v0007_a443040f441e` (15 MB, 9,454 counted rows, filings and Treasury through 24 December). No catalog lists it yet, and `run` is outstanding. `infrastructure/rehearse_joint_update.py` publishes the reviewed candidate to `ftf_release_drill` with a placeholder review. That review does not approve v0007 for publication. The final reviewed snapshot will have a different identifier and its own database.
+Setup finished on 27 December 2026 with the owner's approval. The role works until 3 January 2027. `prepare` restored `ftf_api_v0007_a443040f441e` (15 MB, 9,454 counted rows, filings and Treasury through 24 December). `run` then passed the same day. `infrastructure/rehearse_joint_update.py` publishes the reviewed candidate to `ftf_release_drill` with a placeholder review. That review does not approve v0007 for publication. The final reviewed snapshot will have a different identifier and its own database.
 
 | Stage | What it does |
 | --- | --- |
@@ -113,6 +113,21 @@ Setup finished on 27 December 2026 with the owner's approval. The role works unt
 | `remove` | Drops the rehearsal database and the private files after the rehearsal catalog stops listing the version |
 
 Every stage passed locally on PostgreSQL 16, and on 17.12 with the same container commands and a verified certificate. These runs used the small controlled release. The role was denied the live schema, the refresh status, the release history, and new roles. Tests that changed the live catalog view and the archived results were both caught.
+
+| Hosted run | Version | Verified through | Treasury | Result |
+| --- | --- | --- | --- | --- |
+| Before | v0006 | 25 Dec 2026 | 19 Nov 2026 | |
+| Earlier filing date, then a wrong serving version | v0006 | 25 Dec 2026 | 19 Nov 2026 | Both refused, nothing changed |
+| 1. Publish with the earlier date allowed | v0007 | None, filings through 24 Dec | 24 Dec 2026 | Published |
+| 2. Same request again | v0007 | None | 24 Dec 2026 | Already active |
+| 3. Coverage from the old check | v0007 | None | 24 Dec 2026 | Refused |
+| 4 and 5. New source check, then coverage | v0007 | 25 Dec 2026 | 24 Dec 2026 | Check `ok`, coverage extended |
+| 6. Every company compared with v0006 | v0007 | | | Only the funding curve changed, and the v0006 archive is intact |
+| 7. Roll back | v0006 | 25 Dec 2026 | 19 Nov 2026 | Every result matched the start |
+| Publish again, then 8. coverage, while rolled back | v0006 | 25 Dec 2026 | 19 Nov 2026 | Both refused |
+| 9. Restore | v0007 | 25 Dec 2026 | 24 Dec 2026 | Every result matched step 6 |
+
+The source check took 17 seconds and the coverage jobs 10 to 11. The database holds three release records and three coverage records. The first five versions in the rehearsal history are unchanged, and so is the live catalog. The source check now reads `ok` because v0007 holds every Treasury day available. The rehearsal catalog stays on v0007 for the preview.
 
 ## Cost before measurement
 
