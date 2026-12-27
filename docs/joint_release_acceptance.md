@@ -62,7 +62,7 @@ Each hosted step needs the owner's approval.
 4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
 5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal).
 6. **Final checks. Passed, 27 December 2026, with the owner's approval.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Results and limits](#final-hosted-checks)
-7. **Protected preview.** The owner reviews the pages.
+7. **Protected preview.** On 27 December 2026 the owner moved the private rehearsal service from `g14a-history` to `g14-joint`, so Vercel previews show v0007 with daily coverage and the Japan chart. Production is a separate service and did not change. The owner's page review is outstanding.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
 
 ## Private API and coverage job
