@@ -1,6 +1,6 @@
 # Joint acceptance for metric history and daily data
 
-Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The rehearsal catalog is ready on the hosted database. The other hosted steps are outstanding. Nothing was deployed and no data was published.
+Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The private API and daily coverage passed on the hosted rehearsal catalog. The v0007 rehearsal, watchdog and access checks, preview, and signoff are outstanding. Nothing public was deployed and no data was published.
 
 ## Japan history chart
 
@@ -59,8 +59,8 @@ Each hosted step needs the owner's approval.
 1. **Hosted facts. Done, 27 December 2026.** The read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) found v0006 active in both catalogs and the same published data in each. The API, source check, and heartbeat logins expire on 21 February 2027 (UTC).
 2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
 3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
-4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. **The coverage job is prepared and not created.** [Stages](#private-api-and-coverage-job)
-5. **Hosted scenarios.** The script's `run` stage records coverage, repeats it, simulates a failure, and recovers. Then publish v0007 to the rehearsal catalog, repeat, roll back, and restore.
+4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
+5. **Hosted scenarios. Daily coverage passed, 27 December 2026, with the owner's approval.** [Results](#hosted-coverage-results). The v0007 publish, repeat, rollback, and restore are outstanding.
 6. **Watchdog and access.** Confirm the overdue alert, refused anonymous access, and the closed private pilot.
 7. **Protected preview.** The owner reviews the pages.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
@@ -84,11 +84,27 @@ Run each stage from the repository root with `python3 infrastructure/rehearse_jo
 
 The stages passed against a simulated Google Cloud on 27 December 2026. The installed `gcloud` accepted every command, the generated password command worked on a real PostgreSQL server, and a simulated change to the live catalog was caught.
 
+## Hosted coverage results
+
+The owner ran six jobs against the rehearsal catalog on 27 December 2026. The version stayed v0006 and the Treasury date stayed 19 November 2026 throughout.
+
+| Run | Verified through | Last checked, UTC | Source check | Coverage | Job time |
+| --- | --- | --- | --- | --- | --- |
+| Before | None | 27 Dec, 00:15 | Review required | None | |
+| 1. Record coverage | 25 Dec 2026 | 27 Dec, 00:15 | Review required | Extended, record 1 | 13 s |
+| 2. Repeat | 25 Dec 2026 | 27 Dec, 00:15 | Review required | No new record | 11 s |
+| 3. Simulated failed check | 25 Dec 2026 | 27 Dec, 00:15 | Failed | Unchanged | 17 s |
+| 4. Coverage after the failure | 25 Dec 2026 | 27 Dec, 00:15 | Failed | Refused | 10 s |
+| 5. New source check | 25 Dec 2026 | 27 Dec, 09:17 | Review required | Unchanged | 16 s |
+| 6. Coverage from it | 25 Dec 2026 | 27 Dec, 09:17 | Review required | Unchanged, record 2 | 14 s |
+
+No filing needed attention. "Review required" refers to newer Treasury days. Run 6 did not add 26 December because the check started at 04:17 New York, before that day counts as complete at 06:00. The database holds two records, and the live catalog's data and last check were unchanged. A hosted day-to-day advance has not been shown yet.
+
 ## Cost before measurement
 
 | Item | Estimate |
 | --- | --- |
-| One coverage job a day | About US$0.05 a month before included usage, scaled from the [heartbeat estimate](hosting_and_budget.md#monthly-cost-model) at a one-minute minimum per run |
+| One coverage job a day (measured at 10 to 14 seconds a run) | About US$0.05 a month before included usage, scaled from the [heartbeat estimate](hosting_and_budget.md#monthly-cost-model) at a one-minute minimum per run |
 | One more retained release | About 11 MB of database storage, from the average of four local releases. The free plan allows 500 MB |
 | API | No new always-on capacity |
 
