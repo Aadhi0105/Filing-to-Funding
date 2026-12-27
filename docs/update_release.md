@@ -15,7 +15,7 @@ Module 14B.3 publishes later filings and Treasury days as a new version, after r
 | 7. Restore it beside the hosted releases | `python -m pipelines.hosted_release prepare` | No |
 | 8. Publish it on the hosted catalog | `python -m pipelines.hosted_release publish` | **Yes** |
 
-Every candidate names the exact version it extends. Both catalogs refuse it if a different version is serving. The hosted commands use the rehearsal catalog unless `--catalog-schema ftf_release` is given.
+Every candidate names the exact version it extends. Both catalogs refuse it if a different version is serving. Version numbers come from the local catalog. The hosted catalog accepts any newer number, because it never held v0005. The hosted commands use the rehearsal catalog unless `--catalog-schema ftf_release` is given.
 
 Publishing needs a named reviewer, notes, and acceptance of each printed limit. A `hold` or unfinished review stops the release.
 

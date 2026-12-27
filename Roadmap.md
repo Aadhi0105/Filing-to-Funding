@@ -180,6 +180,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 - **Controlled drill.** One continuous drill covers a positive Treasury update, a late value-changing amendment, failed candidates, a repeated request, and a rollback with the old archives intact. It records the API response at each boundary. The amendment is a controlled fixture. The pipeline suite ran 111 tests with 2 skipped, and the API suite ran 83 with 29 skipped because they need the full local release.
 - **Real candidate.** `c174271d7868…` moved the private copy from v0006 to v0007, with both dates at 24 December 2026 and 5,238 Treasury yields. Only the rate response changed. Two bad requests were refused, a repeat added no version, recovery checks passed, and the rollback returned the v0006 responses exactly.
 - **Limits.** The drill used PostgreSQL 16, while the hosted database uses 17. The SEC filing download is untested. New AOS, IEX, and LECO filings need reviewed samples first. A revised yield for a published Treasury day stays held.
+- **Correction, 27 December 2026.** The first merged version required hosted version numbers without gaps. The hosted catalog never held v0005, so it would have refused v0007. The rule now accepts any newer number, and the drill covers the gap.
 - **Separate approvals.** The owner's review of the candidate, its publication, the hosted migrations, and a rebuilt recovery image.
 
 **Deliverable.** A reviewable path from archived evidence through a validated candidate to an approved activation, with hold and rollback behavior.
