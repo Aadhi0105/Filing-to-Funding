@@ -201,10 +201,11 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.4 · Joint hosted acceptance and cost review
 
-**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. No hosted step has run.
+**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. The private rehearsal catalog is ready on the hosted database. Nothing readers see has changed.
 
 - **Checked.** Holiday, weekend, part-checked day, failed and missed checks, a late amendment, publication, and rollback, with the page message recorded for each. [Scenario table](docs/joint_release_acceptance.md#daily-data-scenarios)
-- **Outstanding.** Hosted rehearsal, watchdog and access checks, measured speed and cost, a proven pause, and the owner's activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
+- **Rehearsal catalog.** Refreshed and extended on 27 December 2026 with the owner's approval. The live catalog was unchanged. [Steps 1 and 2](docs/joint_release_acceptance.md#remaining-steps)
+- **Outstanding.** The rest of the hosted rehearsal, watchdog and access checks, measured speed and cost, a proven pause, and the owner's activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
 
 **Deliverable.** A protected-preview signoff and an activation decision for the owner.
 

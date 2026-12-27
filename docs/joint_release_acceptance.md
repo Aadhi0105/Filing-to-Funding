@@ -1,6 +1,6 @@
 # Joint acceptance for metric history and daily data
 
-Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. Every hosted step is outstanding. Nothing was deployed and no data was published.
+Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The rehearsal catalog is ready on the hosted database. The other hosted steps are outstanding. Nothing was deployed and no data was published.
 
 ## Japan history chart
 
@@ -56,8 +56,8 @@ The "awaiting review" message covers newer Treasury days in this setup. The Trea
 
 Each hosted step needs the owner's approval.
 
-1. **Hosted facts.** Run the read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) to confirm owners, permissions, versions, role expiry, and database size.
-2. **Rehearsal catalog.** Refresh `ftf_release_drill` from the live catalog and add the coverage and release tables to it. The live catalog is not changed.
+1. **Hosted facts. Done, 27 December 2026.** The read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) found v0006 active in both catalogs and the same published data in each. The API, source check, and heartbeat logins expire on 21 February 2027 (UTC).
+2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
 3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
 4. **Private API.** Build one image and add it to `ftf-api-rehearsal` with no traffic, reading the rehearsal catalog with coverage turned on.
 5. **Hosted scenarios.** Run a source check, a coverage record, and a simulated failure against the rehearsal catalog. Then publish v0007 there, repeat, roll back, and restore.
@@ -73,6 +73,6 @@ Each hosted step needs the owner's approval.
 | One more retained release | About 11 MB of database storage, from the average of four local releases. The free plan allows 500 MB |
 | API | No new always-on capacity |
 
-These are projections. Current database size, actual job time, and billed cost have to be read from the hosted accounts in step 8. The limit stays US$5 a month.
+These are projections. On 27 December 2026 the hosted databases used an estimated 85 MB. The size of the four older versions was not readable and is assumed. Actual size, job time, and billed cost have to be read from the hosted accounts in step 8. The limit stays US$5 a month.
 
 To pause daily coverage, turn off `FILING_COVERAGE_LOG` and stop the coverage job. The published cutoff returns and no record is deleted. The rehearsal must prove this.
