@@ -24,7 +24,7 @@ WITH facts (position, item, value) AS (
                 || coalesce(refresh_status#>>'{sources,finished_at}', 'unknown')
                 || ', newer filings ' || coalesce(refresh_status#>>'{sources,new_sec_filings}', 'unknown')
                 || ', newest Treasury day ' || coalesce(refresh_status#>>'{sources,treasury_latest}', 'unknown') AS v
-            FROM %s.state WHERE singleton$q$, s), true, true, '')))[1]::text END
+            FROM %s.state WHERE singleton$q$, s), true, false, '')))[1]::text END
     FROM unnest(ARRAY['ftf_release', 'ftf_release_drill']) AS s
     UNION ALL
     SELECT 5, 'role ' || rolname, CASE WHEN rolcanlogin THEN 'can sign in' ELSE 'cannot sign in' END
