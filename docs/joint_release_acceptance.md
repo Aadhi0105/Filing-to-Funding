@@ -61,7 +61,7 @@ Each hosted step needs the owner's approval.
 3. **Rehearsal database. Done, 27 December 2026, with the owner's approval.** v0007 was restored beside the existing databases. [Setup](#hosted-v0007-rehearsal)
 4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
 5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal). A hosted day-to-day advance and a proven pause are outstanding.
-6. **Watchdog and access.** Confirm the overdue alert, refused anonymous access, and the closed private pilot.
+6. **Final checks.** Confirm a day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Script and limits](#final-hosted-checks)
 7. **Protected preview.** The owner reviews the pages.
 8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
 
@@ -128,6 +128,23 @@ Every stage passed locally on PostgreSQL 16, and on 17.12 with the same containe
 | 9. Restore | v0007 | 25 Dec 2026 | 24 Dec 2026 | Every result matched step 6 |
 
 The source check took 17 seconds and the coverage jobs 10 to 11. The database holds three release records and three coverage records. The first five versions in the rehearsal history are unchanged, and so is the live catalog. The source check now reads `ok` because v0007 holds every Treasury day available. The rehearsal catalog stays on v0007 for the preview.
+
+## Final hosted checks
+
+Prepared on 27 December 2026. Nothing has run on the hosted system. Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py <stage>`.
+
+| Stage | What it does |
+| --- | --- |
+| `check` | Reads settings only. Every Cloud Run address must refuse anonymous visitors, no service may have a public caller, the daily check must be on, and one watchdog job and one overdue alert must exist |
+| `run` | Records coverage for the next complete day, compares a paused private API with the active one, then runs the watchdog normally and with its built-in overdue test. It waits up to five minutes for the alert |
+
+- **Timing.** `run` stops without changing anything unless a new day is complete. A day is complete at 06:00 New York on the next day.
+- **Pause.** The paused version `g14-paused` receives no traffic. Its private address is removed afterwards.
+- **Watchdog.** The test uses a made-up time and does not change the live record. The alert is read from the private subscription without acknowledging it.
+- **Private pilot.** The script confirms that the pilot refuses anonymous visitors. It does not read the pilot's database, so it cannot confirm admissions.
+- **Public site.** On 27 December 2026 the public address returned 404 for API documentation, private, and unknown routes.
+
+Both stages passed on a simulated Google Cloud. Nine faults were each caught: a public caller, an open address, a paused schedule, a date that did not move, a changed live catalog, a pause that kept the date, a pause that changed other results, a missing alert, and a run before 06:00. The script reuses the paused version if it already exists.
 
 ## Cost before measurement
 

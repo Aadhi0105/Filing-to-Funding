@@ -139,12 +139,12 @@ def prepare_stage():
 class PrivateApi:
     """Give the shared response checks the private API's answers."""
 
-    def __init__(self, auth):
-        self.auth = auth
+    def __init__(self, auth, tag=joint.NEW):
+        self.auth, self.tag = auth, tag
 
     def get(self, path, params):
         query = "&".join(f"{key}={value}" for key, value in params.items())
-        status, text, _ = joint.request(joint.NEW, f"{path}?{query}" if query else path, self.auth)
+        status, text, _ = joint.request(self.tag, f"{path}?{query}" if query else path, self.auth)
         return type("Reply", (), {"status_code": status, "headers": {"Retry-After": "2"}, "json": lambda _: json.loads(text)})()
 
 

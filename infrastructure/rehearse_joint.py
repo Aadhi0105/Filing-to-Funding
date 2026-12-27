@@ -100,8 +100,11 @@ def token():
 
 
 def request(tag, path, auth, body=None):
+    return fetch(f"https://{tag}---{SERVICE}-h4ymxtkbeq-uk.a.run.app{path}", auth, body)
+
+
+def fetch(url, auth, body=None):
     time.sleep(0.5)
-    url = f"https://{tag}---{SERVICE}-h4ymxtkbeq-uk.a.run.app{path}"
     # The token goes through standard input, so it does not appear in the process list.
     config = [f'url = "{url}"', "silent", "show-error", "max-time = 60"]
     if auth:
@@ -112,7 +115,7 @@ def request(tag, path, auth, body=None):
         done = subprocess.run(["curl", "-K", "-", "-o", reply.name, "-w", "%{http_code} %{time_total}"],
                               input="\n".join(config), capture_output=True, text=True)
         if done.returncode:
-            stop(f"The private API did not answer: {done.stderr.strip()[:200]}")
+            stop(f"{url.split('?')[0]} did not answer: {done.stderr.strip()[:200]}")
         status, seconds = done.stdout.split()
         return int(status), Path(reply.name).read_text(encoding="utf-8"), float(seconds)
 
@@ -336,7 +339,8 @@ def execute(job, *options):
             ' AND jsonPayload.event:*', *HERE, "--freshness=1h", "--order=desc", "--format=json").stdout or "[]")
         events = [entry["jsonPayload"] for entry in entries]
         final = [event for event in events if event["event"] in (
-            "coverage_recorded", "coverage_failed", "refresh_completed", "refresh_failed", "refresh_skipped")]
+            "coverage_recorded", "coverage_failed", "refresh_completed", "refresh_failed", "refresh_skipped",
+            "source_heartbeat_current", "source_heartbeat_overdue", "source_heartbeat_unavailable")]
         if final:
             return done.returncode == 0, final[0], seconds
         time.sleep(5)
