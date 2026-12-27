@@ -1,6 +1,6 @@
 # Joint acceptance for metric history and daily data
 
-Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The full browser run on the owner's computer and every hosted step are outstanding. Nothing was deployed and no data was published.
+Modules 14A.4 and 14B.4 share one release check. **Both are pending.** The local checks below passed on 27 December 2026. The browser tests also passed on the owner's computer. The private API and daily coverage passed on the hosted rehearsal catalog. So did the v0007 release, rollback, and restore. The final checks passed too. The preview, cost review, and signoff are outstanding. Nothing public was deployed and no data was published.
 
 ## Japan history chart
 
@@ -27,9 +27,11 @@ Extending the March 2025 review to a later date needs a separate source check. T
 | API suite | 84 run, 29 skipped because they need the full local release |
 | Browser tests on a production build | Japan, metric history, coverage, and Explorer tests passed where the data was available |
 
-Eight browser tests failed because the cloud copy lacks Treasury rows, some filings, and versions v0003 and v0005. The same eight failed on the unchanged `main` build. They need the full run below.
+Eight browser tests failed because the cloud copy lacks Treasury rows, some filings, and versions v0003 and v0005. The same eight failed on the unchanged `main` build. They passed in the full runs below.
 
-**First full run on the owner's computer, 27 December 2026.** 32 passed, 2 failed, and 14 were skipped. All the Japan, metric history, coverage, peer, funding export, and Explorer tests that ran passed. The two failures were filing assistant tests. The check had not turned on that feature, which is off in production. The debt, refinancing, and public research tests were among those skipped. The check now turns all of these on, and they still have to pass.
+**First full run on the owner's computer, 27 December 2026.** 32 passed, 2 failed, and 14 were skipped. All the Japan, metric history, coverage, peer, funding export, and Explorer tests that ran passed. The two failures were filing assistant tests. The check had not turned on that feature, which is off in production. The debt, refinancing, and public research tests were among those skipped. The check now turns all of these on.
+
+**Second run, same day.** The filing assistant, debt, refinancing, and public research tests all passed, 9 of 9. Every browser test that applies to this release has now passed on the full data. The tests still skipped cover the private analyst workspace and its local research tools, or a build with the Japan pages turned off.
 
 ## Daily data scenarios
 
@@ -54,23 +56,157 @@ The "awaiting review" message covers newer Treasury days in this setup. The Trea
 
 Each hosted step needs the owner's approval.
 
-1. **Full browser run.** `bash infrastructure/check_web.sh` on the owner's computer.
-2. **Rehearsal catalog.** Refresh `ftf_release_drill` from the live catalog and add the coverage and release tables to it. The live catalog is not changed.
-3. **Rehearsal database.** Restore the reviewed v0007 beside the existing databases. Readers cannot see it until it is published.
-4. **Private API.** Build one image and add it to `ftf-api-rehearsal` with no traffic, reading the rehearsal catalog with coverage turned on.
-5. **Hosted scenarios.** Run a source check, a coverage record, and a simulated failure against the rehearsal catalog. Then publish v0007 there, repeat, roll back, and restore.
-6. **Watchdog and access.** Confirm the overdue alert, refused anonymous access, and the closed private pilot.
-7. **Protected preview.** The owner reviews the pages.
-8. **Signoff.** Compare speed, job time, database size, and cost, then decide on activation.
+1. **Hosted facts. Done, 27 December 2026.** The read-only [inspection](../infrastructure/postgres/hosted_inspection.sql) found v0006 active in both catalogs and the same published data in each. The API, source check, and heartbeat logins expire on 21 February 2027 (UTC).
+2. **Rehearsal catalog. Done, 27 December 2026, with the owner's approval.** `ftf_release_drill` was refreshed from the live catalog, and `hosted_coverage.sql` and `hosted_release.sql` were applied to it in one transaction. Afterwards its tables, functions, and permissions matched a tested local copy. Both logs are empty. Three coverage roles were added. They cannot sign in, and the shared role has no access to the live catalog. The live catalog's data, permissions, and policies were unchanged.
+3. **Rehearsal database. Done, 27 December 2026, with the owner's approval.** v0007 was restored beside the existing databases. [Setup](#hosted-v0007-rehearsal)
+4. **Private API. Done, 27 December 2026, with the owner's approval.** `ftf-api-rehearsal-g14-joint` was added with no traffic and reads the rehearsal catalog. All 26 existing requests matched the current version, anonymous access was refused, and Japan history returned both companies. Median and p95 over 20 requests were 0.49 s and 0.60 s, against 0.49 s and 0.64 s for the current version. Japan history took 0.14 s and 0.22 s. The coverage job was then created with its own identity and a login that expires on 10 January 2027. [Stages](#private-api-and-coverage-job)
+5. **Hosted scenarios. Passed, 27 December 2026, with the owner's approval.** [Daily coverage](#hosted-coverage-results), and the [v0007 release, rollback, and restore](#hosted-v0007-rehearsal).
+6. **Final checks. Passed, 27 December 2026, with the owner's approval.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access. [Results and limits](#final-hosted-checks)
+7. **Protected preview.** On 27 December 2026 the owner moved the private rehearsal service from `g14a-history` to `g14-joint`, so Vercel previews show v0007 with daily coverage and the Japan chart. Production is a separate service and did not change. The owner confirmed the Japan charts and the research pages. [Findings](#preview-review)
+8. **Signoff.** Speed, job time, database size, and cost passed on 27 December 2026. [Measurements](#speed-and-cost). The owner's activation decision is outstanding.
 
-## Cost before measurement
+## Private API and coverage job
 
-| Item | Estimate |
+Run each stage from the repository root with `python3 infrastructure/rehearse_joint.py <stage>`. Both images are built from the merged commit `a1476bc`.
+
+| Stage | What it changes |
 | --- | --- |
-| One coverage job a day | About US$0.05 a month before included usage, scaled from the [heartbeat estimate](hosting_and_budget.md#monthly-cost-model) at a one-minute minimum per run |
-| One more retained release | About 11 MB of database storage, from the average of four local releases. The free plan allows 500 MB |
-| API | No new always-on capacity |
+| `check` | Nothing. It confirms the login, Docker, and the settings of the daily source check |
+| `api` | Builds the API image and adds it to `ftf-api-rehearsal` with no traffic, then compares it with the current version |
+| `access` | Creates a job identity and a stored password. The identity can read that password, the database certificate, and archived source checks. The stage puts the command that turns on the database login on the clipboard. The login lasts 14 days |
+| `job` | Builds the job image and creates `ftf-coverage-rehearsal`, with no schedule and no retries |
+| `run` | Runs six jobs against the rehearsal catalog and checks the private API after each one. It fails if the live catalog's version or last check changes |
+| `remove` | Removes the job, identity, password, and private address, and copies the command that turns the login off. Images stay |
 
-These are projections. Current database size, actual job time, and billed cost have to be read from the hosted accounts in step 8. The limit stays US$5 a month.
+- **Source checks reuse the daily job.** The script names the rehearsal catalog for that run only. The saved job and its schedule do not change. One new check contacts the SEC and the Treasury in the usual way. The simulated failure can send the existing internal alert.
+- **Do not start `run` near 19:15 New York.** The daily check would change the live record and fail the comparison.
+- **The next deployment to `ftf-api-rehearsal` must remove the rehearsal settings** with `--remove-env-vars FILING_ROLLBACK_DRILL,FILING_COVERAGE_LOG`. Cloud Run keeps them for later versions of that service. Production is a separate service.
 
-To pause daily coverage, turn off `FILING_COVERAGE_LOG` and stop the coverage job. The published cutoff returns and no record is deleted. The rehearsal must prove this.
+The stages passed against a simulated Google Cloud on 27 December 2026. The installed `gcloud` accepted every command, the generated password command worked on a real PostgreSQL server, and a simulated change to the live catalog was caught.
+
+## Hosted coverage results
+
+The owner ran six jobs against the rehearsal catalog on 27 December 2026. The version stayed v0006 and the Treasury date stayed 19 November 2026 throughout.
+
+| Run | Verified through | Last checked, UTC | Source check | Coverage | Job time |
+| --- | --- | --- | --- | --- | --- |
+| Before | None | 27 Dec, 00:15 | Review required | None | |
+| 1. Record coverage | 25 Dec 2026 | 27 Dec, 00:15 | Review required | Extended, record 1 | 13 s |
+| 2. Repeat | 25 Dec 2026 | 27 Dec, 00:15 | Review required | No new record | 11 s |
+| 3. Simulated failed check | 25 Dec 2026 | 27 Dec, 00:15 | Failed | Unchanged | 17 s |
+| 4. Coverage after the failure | 25 Dec 2026 | 27 Dec, 00:15 | Failed | Refused | 10 s |
+| 5. New source check | 25 Dec 2026 | 27 Dec, 09:17 | Review required | Unchanged | 16 s |
+| 6. Coverage from it | 25 Dec 2026 | 27 Dec, 09:17 | Review required | Unchanged, record 2 | 14 s |
+
+No filing needed attention. "Review required" refers to newer Treasury days. Run 6 did not add 26 December because the check started at 04:17 New York, before that day counts as complete at 06:00. The database holds two records, and the live catalog's data and last check were unchanged. A hosted day-to-day advance has not been shown yet.
+
+## Hosted v0007 rehearsal
+
+Setup finished on 27 December 2026 with the owner's approval. The role works until 3 January 2027. `prepare` restored `ftf_api_v0007_a443040f441e` (15 MB, 9,454 counted rows, filings and Treasury through 24 December). `run` then passed the same day. `infrastructure/rehearse_joint_update.py` publishes the reviewed candidate to `ftf_release_drill` with a placeholder review. That review does not approve v0007 for publication. The final reviewed snapshot will have a different identifier and its own database.
+
+| Stage | What it does |
+| --- | --- |
+| Permissions | `update_rehearsal_access.sql` adds one role that can create its own database and change the rehearsal catalog. It cannot read or change the live catalog. |
+| `access` | Saves a new password in a private file on the Mac and copies the command that turns the role on for seven days |
+| `prepare` | Publishes in a private copy of the local catalog, then restores that snapshot beside the hosted releases |
+| `run` | Refuses an earlier filing date and a wrong serving version, publishes, repeats, runs a new source check and coverage, rolls back, and restores |
+| `remove` | Drops the rehearsal database and the private files after the rehearsal catalog stops listing the version |
+
+Every stage passed locally on PostgreSQL 16, and on 17.12 with the same container commands and a verified certificate. These runs used the small controlled release. The role was denied the live schema, the refresh status, the release history, and new roles. Tests that changed the live catalog view and the archived results were both caught.
+
+| Hosted run | Version | Verified through | Treasury | Result |
+| --- | --- | --- | --- | --- |
+| Before | v0006 | 25 Dec 2026 | 19 Nov 2026 | |
+| Earlier filing date, then a wrong serving version | v0006 | 25 Dec 2026 | 19 Nov 2026 | Both refused, nothing changed |
+| 1. Publish with the earlier date allowed | v0007 | None, filings through 24 Dec | 24 Dec 2026 | Published |
+| 2. Same request again | v0007 | None | 24 Dec 2026 | Already active |
+| 3. Coverage from the old check | v0007 | None | 24 Dec 2026 | Refused |
+| 4 and 5. New source check, then coverage | v0007 | 25 Dec 2026 | 24 Dec 2026 | Check `ok`, coverage extended |
+| 6. Every company compared with v0006 | v0007 | | | Only the funding curve changed, and the v0006 archive is intact |
+| 7. Roll back | v0006 | 25 Dec 2026 | 19 Nov 2026 | Every result matched the start |
+| Publish again, then 8. coverage, while rolled back | v0006 | 25 Dec 2026 | 19 Nov 2026 | Both refused |
+| 9. Restore | v0007 | 25 Dec 2026 | 24 Dec 2026 | Every result matched step 6 |
+
+The source check took 17 seconds and the coverage jobs 10 to 11. The database holds three release records and three coverage records. The first five versions in the rehearsal history are unchanged, and so is the live catalog. The source check now reads `ok` because v0007 holds every Treasury day available. The rehearsal catalog stays on v0007 for the preview.
+
+## Final hosted checks
+
+**Passed on 27 December 2026 with the owner's approval.**
+
+| Check | Result |
+| --- | --- |
+| Anonymous access | Every address of the three Cloud Run services answered 403 |
+| Schedules | Daily check at 19:15 New York and hourly watchdog are on. None runs the coverage rehearsal |
+| Day-to-day advance | A new check left the date alone. Coverage then moved it from 25 to 26 December, a Saturday |
+| Pause | The paused version showed v0007's published date and no result changed. The active version kept its records |
+| Watchdog | The normal run read the live check. The overdue test sent an alert that reached the subscription 46 seconds after the test started |
+| Email | The owner received the same alert by email at 11:08 UTC |
+| Live catalog | Unchanged |
+
+**Fixed during this check: alerts had no receiver.** Three hosted alerts were on, but their topic `ftf-hosted-alerts` had no subscription. Pub/Sub removes a subscription after 31 unused days by default, which is the likely cause but is not confirmed. The owner created `ftf-hosted-alerts-review`, which does not expire, and added email to the failed and missed alerts. The review-required alert goes to the subscription only.
+
+Run each stage with `.local/phase2-python/bin/python infrastructure/rehearse_joint_checks.py <stage>`.
+
+| Stage | What it does |
+| --- | --- |
+| `check` | Reads settings only. Every Cloud Run address must refuse anonymous visitors, no service may have a public caller, the daily check must be on, and one watchdog job and one overdue alert must exist |
+| `run` | Records coverage for the next complete day, compares a paused private API with the active one, then runs the watchdog normally and with its built-in overdue test. It waits up to five minutes for the alert |
+
+- **Timing.** `run` stops without changing anything unless a new day is complete. A day is complete at 06:00 New York on the next day.
+- **Pause.** The paused version `g14-paused` receives no traffic. Its private address is removed afterwards.
+- **Watchdog.** The test uses a made-up time and does not change the live record. The alert is read from the private subscription without acknowledging it.
+- **Private pilot.** The script confirms that the pilot refuses anonymous visitors. It does not read the pilot's database, so it cannot confirm admissions.
+- **Public site.** On 27 December 2026 the public address returned 404 for API documentation, private, and unknown routes.
+
+Both stages passed on a simulated Google Cloud. Nine faults were each caught: a public caller, an open address, a paused schedule, a date that did not move, a changed live catalog, a pause that kept the date, a pause that changed other results, a missing alert, and a run before 06:00. The script reuses the paused version if it already exists.
+
+## Preview review
+
+The owner's first look, on 27 December 2026, confirmed v0007 and the three dates on the Overview and research pages. It also found three problems. None comes from the v0007 data.
+
+| Problem | Cause | Status |
+| --- | --- | --- |
+| Research Tools and Research Briefs rejected every request | Their two requests left out the browser's sign-in cookies, so the protected preview refused them. The public site has no sign-in, so it works there | Fixed on the branch. A local copy of the sign-in wall showed the same messages with the old code and results with the new code |
+| A brief with a fiscal year and no quarter gave an unclear message | The API needs both. The public site gives the same message | The form now says to choose a quarter or clear the year |
+| The Japan page is missing | The two Japan settings exist for production and two older preview branches only | Added on 27 December 2026 with the owner's approval, for this branch's preview only |
+| With the sign-in fixed, both research pages said "Public research is unavailable" | The private API never had `FILING_PUBLIC_RESEARCH_ENABLED=1`, which the public API has | [Script](../infrastructure/rehearse_joint_research.py) passed on 27 December 2026 with the owner's approval. The preview now uses `g14-review`. The owner confirmed that both pages work |
+
+The owner confirmed on the second look that the Japan charts work.
+
+The research script adds a private API version, `g14-review`, with no traffic. It runs both pages' requests on v0007, with and without a filing cutoff, and compares v0006 results with the public site. The preview moves to `g14-review` only if every check passes. All five requests worked on v0007 in 0.20 to 0.89 s and matched the public site on v0006. Undo it with `gcloud run services update-traffic ftf-api-rehearsal --project filing-to-funding --region us-east4 --to-revisions ftf-api-rehearsal-g14-joint=100`.
+
+The full browser check then passed on the owner's computer: 42 passed and 7 were skipped, including the public research test that the cloud session's data could not support.
+
+## Speed and cost
+
+The owner ran the read-only [measuring script](../infrastructure/measure_joint_cost.py) on 27 December 2026. Both APIs read v0006, one request at a time, with 20 timed requests per page after three warm-ups.
+
+| Request | Public API, median and p95 | New API, median and p95 |
+| --- | --- | --- |
+| Company page | 0.48 s, 0.62 s | 0.48 s, 0.59 s |
+| Overview | 0.76 s, 0.91 s | 0.74 s, 1.00 s |
+| Yield curve | 0.29 s, 0.51 s | 0.29 s, 0.45 s |
+
+All are under the two-second target. The Overview p95 is 0.09 s higher and its median is slightly lower. Twenty requests cannot show whether that is more than normal variation.
+
+| Item | Use in the last 30 days | Monthly estimate after release |
+| --- | --- | --- |
+| Three API services | 5,108 requests, 1,709 s billed | US$0.05 |
+| Hourly watchdog | 720 runs, median 14 s | US$0.85 |
+| Daily source check | 36 runs, median 20 s, longest 38 s | US$0.04 |
+| Daily coverage job, new | 8 rehearsal runs, median 11 s, longest 14 s | US$0.04 |
+| Container images | 0.39 GiB | US$0.04 |
+| Stored files and backups | 13 MB | Under US$0.01 |
+| Passwords and certificates | 12 stored versions | US$0.72 |
+| Schedules | 2, plus 1 to add | US$0.30 |
+| **Total at list price** | | **US$2.02 of US$5** |
+
+- **After included usage: about US$0.40 a month.** This is an estimate for the current traffic. It covers stored password versions beyond the six that are free. The other rows fit inside Google's monthly allowances, which are shared across the billing account.
+- **Billing report.** 1–27 December shows ₹77.98 of usage, ₹77.98 of savings, and ₹0.00 to pay. The welcome credit stands at ₹28,568 of ₹28,569.
+- **Database.** All hosted databases use 98 MB of the 500 MB allowance. v0007 uses 14.2 MB.
+- **Not measured.** Supabase data transfer. The API and jobs sent 95 MB in total over 30 days. Supabase's own figure is on its Usage page.
+- **Prices.** Read on 27 December 2026 from Google's pages for [Cloud Run](https://cloud.google.com/run/pricing), [Artifact Registry](https://cloud.google.com/artifact-registry/pricing), [Secret Manager](https://cloud.google.com/secret-manager/pricing), and [Cloud Scheduler](https://cloud.google.com/scheduler/pricing). Storage uses a rounded-up US$0.023 per GiB.
+
+**The Google Cloud free trial ends on 22 February 2027.** Google then stops the API and every job unless the billing account is upgraded first, so the public site would lose its data. Resources can be recovered for 30 days by upgrading, and are deleted after that. Google says the remaining credit is kept after an upgrade until it expires. [Google's trial rules](https://cloud.google.com/signup-faqs). The API, source check, and watchdog logins expire on 21 February 2027 UTC, and their [rotation](security_and_access.md) starts by 23 January.
+
+To pause daily coverage, turn off `FILING_COVERAGE_LOG` and stop the coverage job. The published cutoff returns and no record is deleted. The rehearsal proved this on 27 December 2026.

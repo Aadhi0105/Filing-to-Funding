@@ -130,8 +130,9 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 - **What changed.** Six annual Japan measures on the existing chart, from one new read-only API route. The two reviewed years have no common cutoff, so the chart gives each year its own reviewed-through date and does not join them. [Rules and evidence](docs/joint_release_acceptance.md)
 - **Checked.** 94 existing Japan responses are unchanged, and the page works without the new API. The API suite ran 84 tests with 29 skipped because they need the full local release. Eight browser tests could not pass on the partial cloud data and also fail on the previous `main`.
-- **First full run on the owner's computer.** 32 passed, 2 failed, 14 skipped. The failures came from an optional feature the check had left off. The debt, refinancing, and public research tests were skipped and are now turned on.
-- **Outstanding.** The remaining browser tests on the owner's computer, then the API release, protected preview, and joint signoff.
+- **Full browser check on the owner's computer.** Passed in two runs on 27 December 2026. The first run failed two tests and skipped the debt, refinancing, and public research tests because the check had left those features off. All nine passed once it turned them on.
+- **Protected preview.** The owner confirmed the Japan charts and research pages on 27 December 2026. The full browser check passed again, with 42 passed and 7 skipped.
+- **Outstanding.** The production API release and the joint activation decision.
 
 **Deliverable.** Verification matrix and a release candidate exercising both market experiences with their existing qualified history.
 
@@ -201,10 +202,17 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.4 · Joint hosted acceptance and cost review
 
-**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. No hosted step has run.
+**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. The private rehearsal catalog is ready on the hosted database. Nothing readers see has changed.
 
 - **Checked.** Holiday, weekend, part-checked day, failed and missed checks, a late amendment, publication, and rollback, with the page message recorded for each. [Scenario table](docs/joint_release_acceptance.md#daily-data-scenarios)
-- **Outstanding.** Hosted rehearsal, watchdog and access checks, measured speed and cost, a proven pause, and the owner's activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
+- **Rehearsal catalog.** Refreshed and extended on 27 December 2026 with the owner's approval. The live catalog was unchanged. [Steps 1 and 2](docs/joint_release_acceptance.md#remaining-steps)
+- **Private API.** Added to the rehearsal service with no traffic on 27 December 2026. Existing responses and speed match the current version. [Step 4](docs/joint_release_acceptance.md#remaining-steps)
+- **Hosted coverage.** Six runs passed on the rehearsal catalog on 27 December 2026. They covered a first record, a repeat, a failed check, a refusal, and recovery. [Results](docs/joint_release_acceptance.md#hosted-coverage-results)
+- **Hosted release rehearsal.** v0007 was published, repeated, rolled back, and restored on the rehearsal catalog on 27 December 2026 with a placeholder review. Only the funding curve changed. It is not approved for publication. [Results](docs/joint_release_acceptance.md#hosted-v0007-rehearsal)
+- **Final hosted checks.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access passed on 27 December 2026. Alerts had no receiver. They now have a subscription that does not expire, and failed and missed checks also go to the owner's email. [Results](docs/joint_release_acceptance.md#final-hosted-checks)
+- **Speed and cost.** Measured on 27 December 2026. Speed is close to the public API's, and the estimate is US$2.02 a month at list price against the US$5 limit. [Measurements](docs/joint_release_acceptance.md#speed-and-cost)
+- **Deadline.** The Google Cloud free trial ends on 22 February 2027. The API and jobs stop then unless the owner upgrades the billing account.
+- **Outstanding.** The activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
 
 **Deliverable.** A protected-preview signoff and an activation decision for the owner.
 

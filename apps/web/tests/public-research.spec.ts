@@ -30,3 +30,32 @@ test("a visitor can use research tools and build a cited brief", async ({ page, 
   expect(await context.cookies()).toEqual([]);
   expect((await request.get("/workspace/research-briefs")).status()).toBe(404);
 });
+
+test("the public forms keep the site sign-in and explain an incomplete period", async ({ page, context, baseURL }) => {
+  test.skip(process.env.FILING_TEST_PUBLIC_RESEARCH !== "1", "Requires the public research API");
+  // A protected preview refuses requests that arrive without its cookie.
+  await context.addCookies([{ name: "preview_sign_in", value: "1", url: baseURL! }]);
+  const cookies: string[] = [];
+  await page.route(/\/api\/v1\/research-(tools|briefs)\?/, async (route) => {
+    cookies.push((await route.request().allHeaders()).cookie ?? "");
+    await route.fulfill({ status: 503, json: { detail: "Stopped by the test" } });
+  });
+
+  await page.goto("/research-tools");
+  const result = page.getByRole("region", { name: "Tool result" });
+  await page.getByRole("button", { name: "Run tool" }).click();
+  await expect(result.getByText("Stopped by the test")).toBeVisible();
+
+  await page.goto("/research-briefs");
+  const brief = page.getByRole("region", { name: "Cited research brief" });
+  await page.getByLabel(/DOV ·/).check();
+  await page.getByLabel(/ITW ·/).check();
+  await page.getByLabel("Fiscal year (optional)").fill("2026");
+  await page.getByRole("button", { name: "Build brief" }).click();
+  await expect(brief.getByText("Choose a fiscal quarter for that year")).toBeVisible();
+  expect(cookies).toHaveLength(1);
+  await page.getByLabel("Fiscal quarter (with year)").selectOption("3");
+  await page.getByRole("button", { name: "Build brief" }).click();
+  await expect(brief.getByText("Stopped by the test")).toBeVisible();
+  expect(cookies).toEqual(["preview_sign_in=1", "preview_sign_in=1"]);
+});
