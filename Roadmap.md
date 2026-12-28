@@ -228,7 +228,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 15.1 · Shared Market Overview and Japan roster expansion
 
-**Status: Local preview verified, 27 December 2026.** Both shortlisted issuers reconciled for March 2025 and March 2026. The four-company `jp-v0003` candidate and the shared selector run on an isolated local preview. The scheduled Phase 14 coverage run and merge of its rollout record are pending. Protected hosted verification and public activation are still outstanding. [Qualification and preview evidence](docs/shared_market_overview.md)
+**Status: Hosted preview verified, 28 December 2026.** Both shortlisted issuers reconciled for March 2025 and March 2026. The protected preview serves all four issuers under `jp-v0003` and passed filing evidence, Tokyo replay, market switching and archive checks. [PR #47](https://github.com/Aadhi0105/Filing-to-Funding/pull/47) closed the Phase 14 rollout gate. Phase 15.1 awaits the owner's approval for public release. [Hosted signoff](docs/shared_market_overview.md#hosted-preview-signoff)
 
 **Deliverables.** One public Overview with a **United States | Japan** selector, and a reviewed Japan release candidate with Hitachi, Mitsubishi Heavy Industries, Mitsubishi Electric, and MinebeaMitsumi if both additions reconcile.
 
