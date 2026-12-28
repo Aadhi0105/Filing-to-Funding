@@ -5,9 +5,9 @@
 ## Result
 
 - All 20 issuer-periods have been read from original annual reports: 10 companies for the years ended 31 December 2024 and 31 December 2025. This includes the Essentra and Marshalls FY2024 originals, which the earlier review had left open.
-- That gives 80 sourced figures and 40 derived ones. This was a single reading. 15.3 still needs an independent second reading.
-- Nineteen of 20 periods have a Companies House receipt date, which can serve as a conservative date. Costain FY2024 is still to be located. The earlier first-publication dates need collection by a permitted route.
-- Three source terms are still unread or unclear: Companies House, GLEIF, and each issuer's own website terms.
+- That gives 80 sourced figures and 40 derived ones. The second reading is recorded in the 15.3 section.
+- All 20 periods have a Companies House receipt date, which can serve as a conservative date. The earlier first-publication dates need collection by a permitted route.
+- Companies House and GLEIF terms were read during 15.3. Each issuer's own website terms are still unread.
 
 ## Figures from the original reports
 
@@ -87,7 +87,7 @@ Hashes are the first 16 characters of the SHA-256. The original files stay outsi
 | Keller Group | 2025 | Issuer PDF | `4ff066d2855814c4` | 31 May 2026 |
 | Travis Perkins | 2024 | Issuer PDF | `c5c75ca23b79e7e1` | 3 Jun 2025 |
 | Travis Perkins | 2025 | Issuer PDF | `dc8b1528a3c3f07d` | 9 Jun 2026 |
-| Costain Group | 2024 | Issuer PDF | `c2eba5c60855a5c5` | Not located |
+| Costain Group | 2024 | Issuer PDF | `c2eba5c60855a5c5` | 28 May 2025 |
 | Costain Group | 2025 | Issuer PDF | `f5bdd685ba1db4f8` | 31 May 2026 |
 
 ## Access and reuse
@@ -96,8 +96,8 @@ Hashes are the first 16 characters of the SHA-256. The original files stay outsi
 | --- | --- | --- |
 | [FCA National Storage Mechanism](https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf) | Material may be used for any lawful purpose not otherwise excluded. Links may go only to the home page. Framing and use of the FCA name or logo are not allowed. The terms read do not address automated access. | A person looks up each report's publication date by hand. No automated collection. Link to the home page only. |
 | Issuer websites | Terms were not reviewed. IMI and Marshalls block automated downloads, and the block was respected. | Link to the issuer's report. Check each link by hand and review each site's terms before release. |
-| Companies House | The current reuse terms were not read because the page is outside this environment's network access. | Use for identity and statutory copies. Read the terms before linking to or retaining filed documents publicly. |
-| GLEIF | The terms were not read, for the same reason. | Identity check only until read. |
+| Companies House | No rules on how register information is used, subject to third-party copyright. | Use for identity, statutory copies and public evidence links. |
+| GLEIF | LEI data is under the CC0 licence. | Identity check. |
 | [Investegate](https://www.investegate.co.uk/terms-of-use) | Automated access, systematic extraction and republication need written permission. | **Do not use.** |
 | [Bank of England yield curves](https://www.bankofengland.co.uk/statistics/yield-curves) | Database data is under the Open Government Licence, but some third-party data is excluded. The curve's source data changed provider from 18 December 2026. | Leave the GBP benchmark out of the first UK release. |
 
@@ -113,12 +113,43 @@ Approved on 28 December 2026. The approval covers the scope and rules below. It 
 4. **Dates.** Use the first-publication day in London time when it has been checked by hand. Otherwise use the Companies House receipt date, labelled as conservative. Hold any period with neither date.
 5. **Benchmark.** Leave the GBP benchmark out of the first UK release.
 
-## Work carried into 15.3
+## Phase 15.3 · Candidate dataset
 
-- Look up the publication date of all 20 reports by hand, and check for replaced or withdrawn reports.
-- Locate Costain's FY2024 statutory filing.
-- Read the Companies House, GLEIF and issuer website terms.
-- Have a second person or independent process read all 80 figures.
-- Confirm current listing status and corporate events from a permitted source.
-- Open every public report link in a browser, including the IMI and Marshalls links.
-- Record reviewer time so the cost of regular UK updates can be estimated.
+**Status on 28 December 2026: candidate built, manual publication checks outstanding.** Nothing is deployed, loaded into a database, or public in the application.
+
+| Item | Result |
+| --- | --- |
+| Candidate | `pipelines/uk_candidate.json`, identity `1b10503b5bcfabb3…`, pinned in `pipelines/qualify_uk.py` |
+| Coverage | 10 companies, 20 original reports, 80 sourced figures, 40 derived figures |
+| Statutory check | Every figure was matched to the Companies House copy: 12 from structured tags in 3 reports, and 68 from machine-read text of 17 scanned reports |
+| Second document | 48 of the 80 figures were also matched to the text of the company's own PDF |
+| Amended accounts | None on the Companies House register for these 20 periods, checked 28 December 2026 |
+| Dates | All 20 use the Companies House receipt day, the approved conservative rule. Costain FY2024 was received on 28 May 2025 |
+| Evidence links | All 20 Companies House links opened. Two files downloaded again gave identical bytes |
+| Storage and time | 349 MB of private evidence. A full rebuild takes about 2 seconds |
+
+**How the second reading was done.** The first reading was made from page images and text. The second used optical character recognition on the statutory scans, or the report's own tags. Both were run by the same assistant, so this is an independent method but not an independent person. Three pages needed a higher scan resolution because decimal points were lost: Keller FY2025, Travis Perkins FY2024 and Weir FY2024 balance sheets. Keller and Marshalls FY2024 print their subtotals without labels. Those rows are matched by the amount printed beside them.
+
+**What the tests cover.** Changing any one of the 80 figures by £0.1m is rejected. So are missing or cut-off files, reused files, invalid company identifiers, duplicates and early dates. Tests also cover both London clock changes, the day before each report, Travis Perkins's later comparative, a replacement, a metadata-only correction, a withdrawal, a nine-company cohort, and adding a company through the review file alone. The replacement and withdrawal cases are synthetic because no real one was found.
+
+### Reuse terms now read
+
+- **Companies House** [imposes no rules or requirements](https://www.gov.uk/government/publications/companies-house-accreditation-to-information-fair-traders-scheme/public-task-copyright-and-crown-copyright) on how public-register information is used. Users must consider third-party copyright themselves and may not reproduce the Crown insignia. Public links go to these copies. The reports themselves stay out of Git.
+- **GLEIF** provides LEI data under the [CC0 licence](https://www.gleif.org/en/meta/lei-data-terms-of-use). Do not imply that GLEIF endorses this project.
+- **Company websites** are used only as a private second check. The candidate does not link to them.
+
+### Reproduce the candidate
+
+Download each `statutory` and `issuer_pdf` URL in `pipelines/uk_review.json` to one private folder. Name the files `<ticker>-<year>.pdf` or `.zip`, and `<ticker>-<year>-issuer.pdf`. Add the archived page transcripts, which are pinned by hash and cannot be recreated exactly with a different recognition version. The tool used was Tesseract 5.3.4. Then run:
+
+```bash
+python -m pipelines.qualify_uk <evidence-folder> <new-output-file>
+```
+
+The command stops on any mismatch and will not overwrite a different version. Run the evidence tests with `FILING_TEST_UK_EVIDENCE=<evidence-folder>`.
+
+### Outstanding before 15.3 can close
+
+- Look up the first publication day of the 20 reports by hand, and check for replacements or withdrawals on the regulator's filing site. This moves availability earlier than the current conservative dates and creates a new candidate version.
+- Confirm that all ten companies are still listed, using a permitted source.
+- Have the owner confirm the candidate after those checks.
