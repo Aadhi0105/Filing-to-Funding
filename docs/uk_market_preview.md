@@ -1,6 +1,6 @@
 # Phase 15.4 UK market preview
 
-Status: the owner signed off the protected preview on 28 December 2026. Publication has not been approved. The release request is at the end.
+Status: the owner signed off the protected preview and approved the release request below on 28 December 2026. Activation is in progress.
 
 ## What it adds
 
@@ -71,7 +71,7 @@ The UK adds no database, stored source file, scheduled job or paid service. The 
 
 ## Release request
 
-Prepared on 28 December 2026. **Not approved yet.**
+Prepared and approved by the owner on 28 December 2026.
 
 - **Roster, ten companies:** Costain (COST), Essentra (ESNT), Genuit (GEN), IMI (IMI), Keller (KLR), Marshalls (MSLH), Morgan Advanced Materials (MGAM), Spirax (SPX), Travis Perkins (TPK) and Weir (WEIR).
 - **Scope:** `uk-v0001`, years ended 31 December 2024 and 2025. Cash, current assets, current liabilities and operating cash flow as first reported, with derived working capital and current ratio. Reports were reviewed through 28 December 2026.
