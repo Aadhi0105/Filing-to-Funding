@@ -1,6 +1,6 @@
 # Phase 15.4 UK market preview
 
-Status: local checks passed on 28 December 2026. The hosted preview and publication have not started. Each needs the owner's approval.
+Status: local checks and the private API checks passed on 28 December 2026. The owner approved the protected preview. The website preview still needs the owner's review. Publication needs a separate approval.
 
 ## What it adds
 
@@ -33,9 +33,18 @@ Turn on the API first and the website second. To roll back, turn the website off
 
 U.S. pages in these tests used the live read-only API through a slow, caching relay, because the test machine has no U.S. database. The container image was not built. Its file list was copied and imported instead. The website's hosted proxy rule for UK routes still needs a hosted check.
 
+## Private API checks
+
+The owner ran `infrastructure/preview_uk.py` on 28 December 2026. It built the API from commit `d9fa6e9` and added revision `ftf-api-rehearsal-g154-uk` with no default traffic. Default traffic stayed on `ftf-api-rehearsal-g14-review`.
+
+- 16 U.S. and Japan responses matched the Phase 15.1 preview revision, `g151-preview`. That revision answers 404 for UK data.
+- All 20 UK reports were withheld the day before receipt and matched the dataset on the day.
+- Malformed, unavailable and changed requests returned 422, 404 and 409. Anonymous requests were refused.
+- The median UK answer took 0.15 seconds and the slowest 0.23 seconds.
+
 ## Still needed before a release decision
 
-- Hosted preview signoff, using `infrastructure/preview_uk.py` for the private API.
+- Owner signoff on the protected website preview.
 - A fresh listing, corporate-event and amended-report check, with the source and date of each.
 - Durable private storage of the evidence and transcripts, and an isolated restore from it.
 - Cost evidence and a hosted rollback rehearsal.
