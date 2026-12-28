@@ -115,7 +115,7 @@ Approved on 28 December 2026. The approval covers the scope and rules below. It 
 
 ## Phase 15.3 · Candidate dataset
 
-**Status on 28 December 2026: candidate built, manual publication checks outstanding.** Nothing is deployed, loaded into a database, or public in the application.
+**Status on 28 December 2026: candidate built, two manual checks outstanding.** Nothing is deployed, loaded into a database, or public in the application.
 
 | Item | Result |
 | --- | --- |
@@ -148,8 +148,12 @@ python -m pipelines.qualify_uk <evidence-folder> <new-output-file>
 
 The command stops on any mismatch and will not overwrite a different version. Run the evidence tests with `FILING_TEST_UK_EVIDENCE=<evidence-folder>`.
 
+### Date decision
+
+On 28 December 2026 the owner chose to keep the Companies House receipt days for the first release. The site must label them as registry receipt dates. They fall after the reports were first published, so a historical view will show UK figures later than the market first had them. Earlier publication days can be added in a later version once checked by hand.
+
 ### Outstanding before 15.3 can close
 
-- Look up the first publication day of the 20 reports by hand, and check for replacements or withdrawals on the regulator's filing site. This moves availability earlier than the current conservative dates and creates a new candidate version.
+- Check by hand on the regulator's filing site whether any of the 20 reports was replaced or withdrawn.
 - Confirm that all ten companies are still listed, using a permitted source.
 - Have the owner confirm the candidate after those checks.
