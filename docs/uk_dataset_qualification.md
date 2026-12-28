@@ -1,6 +1,6 @@
 # Phase 15.2 · United Kingdom qualification record
 
-**Status: completed on 28 December 2026. The owner approved all five decisions below on the same day.** Starting 15.3 needs separate authorization. No UK data has been ingested or published. This record closes the gate to 15.3 in the [roadmap](../Roadmap.md).
+**Status: completed on 28 December 2026. The owner approved all five decisions below on the same day.** The owner then authorized 15.3, whose results are below. No UK data has been deployed or published. This record closes the gate to 15.3 in the [roadmap](../Roadmap.md).
 
 ## Result
 
