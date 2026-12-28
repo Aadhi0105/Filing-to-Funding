@@ -26,7 +26,7 @@ export function japanReportFilters(report: JapanReport) {
 
 const pageLink = (url: string, page: number) => url + "#page=" + page;
 
-function validCutoff(value: string | string[], period: JapanPeriod): value is string {
+export function validCutoff(value: string | string[], period: Pick<JapanPeriod, "period_end" | "reviewed_through">): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
       value < period.period_end || value > period.reviewed_through) return false;
   const day = new Date(value + "T00:00:00Z");

@@ -1,9 +1,10 @@
-import { japanDatasetsEnabled, publicResearchEnabled } from "../../../feature-flags";
+import { japanDatasetsEnabled, publicResearchEnabled, ukMarketEnabled } from "../../../feature-flags";
 import { hostedApiConnection } from "../../../hosted-api";
 import { readBoundedBody } from "../../../request-body";
 
 const publicRead = /^(?:datasets|companies|overview|peers|funding\/curve|companies\/[0-9]{10}\/(?:periods|analysis|filings|debt-notes|export\.csv))$/;
 const japanReads = new Set(["japan/datasets", "japan/liquidity"]);
+const ukReads = new Set(["uk/datasets", "uk/liquidity"]);
 const publicPosts = new Set(["funding/scenario"]);
 if (publicResearchEnabled) for (const tool of ["research-tools", "research-briefs"]) publicPosts.add(tool);
 if (process.env.NEXT_PUBLIC_FILING_ASSISTANT_ENABLED === "1") publicPosts.add("filing-assistant");
@@ -12,7 +13,8 @@ const maxBodySize = 4096;
 async function forward(request: Request) {
   const incoming = new URL(request.url);
   const path = incoming.pathname.slice("/api/v1/".length);
-  const allowedRead = publicRead.test(path) || (japanDatasetsEnabled && japanReads.has(path));
+  const allowedRead = publicRead.test(path) || (japanDatasetsEnabled && japanReads.has(path)) ||
+    (ukMarketEnabled && ukReads.has(path));
   if (request.method === "POST" ? !publicPosts.has(path) : !allowedRead) {
     return Response.json({ detail: "Unknown API route" }, { status: 404 });
   }

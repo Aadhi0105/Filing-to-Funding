@@ -16,7 +16,7 @@
 1. Agree on the shared selection contract in section 3. Start **14A.1** and **14B.1**. The first inventories data already published. The second sizes and reconciles the backlog.
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
-4. Proceed **15.1 → 15.2 → 15.3 → 15.4**. The Japan rollout is complete. Phase 15.2 is complete and the UK scope is approved. Phase 15.3 is complete. Phase 15.4 awaits separate authorization. Apply the ten-company minimum at both preview signoff and launch.
+4. Proceed **15.1 → 15.2 → 15.3 → 15.4**. The Japan rollout is complete. Phase 15.2 is complete and the UK scope is approved. Phase 15.3 is complete. The owner approved the 15.4 release on 28 December 2026, and activation is in progress. Apply the ten-company minimum at both preview signoff and launch.
 5. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 6. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -305,7 +305,9 @@ Build a reproducible, versioned candidate for at least **10 issuers × 2 audited
 
 ### 15.4 · Preview, publish and rehearse rollback
 
-**Status: Planned.** Deliver protected UK preview signoff and, after explicit approval, a public version with verifiable rollback.
+**Status: Approved and in progress, 28 December 2026.** The owner signed off the protected preview, confirmed the switch-off rehearsal, and approved publication of `uk-v0001` with ten companies. The UK stays off on the public site until the API and website activation steps pass. [Preview, checks and release request](docs/uk_market_preview.md)
+
+Deliver protected UK preview signoff and, after explicit approval, a public version with verifiable rollback.
 
 - Stage a protected preview with **United Kingdom** under Europe in the shared Overview, GBP annual units, London cutoff, market-specific freshness and evidence. Verify at least **10 qualified issuer cards** and their filing evidence for both annual periods. Confirm that replay before each issuer’s annual publication withholds its figures. The roster minimum applies to the dataset. At an earlier cutoff, issuer identities may be visible while their figures remain unavailable.
 - Wait for a compatible API catalog and frontend before enabling the public selector option. Validate current and archived contexts for all three markets, direct evidence links, and clearly distinguish malformed requests from unavailable or stale data.

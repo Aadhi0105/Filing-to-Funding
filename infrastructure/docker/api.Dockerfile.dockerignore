@@ -14,6 +14,7 @@
 !apps/web/app/international/japan/japan-v0001.json
 !pipelines/
 !pipelines/*.py
+!pipelines/uk_candidate.json
 !docs/
 !docs/sec_filing_inventory.csv
 !testdata/
