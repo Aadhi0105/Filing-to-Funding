@@ -16,7 +16,7 @@
 1. Agree on the shared selection contract in section 3. Start **14A.1** and **14B.1**. The first inventories data already published. The second sizes and reconciles the backlog.
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
-4. Proceed **15.1 → 15.2 → 15.3 → 15.4**. The Japan rollout is complete. Phase 15.2 is complete and the UK scope is approved. Phase 15.3 is complete. The owner approved the 15.4 release on 28 December 2026, and activation is in progress. Apply the ten-company minimum at both preview signoff and launch.
+4. Proceed **15.1 → 15.2 → 15.3 → 15.4**. The Japan rollout is complete. Phase 15.2 is complete and the UK scope is approved. Phase 15.3 is complete. Phase 15.4 is complete and the UK is public. The ten-company minimum was applied at both preview signoff and launch.
 5. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 6. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -305,7 +305,16 @@ Build a reproducible, versioned candidate for at least **10 issuers × 2 audited
 
 ### 15.4 · Preview, publish and rehearse rollback
 
-**Status: Approved and in progress, 28 December 2026.** The owner signed off the protected preview, confirmed the switch-off rehearsal, and approved publication of `uk-v0001` with ten companies. The UK stays off on the public site until the API and website activation steps pass. [Preview, checks and release request](docs/uk_market_preview.md)
+**Status: Completed and public, 28 December 2026.** `uk-v0001` is live in the shared [Overview](https://filing-to-funding.vercel.app/overview?market=uk) with ten companies and the years ended 31 December 2024 and 2025. Reports were reviewed through 28 December 2026.
+
+- **Approvals.** The owner signed off the protected preview and the hosted switch-off rehearsal, reported all ten companies clear on the London Stock Exchange website, and approved the release request.
+- **Local and private checks.** API and pipeline tests passed, with the database and private-evidence tests skipped. The private API returned 16 unchanged U.S. and Japan answers and passed day-before and day-of checks for all 20 UK reports. The archived evidence rebuilt the candidate exactly in an isolated folder, and the owner's Mac holds all 66 source files, checked by fingerprint.
+- **Activation.** The API moved first to `ftf-api-production-g154-uk`, after 21 unchanged U.S., Japan and research answers. [PR 53](https://github.com/Aadhi0105/Filing-to-Funding/pull/53), merge `e6c5d5f`, then deployed the website with the UK off. `FILING_UK_MARKET=1` was set for Production last.
+- **Public checks.** All 20 reports passed the date-boundary and value checks, and all 20 Companies House links opened. Invalid dates, years, versions and snapshots returned 422, 404 or 409. Browser tests passed (12 passed, 2 skipped) across the three-market selector, both UK years, the mobile layout and the U.S. and Japan archives. Six U.S. and Japan answers, four of them archived, were identical before and after. One UK request failed just after the switch, and its status was not captured. The full repeat had no unexpected errors.
+- **Rollback.** Set `FILING_UK_MARKET=0` for Production and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The website switch-off was rehearsed on the protected preview. The API rollback command has only been simulated.
+- **Known gaps.** Registry receipt dates are later than the companies' own publication. Both readings of the figures came from the same assistant, with no second human check. New or replaced UK reports are not detected automatically, and no review cadence or owner is set. A second copy of the source files on separate storage is unconfirmed. The cost estimate is about US$0.01 per 1,000 UK page views, from list prices and not a bill.
+
+[Full preview, check and release record](docs/uk_market_preview.md)
 
 Deliver protected UK preview signoff and, after explicit approval, a public version with verifiable rollback.
 
