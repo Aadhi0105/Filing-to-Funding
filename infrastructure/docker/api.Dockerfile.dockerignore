@@ -6,6 +6,7 @@
 !apps/api/data/
 !apps/api/data/japan/
 !apps/api/data/japan/march-2025.json
+!apps/api/data/japan/roster-preview.json
 !apps/web/
 !apps/web/app/
 !apps/web/app/international/

@@ -10,7 +10,7 @@ test("the Japan pilot starts only in an enabled build", async ({ request }) => {
 
 test("the Japan pilot replays issuer filings and the JGB release day", async ({ page }) => {
   test.skip(!enabled, "Requires the enabled Japan pilot");
-  await page.goto(route + "?filed_by=2026-03-31");
+  await page.goto(route + "?dataset_version=jp-v0001&filed_by=2026-03-31");
   const comparison = page.getByRole("table");
   const cutoff = page.getByLabel("Filed by (Tokyo)");
   const apply = page.getByRole("button", { name: "Apply cutoff" });
@@ -36,7 +36,7 @@ test("the Japan pilot replays issuer filings and the JGB release day", async ({ 
     .toHaveAttribute("href", /mhi\.com\/.*#page=89$/);
   await expect(page.getByText(/associated liabilities/)).toBeVisible();
 
-  await page.goto(route + "?filed_by=2026-06-31");
+  await page.goto(route + "?dataset_version=jp-v0001&filed_by=2026-06-31");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Choose one valid cutoff");
   await expect(comparison).toHaveCount(0);
 });

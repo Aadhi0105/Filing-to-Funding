@@ -228,6 +228,8 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 15.1 · Shared Market Overview and Japan roster expansion
 
+**Status: Hosted preview verified, 28 December 2026.** Both shortlisted issuers reconciled for March 2025 and March 2026. The protected preview serves all four issuers under `jp-v0003` and passed filing evidence, Tokyo replay, market switching and archive checks. [PR #47](https://github.com/Aadhi0105/Filing-to-Funding/pull/47) closed the Phase 14 rollout gate. Phase 15.1 awaits the owner's approval for public release. [Hosted signoff](docs/shared_market_overview.md#hosted-preview-signoff)
+
 **Deliverables.** One public Overview with a **United States | Japan** selector, and a reviewed Japan release candidate with Hitachi, Mitsubishi Heavy Industries, Mitsubishi Electric, and MinebeaMitsumi if both additions reconcile.
 
 - Model region and filing market separately. The visible selector is two labeled choices at launch, backed by Americas → United States and APAC → Japan. Use a route state such as `/overview?market=jp` once the URL convention is selected. Honor existing U.S. links without a market parameter. Keep existing Japan URLs working with their snapshot, year and Tokyo cutoff. Resolve settings independently for each market and use the explicit market in queries, cache keys, navigation, errors, and exports.

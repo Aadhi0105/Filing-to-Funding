@@ -56,6 +56,11 @@ h1,h2,p { margin: 0; }
 .segmented button { padding: 6px 10px; border-radius: 5px; border: none; color: #415870; font-size: .84rem; font-weight: 580; min-height: 30px; white-space: nowrap; }
 .segmented button:hover { background: #e9eff5; }
 .segmented button[aria-pressed="true"] { color: #12594f; background: white; font-weight: 700; box-shadow: 0 1px 4px #1f364a22; }
+.overview-market-switch { width: fit-content; margin-bottom: 12px; }
+.overview-market-switch > :is(a, span) { padding: 6px 12px; border-radius: 5px; font-size: .84rem; }
+.overview-market-switch a { color: #415870; font-weight: 580; }
+.overview-market-switch a:hover { background: #e9eff5; }
+.overview-market-switch [aria-current] { color: #12594f; background: white; font-weight: 700; box-shadow: 0 1px 4px #1f364a22; }
 .issuer { display: flex; align-items: center; gap: 13px; margin: 23px 0 16px; }
 .issuer-icon { width: 47px; height: 47px; display: grid; place-items: center; background: #dff3ed; color: #087064; border-radius: 11px; flex: 0 0 auto; }
 .issuer-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

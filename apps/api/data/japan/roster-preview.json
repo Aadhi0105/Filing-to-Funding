@@ -1,0 +1,187 @@
+{
+  "format_version": 1,
+  "periods": {
+    "2025-03-31": {
+      "filings": [
+        {
+          "availability_basis": "edinet_public_record_day",
+          "cover_page": 4,
+          "disclosure_status": "public",
+          "document_id": "S100W0EM",
+          "document_type": "120",
+          "eligible_on": "2025-06-20",
+          "facts": {
+            "cash": {
+              "amount_jpy_millions": 757331,
+              "pdf_page": 112
+            },
+            "current_assets": {
+              "amount_jpy_millions": 3747535,
+              "pdf_page": 112
+            },
+            "current_liabilities": {
+              "amount_jpy_millions": 1847029,
+              "pdf_page": 113
+            },
+            "operating_cash_flow": {
+              "amount_jpy_millions": 455905,
+              "pdf_page": 117
+            }
+          },
+          "filed_at": "2025-06-20T12:44:00+09:00",
+          "issuer_id": "E01739",
+          "name": "Mitsubishi Electric Corporation",
+          "parent_document_id": null,
+          "scope_note": null,
+          "source": {
+            "edinet_pdf_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W0EM.pdf",
+            "edinet_sha256": "08f817129fb374b8af05ca5e3a9d8f480ca68ad792d0d641f6c12ca44c3e5c53",
+            "registry_url": "https://disclosure2.edinet-fsa.go.jp/WEEK0010.aspx",
+            "retrieved_on": "2026-12-27",
+            "sha256": "f0ee6efda8c3c3039ed4fa1c9edc9bdc3c5fd2b34e32aca4e22b0145dcaeece1",
+            "url": "https://www.mitsubishielectric.co.jp/investors/data/negotiable-securities/pdf/154_1.pdf"
+          },
+          "submission_precision": "minute",
+          "ticker": "6503"
+        },
+        {
+          "availability_basis": "edinet_public_record_day",
+          "cover_page": 1,
+          "disclosure_status": "public",
+          "document_id": "S100W5ZE",
+          "document_type": "120",
+          "eligible_on": "2025-06-26",
+          "facts": {
+            "cash": {
+              "amount_jpy_millions": 214256,
+              "pdf_page": 83
+            },
+            "current_assets": {
+              "amount_jpy_millions": 904144,
+              "pdf_page": 83
+            },
+            "current_liabilities": {
+              "amount_jpy_millions": 477232,
+              "pdf_page": 84
+            },
+            "operating_cash_flow": {
+              "amount_jpy_millions": 133672,
+              "pdf_page": 89
+            }
+          },
+          "filed_at": "2025-06-26T09:30:00+09:00",
+          "issuer_id": "E01607",
+          "name": "MINEBEA MITSUMI Inc.",
+          "parent_document_id": null,
+          "scope_note": null,
+          "source": {
+            "edinet_pdf_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W5ZE.pdf",
+            "edinet_sha256": "b5950f6bd3ab9feb9c5ecb72d7e06d0e033dca4fc59ce50dfcfdea6d4c83d54f",
+            "registry_url": "https://disclosure2.edinet-fsa.go.jp/WEEK0010.aspx",
+            "retrieved_on": "2026-12-27",
+            "sha256": "b5950f6bd3ab9feb9c5ecb72d7e06d0e033dca4fc59ce50dfcfdea6d4c83d54f",
+            "url": "https://www.minebeamitsumi.com/investors/disclosure/filings/2025/__icsFiles/afieldfile/2025/06/26/202503_filings.pdf"
+          },
+          "submission_precision": "minute",
+          "ticker": "6479"
+        }
+      ],
+      "period_end": "2025-03-31",
+      "period_id": "6035b65f15fe83d0df178f528953521bcd6cf3782981ac1eb1a981b766cbdbf5",
+      "period_start": "2024-04-01",
+      "registry_checked_on": "2026-12-27",
+      "reviewed_through": "2025-07-31"
+    },
+    "2026-03-31": {
+      "filings": [
+        {
+          "availability_basis": "edinet_public_record_day",
+          "cover_page": 4,
+          "disclosure_status": "public",
+          "document_id": "S100YD3V",
+          "document_type": "120",
+          "eligible_on": "2026-06-19",
+          "facts": {
+            "cash": {
+              "amount_jpy_millions": 731609,
+              "pdf_page": 108
+            },
+            "current_assets": {
+              "amount_jpy_millions": 4027161,
+              "pdf_page": 108
+            },
+            "current_liabilities": {
+              "amount_jpy_millions": 2281504,
+              "pdf_page": 109
+            },
+            "operating_cash_flow": {
+              "amount_jpy_millions": 575993,
+              "pdf_page": 113
+            }
+          },
+          "filed_at": "2026-06-19T16:47:00+09:00",
+          "issuer_id": "E01739",
+          "name": "Mitsubishi Electric Corporation",
+          "parent_document_id": null,
+          "scope_note": "The 2026 filing reclassifies some prior-year line items. The 2025 replay uses the original annual filing.",
+          "source": {
+            "edinet_pdf_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100YD3V.pdf",
+            "edinet_sha256": "afe642697e692801798ff993821292a7930b692c9e99c7d0ea5b0fc42c8213bb",
+            "registry_url": "https://disclosure2.edinet-fsa.go.jp/WEEK0010.aspx",
+            "retrieved_on": "2026-12-27",
+            "sha256": "5b26640d35f46d7d103937b27ede1e77c553f7677a4b231729a8456a126fd22a",
+            "url": "https://www.mitsubishielectric.co.jp/investors/data/negotiable-securities/pdf/155.pdf"
+          },
+          "submission_precision": "minute",
+          "ticker": "6503"
+        },
+        {
+          "availability_basis": "edinet_public_record_day",
+          "cover_page": 1,
+          "disclosure_status": "public",
+          "document_id": "S100YISS",
+          "document_type": "120",
+          "eligible_on": "2026-06-24",
+          "facts": {
+            "cash": {
+              "amount_jpy_millions": 227522,
+              "pdf_page": 86
+            },
+            "current_assets": {
+              "amount_jpy_millions": 1028731,
+              "pdf_page": 86
+            },
+            "current_liabilities": {
+              "amount_jpy_millions": 602200,
+              "pdf_page": 87
+            },
+            "operating_cash_flow": {
+              "amount_jpy_millions": 94850,
+              "pdf_page": 92
+            }
+          },
+          "filed_at": "2026-06-24T15:40:00+09:00",
+          "issuer_id": "E01607",
+          "name": "MINEBEA MITSUMI Inc.",
+          "parent_document_id": null,
+          "scope_note": "Consolidated results include Minebea Linear Motion from its October 2025 acquisition.",
+          "source": {
+            "edinet_pdf_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100YISS.pdf",
+            "edinet_sha256": "960174ac7810019166ec79ef7e92e03924999ad1fdab1f6d73831347d66a2ed8",
+            "registry_url": "https://disclosure2.edinet-fsa.go.jp/WEEK0010.aspx",
+            "retrieved_on": "2026-12-27",
+            "sha256": "960174ac7810019166ec79ef7e92e03924999ad1fdab1f6d73831347d66a2ed8",
+            "url": "https://www.minebeamitsumi.com/investors/disclosure/filings/2026/__icsFiles/afieldfile/2026/06/24/202603_filings.pdf"
+          },
+          "submission_precision": "minute",
+          "ticker": "6479"
+        }
+      ],
+      "period_end": "2026-03-31",
+      "period_id": "50b4ce2ae8628de0342d2a4a495ebeebc584064ce289bce86556b0bc7878d81e",
+      "period_start": "2025-04-01",
+      "registry_checked_on": "2026-12-27",
+      "reviewed_through": "2026-06-24"
+    }
+  }
+}
