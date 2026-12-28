@@ -1,6 +1,6 @@
 # Phase 15.2 · United Kingdom qualification record
 
-**Status: evidence review completed on 28 December 2026. Owner approval of the scope is pending.** No UK data has been ingested or published. This record supports the gate to 15.3 in the [roadmap](../Roadmap.md).
+**Status: completed on 28 December 2026. The owner approved all five decisions below on the same day.** Starting 15.3 needs separate authorization. No UK data has been ingested or published. This record closes the gate to 15.3 in the [roadmap](../Roadmap.md).
 
 ## Result
 
@@ -42,7 +42,7 @@ For 13 of the 20 periods, the line items shown on the balance sheet were also ad
 
 ## Differences that affect interpretation
 
-| Topic | What the reports show | Proposed treatment |
+| Topic | What the reports show | Approved treatment |
 | --- | --- | --- |
 | Interest paid | Morgan, Keller, Costain and Marshalls deduct it from operating cash flow. So does the Travis Perkins FY2024 original. Spirax, IMI, Weir, Essentra, Genuit and Travis Perkins FY2025 report it under financing. | Publish operating cash flow as reported and label the interest treatment. **Do not rank companies on it.** Travis Perkins needs a break marker between the two years. |
 | Overdrafts | Cash is shown before deducting overdrafts at Spirax, IMI, Morgan, Travis Perkins and Weir. For IMI FY2024, that is £147.8m on the balance sheet and £56.8m in the cash-flow statement. | Use the balance-sheet line. Note the lower cash-flow figure where it differs. |
@@ -92,7 +92,7 @@ Hashes are the first 16 characters of the SHA-256. The original files stay outsi
 
 ## Access and reuse
 
-| Source | What the terms say | Proposed use |
+| Source | What the terms say | Approved use |
 | --- | --- | --- |
 | [FCA National Storage Mechanism](https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf) | Material may be used for any lawful purpose not otherwise excluded. Links may go only to the home page. Framing and use of the FCA name or logo are not allowed. The terms read do not address automated access. | A person looks up each report's publication date by hand. No automated collection. Link to the home page only. |
 | Issuer websites | Terms were not reviewed. IMI and Marshalls block automated downloads, and the block was respected. | Link to the issuer's report. Check each link by hand and review each site's terms before release. |
@@ -103,11 +103,13 @@ Hashes are the first 16 characters of the SHA-256. The original files stay outsi
 
 **Correction to this review's own method.** Announcement lists and notices were collected from Investegate by script before its terms were read. Those terms prohibit this. Collection has stopped and the copies were deleted. The dates obtained that way are excluded from this record and must not be used as evidence. The announcement-title check above also relied on those lists, so it must be repeated from a permitted source. The Travis Perkins dates in the roadmap came from the earlier review and other sources.
 
-## Decisions for the owner
+## Decisions approved by the owner
 
-1. **Market and scope.** Approve the UK, these ten companies, and the years ended 31 December 2024 and 2025. Ten is the minimum for release. A company that fails is replaced from the reserve list or the release waits.
-2. **Access.** Approve manual NSM lookup, issuer report links, and private storage of source files. Exclude Investegate and automated NSM collection.
-3. **Figures.** Approve the proposed treatments above: reported lines, visible labels, and no operating cash-flow ranking.
+Approved on 28 December 2026. The approval covers the scope and rules below. It does not start 15.3 or authorize a deployment, database change or publication.
+
+1. **Market and scope.** Use the UK, these ten companies, and the years ended 31 December 2024 and 2025. Ten is the minimum for release. A company that fails is replaced from the reserve list or the release waits.
+2. **Access.** Use manual NSM lookup, issuer report links, and private storage of source files. Exclude Investegate and automated NSM collection.
+3. **Figures.** Apply the treatments above: reported lines, visible labels, and no operating cash-flow ranking.
 4. **Dates.** Use the first-publication day in London time when it has been checked by hand. Otherwise use the Companies House receipt date, labelled as conservative. Hold any period with neither date.
 5. **Benchmark.** Leave the GBP benchmark out of the first UK release.
 
