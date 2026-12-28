@@ -1,6 +1,6 @@
 # Phase 15.4 UK market preview
 
-Status: the owner signed off the protected preview and approved the release request below on 28 December 2026. Activation is in progress.
+Status: the owner signed off the protected preview and approved the release request below on 28 December 2026. The UK is public. The live result is at the end.
 
 ## What it adds
 
@@ -93,4 +93,20 @@ Release order, with each step stopping on a failed check:
 3. Merge the module to `main`. The public site redeploys with the UK still off, and the U.S. and Japan pages are checked.
 4. Set `FILING_UK_MARKET=1` for Production, redeploy, and check the selector, both years, the date boundaries, evidence links and the U.S. and Japan archives.
 
-Rollback target: turn off `FILING_UK_MARKET` and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The release script was simulated, including changed answers and settings. It has not run against Google Cloud.
+Rollback target: turn off `FILING_UK_MARKET` and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The `prepare` and `live` stages passed on Google Cloud. The `rollback` stage has only been simulated.
+
+## Live result
+
+Released on 28 December 2026.
+
+| Step | Result |
+| --- | --- |
+| New API version, no public traffic | 16 U.S. and Japan answers and 5 research answers unchanged. All 20 UK reports correct, with a median answer of 0.15 seconds. |
+| Public API traffic | Moved to `ftf-api-production-g154-uk` after the same comparison passed again. |
+| Website with the UK off | [PR 53](https://github.com/Aadhi0105/Filing-to-Funding/pull/53), merge `e6c5d5f`. Six U.S. and Japan answers were identical, and UK addresses returned 404. |
+| Website with the UK on | `FILING_UK_MARKET=1` for Production, then a new deployment of the same commit. |
+| Public data | All 20 reports are withheld the day before registry receipt and shown on the day, with the reviewed values. All 20 Companies House links open. |
+| Public errors | Impossible date, date outside the window and unknown year return 422. Unknown version returns 404. Changed snapshot returns 409. |
+| Public browser tests | 12 passed, 2 skipped. They cover the three-market selector, both UK years, mobile, and the U.S. and Japan archives. |
+
+One UK request failed in the first public check, just after the switch, and its status was not captured. The full repeat had no unexpected errors.
