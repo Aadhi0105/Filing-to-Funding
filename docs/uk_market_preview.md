@@ -58,9 +58,18 @@ On the same day the public site returned 404 for the UK Overview, evidence page 
 
 The register does not show stock-market listing status or takeover announcements. IMI also filed two sets of interim accounts in 2026. They are not annual reports and do not affect this dataset.
 
+## Hosted switch-off rehearsal
+
+On 28 December 2026 `FILING_UK_MARKET` was set to `0` for this branch only. Vercel deployment `dpl_ATpBTQNdBhZEqg3Tg5rgjjkihKHT` was built with that setting. The owner was asked to confirm that the Overview offered only United States (`v0007`) and Japan (`jp-v0003`), that both loaded, and that the UK address was not found. The owner confirmed that the switch-off works. The setting was then returned to `1`.
+
+This rehearsed the website step. The API step has separate evidence. The earlier revision `g151-preview` has no UK data and gave the same 16 U.S. and Japan responses. In a local test, turning off `FILING_UK_DATASETS` removed the UK routes and left Japan unchanged. After a UK rollback the active versions are U.S. `v0007` and Japan `jp-v0003`.
+
+## Cost
+
+The UK adds no database, stored source file, scheduled job or paid service. The figures are read from a 31 KB file inside the API image. At the [Cloud Run list prices recorded for the joint release](../infrastructure/measure_joint_cost.py), and the measured median of 0.15 seconds, one API request costs about $0.000004. A UK page view makes two, so 1,000 views cost about $0.01 before included usage. This is an estimate. The billing report was not read again, and the extra API image adds a small storage charge.
+
 ## Still needed before a release decision
 
 - The owner's check of listing status, takeover or delisting notices, and replaced annual reports, with the source and date for each company.
 - Durable private storage of the source files. The restore above used the working copy of those files. The transcripts were archived separately.
-- A hosted rehearsal of switching the UK off, and cost evidence.
 - Release approval naming the roster, data scope, known gaps and rollback target.
