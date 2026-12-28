@@ -1,6 +1,6 @@
 # Phase 15.4 UK market preview
 
-Status: local checks and the private API checks passed on 28 December 2026. The owner approved the protected preview. The website preview still needs the owner's review. Publication needs a separate approval.
+Status: the owner signed off the protected preview on 28 December 2026. Publication has not been approved. The open items are listed at the end.
 
 ## What it adds
 
@@ -42,9 +42,25 @@ The owner ran `infrastructure/preview_uk.py` on 28 December 2026. It built the A
 - Malformed, unavailable and changed requests returned 422, 404 and 409. Anonymous requests were refused.
 - The median UK answer took 0.15 seconds and the slowest 0.23 seconds.
 
+## Hosted preview signoff
+
+The owner reviewed the [protected preview](https://filing-to-funding-bacper72i-psat0501-5187.vercel.app/overview?market=uk) on 28 December 2026 and reported that it looks right. It is Vercel deployment `dpl_6WDEwMP4j8Wm8jkdQnqv6hGVrQx6`, built from commit `ee6bcf5` and connected to `ftf-api-rehearsal-g154-uk`. The review list covered both years, the 8 and 9 June 2026 cutoffs, evidence links, switching between the three markets, and the sign-in prompt in a private window. The owner gave one overall answer, so there is no separate result for each item.
+
+On the same day the public site returned 404 for the UK Overview, evidence page and API route. The U.S. and Japan Overviews loaded without a UK option.
+
+## Release checks completed
+
+| Check | Source and date | Result |
+| --- | --- | --- |
+| Amended annual accounts | Companies House filing histories, 28 December 2026 | Each history was read back past the earlier report. All 20 reports are listed, and each is the only set of annual accounts for its year. |
+| Company status | Companies House company pages, 28 December 2026 | All ten companies are active. Weir changed its registered name to Weir PLC on 12 August 2026. |
+| Evidence restore | Archived page transcripts (SHA-256 begins `7dcc4fa2c867669f`) and the source files, 28 December 2026 | Copied into an empty folder, they rebuilt `pipelines/uk_candidate.json` byte for byte. |
+
+The register does not show stock-market listing status or takeover announcements. IMI also filed two sets of interim accounts in 2026. They are not annual reports and do not affect this dataset.
+
 ## Still needed before a release decision
 
-- Owner signoff on the protected website preview.
-- A fresh listing, corporate-event and amended-report check, with the source and date of each.
-- Durable private storage of the evidence and transcripts, and an isolated restore from it.
-- Cost evidence and a hosted rollback rehearsal.
+- The owner's check of listing status, takeover or delisting notices, and replaced annual reports, with the source and date for each company.
+- Durable private storage of the source files. The restore above used the working copy of those files. The transcripts were archived separately.
+- A hosted rehearsal of switching the UK off, and cost evidence.
+- Release approval naming the roster, data scope, known gaps and rollback target.
