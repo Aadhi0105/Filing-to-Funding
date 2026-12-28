@@ -1,6 +1,6 @@
 # Phase 15.4 UK market preview
 
-Status: the owner signed off the protected preview on 28 December 2026. Publication has not been approved. The open items are listed at the end.
+Status: the owner signed off the protected preview on 28 December 2026. Publication has not been approved. The release request is at the end.
 
 ## What it adds
 
@@ -69,7 +69,28 @@ This rehearsed the website step. The API step has separate evidence. The earlier
 
 The UK adds no database, stored source file, scheduled job or paid service. The figures are read from a 31 KB file inside the API image. At the [Cloud Run list prices recorded for the joint release](../infrastructure/measure_joint_cost.py), and the measured median of 0.15 seconds, one API request costs about $0.000004. A UK page view makes two, so 1,000 views cost about $0.01 before included usage. This is an estimate. The billing report was not read again, and the extra API image adds a small storage charge.
 
-## Still needed before a release decision
+## Release request
 
-- Durable private storage of the source files, using `pipelines/archive_uk_evidence.py`. The restore above used the working copy. The transcripts were archived separately.
-- Release approval naming the roster, data scope, known gaps and rollback target.
+Prepared on 28 December 2026. **Not approved yet.**
+
+- **Roster, ten companies:** Costain (COST), Essentra (ESNT), Genuit (GEN), IMI (IMI), Keller (KLR), Marshalls (MSLH), Morgan Advanced Materials (MGAM), Spirax (SPX), Travis Perkins (TPK) and Weir (WEIR).
+- **Scope:** `uk-v0001`, years ended 31 December 2024 and 2025. Cash, current assets, current liabilities and operating cash flow as first reported, with derived working capital and current ratio. Reports were reviewed through 28 December 2026.
+- **Evidence copy:** the owner's Mac holds all 66 source files and transcripts, checked against their fingerprints on 28 December 2026. The folder is ignored by Git. A second copy on separate storage has not been confirmed.
+
+Known gaps:
+
+- Registry receipt dates are later than the companies' own publication, often by weeks.
+- Cash definitions and the treatment of interest paid differ between companies. The pages say so and do not rank operating cash flow.
+- Both readings of the figures were made by the same assistant, using different methods. No second person has checked them.
+- New or replaced UK reports are not detected automatically. Coverage stays at 28 December 2026 until another review.
+- The roster was chosen from companies with suitable reports. It is not a market sample.
+- There are no UK history charts, sterling interest rates, research tools, briefs or peer comparisons.
+
+Release order, with each step stopping on a failed check:
+
+1. `infrastructure/release_uk.py prepare` adds `ftf-api-production-g154-uk` with no public traffic and compares it with the current version.
+2. `infrastructure/release_uk.py live` repeats the comparison and moves API traffic. The website still shows no UK option.
+3. Merge the module to `main`. The public site redeploys with the UK still off, and the U.S. and Japan pages are checked.
+4. Set `FILING_UK_MARKET=1` for Production, redeploy, and check the selector, both years, the date boundaries, evidence links and the U.S. and Japan archives.
+
+Rollback target: turn off `FILING_UK_MARKET` and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The release script was simulated, including changed answers and settings. It has not run against Google Cloud.
