@@ -126,13 +126,13 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14A.4 · Verify, then release with 14B.4
 
-**Status: Pending, 27 December 2026.** The Japan history chart is built and checked in the cloud session. Nothing is deployed.
+**Status: Complete, 27 December 2026. Live.** The Japan history chart is public, and the website and API changes are released.
 
 - **What changed.** Six annual Japan measures on the existing chart, from one new read-only API route. The two reviewed years have no common cutoff, so the chart gives each year its own reviewed-through date and does not join them. [Rules and evidence](docs/joint_release_acceptance.md)
 - **Checked.** 94 existing Japan responses are unchanged, and the page works without the new API. The API suite ran 84 tests with 29 skipped because they need the full local release. Eight browser tests could not pass on the partial cloud data and also fail on the previous `main`.
 - **Full browser check on the owner's computer.** Passed in two runs on 27 December 2026. The first run failed two tests and skipped the debt, refinancing, and public research tests because the check had left those features off. All nine passed once it turned them on.
 - **Protected preview.** The owner confirmed the Japan charts and research pages on 27 December 2026. The full browser check passed again, with 42 passed and 7 skipped.
-- **Outstanding.** The production API release and the joint activation decision.
+- **Live.** Website through [pull request 46](https://github.com/Aadhi0105/Filing-to-Funding/pull/46), merge `baa4749`. API version `g14-joint`, with the owner's approval. Existing and research responses matched the previous version, and the public pages passed a browser check. [Release steps](docs/joint_release_acceptance.md#going-live)
 
 **Deliverable.** Verification matrix and a release candidate exercising both market experiences with their existing qualified history.
 
@@ -144,11 +144,11 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.1 · Close the coverage gap
 
-**Status: Complete, 26 December 2026.** Verified on the owner's computer and in the cloud session. Nothing was published, so the public site still shows 19 November 2026 for filings and Treasury.
+**Status: Complete, 26 December 2026.** The backlog review qualified the Treasury update later published as v0007. The public release followed on 27 December.
 
 - **Filing backlog.** Empty. All ten companies are verified through 24 December 2026, with no later 10-K, 10-Q, or amendment, and all 268 published filings still match the SEC record. An evidence-backed coverage extension is enough.
 - **Treasury backlog.** 24 new observation days, through 24 December 2026. No published 2026 yield changed.
-- **Candidate.** `c174271d7868…` adds only those Treasury days to v0006. Its checks, a fresh restore, and read-only access passed. It is private and stored on the owner's computer.
+- **Candidate.** `c174271d7868…` adds only those Treasury days to v0006. Its checks, a fresh restore, and read-only access passed before the owner approved the hosted release. Raw evidence remains in the project’s local storage.
 - **What changed.** A backlog review, a candidate builder, and scripts to repeat both. The pipeline suite ran 85 tests with 2 skipped. [Evidence and limits](docs/coverage_backlog_review.md)
 - **Follow-ups for 14B.2 and 14B.3.** The publisher and the hosted recovery check are fixed to the v0006 dates and Treasury total. The filing and Treasury dates must advance together for the Funding page to use the new rates.
 
@@ -162,13 +162,13 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.2 · Verify quiet days and partial checks
 
-**Status: Complete as a drill, 26 December 2026.** Proven in disposable databases in the cloud session. Nothing is enabled on the hosted service, so the public site still shows 19 November 2026 for filings and Treasury.
+**Status: Complete.** The local drill passed on 26 December 2026. The owner enabled live coverage on 27 December. The first scheduled run passed at 00:30 UTC on 28 December.
 
 - **What changed.** An append-only coverage log with one guarded write function, a recorder job, an optional `verified_through` in the API, and page controls and notices that use it. `filing_cutoff`, the snapshot, and its values keep their published identity. [Rules, access, and enabling steps](docs/coverage_extension.md)
 - **Gate evidence.** The drill covers quiet days, a partial day, a missing issuer, failed or replaced checks, duplicates and four simultaneous writes, a pending filing, a late arrival, a missing filing, and rollback. The pipeline suite ran 103 tests with 2 skipped. The API suite ran 83 with 29 skipped because they need the full local release. Three coverage browser tests and nine Metric History tests passed.
 - **Same content.** 140 successful API responses were identical with and without an extension, apart from the new date field. Reviewed debt notes and Treasury values were not compared because the cloud copy lacks them. The rate request did stay on the published 19 November date.
 - **Decisions.** Treasury dates never move with a coverage record. A context pin excludes the coverage record because coverage cannot change a pinned value. The 19:15 schedule is unchanged and verifies the previous New York day.
-- **Limits.** The drill used PostgreSQL 16, while the hosted database uses 17. The recorder has not run on Cloud Run or read the hosted archive. The hosted migration, recorder login, API release, and schedule each need separate approval.
+- **Limits.** The drill used PostgreSQL 16, while the hosted database uses 17. The hosted rehearsal and live recorder subsequently ran on the hosted data after separate approvals. The first scheduled run was a quiet day and preserved the existing coverage date.
 - **Follow-up for 14B.3.** Dismissing a notice that proves irrelevant needs a reviewed exception process. Until then it holds coverage.
 
 **Deliverable.** A durable process for advancing active U.S. filing coverage without daily content versions. Implement the proof in a drill before changing any schedule.
@@ -182,7 +182,7 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.3 · Publish changed data with recovery
 
-**Status: Complete as a rehearsal, 27 December 2026.** Proven on a controlled release in the cloud session and with the real 14B.1 candidate in a private copy of the catalog on the owner's computer. Nothing was published, so the public site still shows 19 November 2026 for filings and Treasury.
+**Status: Complete, 27 December 2026.** The owner approved and published v0007 after the controlled and hosted rehearsals. The production rollback procedure remains available, and the v0006 archive still loads.
 
 - **What changed.** A candidate builder that extends the active version, a named review, conditional publication for the local and hosted catalogs, a release log that links each change to the previous version and its coverage record, and reviewed dismissal of irrelevant notices. [Process, evidence, and limits](docs/update_release.md)
 - **Controlled drill.** One continuous drill covers a positive Treasury update, a late value-changing amendment, failed candidates, a repeated request, and a rollback with the old archives intact. It records the API response at each boundary. The amendment is a controlled fixture. The pipeline suite ran 111 tests with 2 skipped, and the API suite ran 83 with 29 skipped because they need the full local release.
@@ -202,17 +202,21 @@ Keep the roadmap scope at published metrics and public filing-backed research. N
 
 ### 14B.4 · Joint hosted acceptance and cost review
 
-**Status: Pending, 27 December 2026.** Every scenario passed in a local rehearsal with the real publisher, API, and production website. The private rehearsal catalog is ready on the hosted database. Nothing readers see has changed.
+**Status: Complete, 28 December 2026.** The first scheduled production coverage run passed. The public site serves v0007, with SEC filings verified through 26 December and Treasury rates through 24 December 2026.
 
 - **Checked.** Holiday, weekend, part-checked day, failed and missed checks, a late amendment, publication, and rollback, with the page message recorded for each. [Scenario table](docs/joint_release_acceptance.md#daily-data-scenarios)
 - **Rehearsal catalog.** Refreshed and extended on 27 December 2026 with the owner's approval. The live catalog was unchanged. [Steps 1 and 2](docs/joint_release_acceptance.md#remaining-steps)
 - **Private API.** Added to the rehearsal service with no traffic on 27 December 2026. Existing responses and speed match the current version. [Step 4](docs/joint_release_acceptance.md#remaining-steps)
 - **Hosted coverage.** Six runs passed on the rehearsal catalog on 27 December 2026. They covered a first record, a repeat, a failed check, a refusal, and recovery. [Results](docs/joint_release_acceptance.md#hosted-coverage-results)
-- **Hosted release rehearsal.** v0007 was published, repeated, rolled back, and restored on the rehearsal catalog on 27 December 2026 with a placeholder review. Only the funding curve changed. It is not approved for publication. [Results](docs/joint_release_acceptance.md#hosted-v0007-rehearsal)
+- **Hosted release rehearsal.** v0007 was published, repeated, rolled back, and restored on the rehearsal catalog on 27 December 2026 with a placeholder review. Only the funding curve changed. [Results](docs/joint_release_acceptance.md#hosted-v0007-rehearsal)
 - **Final hosted checks.** A day-to-day advance, a safe pause, the overdue alert, and refused anonymous access passed on 27 December 2026. Alerts had no receiver. They now have a subscription that does not expire, and failed and missed checks also go to the owner's email. [Results](docs/joint_release_acceptance.md#final-hosted-checks)
 - **Speed and cost.** Measured on 27 December 2026. Speed is close to the public API's, and the estimate is US$2.02 a month at list price against the US$5 limit. [Measurements](docs/joint_release_acceptance.md#speed-and-cost)
 - **Deadline.** The Google Cloud free trial ends on 22 February 2027. The API and jobs stop then unless the owner upgrades the billing account.
-- **Outstanding.** The activation decision. Each hosted step needs approval. [Steps](docs/joint_release_acceptance.md#remaining-steps)
+- **Live release.** On 27 December 2026 the owner reviewed the candidate and approved publication. Only the funding rates changed, the v0006 archive is unchanged, and a cloud backup of v0006 and v0007 restored in 17 s. [Release record](docs/joint_release_acceptance.md#going-live)
+- **Daily coverage.** `filing-to-funding-coverage` runs at 19:30 New York after the 19:15 source check. A failure or a filing that needs review alerts the owner by email, and that alert was tested. The job's login expires on 27 March 2027.
+- **Not rechecked at release.** The private analyst pilot. Alert dispatch stayed off.
+- **First scheduled run.** Cloud Scheduler triggered the coverage job at 19:30 New York on 27 December (00:30 UTC on 28 December). The single task succeeded. Coverage record 3 returned `unchanged` with no findings, and the live Filed by view accepted 26 December for all ten companies. [Evidence](docs/joint_release_acceptance.md#first-scheduled-production-coverage-run)
+- **Separate operations follow-up.** Rehearsal cleanup remains pending owner approval.
 
 **Deliverable.** A protected-preview signoff and an activation decision for the owner.
 
