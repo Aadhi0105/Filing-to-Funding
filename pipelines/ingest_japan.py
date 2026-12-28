@@ -194,12 +194,10 @@ def liquidity_metrics(facts):
     }
 
 
-def replay(candidate, cutoff):
-    require(date.fromisoformat(candidate["period_end"]) <= cutoff <= date.fromisoformat(candidate["reviewed_through"]),
-            "Choose a Tokyo cutoff within the reviewed period")
+def replay_filings(reviewed_issuers, ordered_filings, cutoff):
     issuers = {issuer_id: {**issuer, "filings": [], "facts": {}}
-               for issuer_id, issuer in candidate["issuers"].items()}
-    for filing in sorted(candidate["filings"], key=filing_order):
+               for issuer_id, issuer in reviewed_issuers.items()}
+    for filing in ordered_filings:
         if date.fromisoformat(filing["eligible_on"]) > cutoff:
             break
         issuer = issuers[filing["issuer_id"]]
@@ -211,6 +209,13 @@ def replay(candidate, cutoff):
             }
     for issuer in issuers.values():
         issuer.update(liquidity_metrics(issuer["facts"]))
+    return issuers
+
+
+def replay(candidate, cutoff):
+    require(date.fromisoformat(candidate["period_end"]) <= cutoff <= date.fromisoformat(candidate["reviewed_through"]),
+            "Choose a Tokyo cutoff within the reviewed period")
+    issuers = replay_filings(candidate["issuers"], sorted(candidate["filings"], key=filing_order), cutoff)
     benchmark = candidate["benchmark"]
     return {
         "candidate_id": candidate["candidate_id"], "filed_by": cutoff.isoformat(),

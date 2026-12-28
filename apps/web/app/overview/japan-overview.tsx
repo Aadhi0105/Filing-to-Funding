@@ -1,0 +1,46 @@
+import { Workspace } from "../workspace";
+import { OverviewCompanyCard } from "../overview-company-card";
+import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
+import { japanReportFilters, JapanReplayControls, resolveJapanReplay, type JapanSelection } from "../international/japan/japan-replay";
+import { MarketSwitch } from "./market-switch";
+import { overviewLink } from "./markets";
+
+const yenMillions = new Intl.NumberFormat("en-US");
+
+export async function JapanOverview({ selection }: { selection: JapanSelection }) {
+  const replay = await resolveJapanReplay(selection);
+  const { report, alert } = replay;
+
+  const filters = report ? japanReportFilters(report) : undefined;
+  const overviewQuery = overviewLink("jp", filters).slice("/overview".length);
+  return <Workspace route="/overview" overviewQuery={overviewQuery} snapshotLabel={report ? "Japan dataset · " + report.dataset_version : "Japan datasets"}>
+    <header className="page-heading"><div>
+      <h1>Overview</h1>
+      <p>Review liquidity from consolidated annual securities reports in Japan.</p>
+    </div></header>
+    <MarketSwitch market="jp" />
+    <div className="research-section"><JapanReplayControls replay={replay} route="/overview" market="jp" /></div>
+    {alert && <p className="panel notice error" role="alert">{alert}</p>}
+    {report && <>
+      <div className="research-toolbar"><p>Annual · Consolidated IFRS · JPY millions</p></div>
+      <div className="cohort-grid">
+        {report.issuers.map((issuer) => {
+          const annual = issuer.filings.find((filing) => filing.document_type === "annual");
+          return <OverviewCompanyCard key={issuer.ticker} ticker={"TSE " + issuer.ticker} name={issuer.name}
+            period={"Year ended " + displayDate(report.period.period_end)}
+            note={annual ? ["Filed " + displayDate(annual.filed_on) + " (Tokyo).", issuer.scope_note].filter(Boolean).join(" ")
+              : "Annual filing unavailable at this cutoff."}
+            metrics={annual ? [
+              { label: "Operating cash flow", value: issuer.facts.operating_cash_flow
+                ? yenMillions.format(issuer.facts.operating_cash_flow.amount_jpy_millions) : "—" },
+              { label: "Working capital", value: issuer.working_capital === null ? "—" : yenMillions.format(issuer.working_capital) },
+              { label: "Current ratio", value: issuer.current_ratio === null ? "—" : issuer.current_ratio + "×" },
+            ] : []}
+            link={{ href: "/international/japan?" + filters + "#" + issuerEvidenceId(issuer.ticker),
+              label: annual ? "View filing evidence for " + issuer.ticker : "View comparison for " + issuer.ticker }}
+          />;
+        })}
+      </div>
+    </>}
+  </Workspace>;
+}

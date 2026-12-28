@@ -8,3 +8,5 @@ export const publicResearchEnabled = process.env.NEXT_PUBLIC_FILING_PUBLIC_RESEA
 export const japanPilotEnabled = process.env.NEXT_PUBLIC_FILING_JAPAN_PILOT_ENABLED === "1";
 
 export const japanDatasetsEnabled = japanPilotEnabled && process.env.NEXT_PUBLIC_FILING_JAPAN_DATASETS === "1";
+
+export const sharedMarketOverviewEnabled = japanDatasetsEnabled && process.env.FILING_SHARED_MARKET_OVERVIEW === "1";

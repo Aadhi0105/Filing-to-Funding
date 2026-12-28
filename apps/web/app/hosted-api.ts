@@ -60,5 +60,7 @@ export function hostedApiConnection(subject: string | null) {
   }
 
   const base = new URL(origin).origin;
-  return { base, authorization: async () => "Bearer " + await cloudIdentity(subject, provider, account, base) };
+  // A tagged preview reaches one revision, but Cloud Run still expects the service URL as the audience.
+  const audience = environment === "preview" ? base.replace(/^(https:\/\/)[a-z0-9-]+?---/, "$1") : base;
+  return { base, authorization: async () => "Bearer " + await cloudIdentity(subject, provider, account, audience) };
 }

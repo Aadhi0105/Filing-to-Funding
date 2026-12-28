@@ -32,8 +32,8 @@ function reviewNotice(refresh: components["schemas"]["RefreshStatus"]) {
   return waiting.length ? waiting.join(" ") : "New source data is awaiting review.";
 }
 
-export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst }: {
-  hostedAnalyst?: boolean;
+export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst, overviewQuery }: {
+  hostedAnalyst?: boolean; overviewQuery?: string;
   children: ReactNode; route: string; version?: string; query?: string; snapshotLabel?: string; catalog?: components["schemas"]["DatasetList"] | null;
 }) {
   const privateView = route === "/workspace";
@@ -60,7 +60,7 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
   return <div className="workspace">
     <a className="skip" href="#main-content">Skip to content</a>
     <aside className="sidebar" aria-label="Workspace navigation">
-      <Link className="brand" href={hostedAnalyst ? "https://filing-to-funding.vercel.app/overview" : `/overview${query || ""}`}>
+      <Link className="brand" href={hostedAnalyst ? "https://filing-to-funding.vercel.app/overview" : `/overview${overviewQuery ?? query ?? ""}`}>
         <span className="brand-mark"><Landmark size={21} aria-hidden="true" /></span>
         <span>Filing-to-Funding</span>
       </Link>
@@ -68,7 +68,7 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
         <LayoutDashboard size={18} aria-hidden="true" />Public demo
       </Link> : [...links, ...(publicResearchEnabled ? researchLinks : []), ...(japanPilotEnabled ? [japanLink] : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
         className={`nav-link${route === href ? " nav-current" : ""}`}
-        href={href === japanLink[0] ? href : `${href}${query || ""}`} aria-current={route === href ? "page" : undefined}>
+        href={href === japanLink[0] ? href : `${href}${(href === "/overview" ? overviewQuery ?? query : query) ?? ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}
       </Link>)}
       {(analystWorkspaceEnabled || hostedAnalyst) && <Link href="/workspace" prefetch={false}

@@ -100,8 +100,8 @@ Only the funding rate response changed. A repeat returned `already_active`. The 
 
 ## Steps completed for v0007
 
-1. Complete the owner's review of the real candidate with `infrastructure/review_update.py`.
+1. Complete the owner's review of the real candidate with [the source review script](https://github.com/Aadhi0105/Filing-to-Funding/blob/695a601078189f24be3ae721e23cb37c0d39c521/infrastructure/review_update.py).
 2. Refresh the hosted drill catalog, then apply `hosted_coverage.sql` and `hosted_release.sql` with `-v schema=ftf_release_drill`.
 3. Prepare, publish, repeat, and roll back on the drill catalog, and compare the private API responses.
 4. Rebuild the recovery job image, because the old one rejects any update.
-5. Repeat on the live catalog after approval with `infrastructure/release_update.py`. Alert dispatch stayed off.
+5. Repeat on the live catalog after approval with [the release script](https://github.com/Aadhi0105/Filing-to-Funding/blob/695a601078189f24be3ae721e23cb37c0d39c521/infrastructure/release_update.py). Alert dispatch stayed off.
