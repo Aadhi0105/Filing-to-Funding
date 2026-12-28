@@ -2,6 +2,7 @@ import { Workspace } from "../workspace";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { japanReportFilters, JapanReplayControls, resolveJapanReplay, type JapanSelection } from "../international/japan/japan-replay";
+import { ukMarketEnabled } from "../feature-flags";
 import { MarketSwitch } from "./market-switch";
 import { overviewLink } from "./markets";
 
@@ -18,7 +19,7 @@ export async function JapanOverview({ selection }: { selection: JapanSelection }
       <h1>Overview</h1>
       <p>Review liquidity from consolidated annual securities reports in Japan.</p>
     </div></header>
-    <MarketSwitch market="jp" />
+    <MarketSwitch market="jp" uk={ukMarketEnabled} />
     <div className="research-section"><JapanReplayControls replay={replay} route="/overview" market="jp" /></div>
     {alert && <p className="panel notice error" role="alert">{alert}</p>}
     {report && <>

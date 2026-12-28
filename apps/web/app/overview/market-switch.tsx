@@ -6,26 +6,24 @@ import { filingMarkets, marketFilters, overviewLink, type FilingMarket } from ".
 
 const storageKey = (market: FilingMarket) => "ftf:overview:" + market;
 
-export function MarketSwitch({ market }: { market: FilingMarket }) {
-  const other = market === "us" ? "jp" : "us";
-  const [restored, setRestored] = useState<{ market: FilingMarket; params: string }>();
+export function MarketSwitch({ market, uk }: { market: FilingMarket; uk: boolean }) {
+  const [restored, setRestored] = useState<Partial<Record<FilingMarket, string>>>();
   useEffect(() => {
-    let params = "";
+    const saved: Partial<Record<FilingMarket, string>> = {};
     try {
-      params = sessionStorage.getItem(storageKey(other)) ?? "";
+      for (const key of Object.keys(filingMarkets) as FilingMarket[]) saved[key] = sessionStorage.getItem(storageKey(key)) ?? "";
     } catch {
       // Switching markets still works when browser storage is disabled.
     }
-    setRestored({ market: other, params });
-  }, [other]);
+    setRestored(saved);
+  }, [market]);
 
   return <nav className="segmented overview-market-switch" aria-label="Filing market">
-    {(Object.keys(filingMarkets) as FilingMarket[]).map((key) => {
-      const current = market === key;
+    {(Object.keys(filingMarkets) as FilingMarket[]).filter((key) => key !== "uk" || uk).map((key) => {
       const label = filingMarkets[key].label;
-      if (current) return <span key={key} aria-current="page">{label}</span>;
-      if (restored?.market !== key) return <span key={key} aria-disabled="true">{label}</span>;
-      return <Link key={key} href={overviewLink(key, new URLSearchParams(restored.params))} prefetch={false}
+      if (market === key) return <span key={key} aria-current="page">{label}</span>;
+      if (!restored) return <span key={key} aria-disabled="true">{label}</span>;
+      return <Link key={key} href={overviewLink(key, new URLSearchParams(restored[key]))} prefetch={false}
         onNavigate={() => {
           try {
             const selection = marketFilters(market, new URLSearchParams(window.location.search));

@@ -58,6 +58,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/uk/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Uk Datasets */
+        get: operations["uk_datasets_api_v1_uk_datasets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uk/liquidity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Uk Liquidity */
+        get: operations["uk_liquidity_api_v1_uk_liquidity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets": {
         parameters: {
             query?: never;
@@ -1786,6 +1820,181 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** UkCatalog */
+        UkCatalog: {
+            /** Active Version */
+            active_version: string;
+            /** Versions */
+            versions: components["schemas"]["UkVersion"][];
+        };
+        /** UkComparative */
+        UkComparative: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "cash" | "current_assets" | "current_liabilities" | "operating_cash_flow";
+            /** Amount Gbp Millions */
+            amount_gbp_millions: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Eligible On
+             * Format: date
+             */
+            eligible_on: string;
+            /** Citation */
+            citation: string;
+        };
+        /** UkFact */
+        UkFact: {
+            /** Amount Gbp Millions */
+            amount_gbp_millions: string;
+            /** Reported Label */
+            reported_label: string;
+            /** Page */
+            page: number | null;
+            /** Citation */
+            citation: string;
+        };
+        /** UkIssuer */
+        UkIssuer: {
+            /** Lei */
+            lei: string;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Company Number */
+            company_number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reported" | "withdrawn" | "unavailable";
+            /** Reports */
+            reports: components["schemas"]["UkReport"][];
+            /** Facts */
+            facts: {
+                [key: string]: components["schemas"]["UkFact"];
+            };
+            /** Working Capital */
+            working_capital: string | null;
+            /** Current Ratio */
+            current_ratio: string | null;
+            /** Later Comparatives */
+            later_comparatives: components["schemas"]["UkComparative"][];
+        };
+        /** UkLiquidity */
+        UkLiquidity: {
+            /** Dataset Version */
+            dataset_version: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            period: components["schemas"]["UkPeriod"];
+            /**
+             * Filed By
+             * Format: date
+             */
+            filed_by: string;
+            /**
+             * Cutoff Timezone
+             * @default Europe/London
+             * @constant
+             */
+            cutoff_timezone: "Europe/London";
+            /**
+             * Availability Basis
+             * @default companies_house_receipt_day
+             * @constant
+             */
+            availability_basis: "companies_house_receipt_day";
+            /**
+             * Currency
+             * @default GBP
+             * @constant
+             */
+            currency: "GBP";
+            /**
+             * Amount Scale
+             * @default 1000000
+             * @constant
+             */
+            amount_scale: 1000000;
+            /** Accounting Basis */
+            accounting_basis: string;
+            /**
+             * Scope
+             * @default consolidated
+             * @constant
+             */
+            scope: "consolidated";
+            /** Issuers */
+            issuers: components["schemas"]["UkIssuer"][];
+        };
+        /** UkPeriod */
+        UkPeriod: {
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Reviewed Through
+             * Format: date
+             */
+            reviewed_through: string;
+        };
+        /** UkReport */
+        UkReport: {
+            /** Document Id */
+            document_id: string;
+            /**
+             * Report Type
+             * @enum {string}
+             */
+            report_type: "original" | "replacement" | "withdrawal";
+            /**
+             * Registry Received On
+             * Format: date
+             */
+            registry_received_on: string;
+            /**
+             * Eligible On
+             * Format: date
+             */
+            eligible_on: string;
+            /** Evidence Url */
+            evidence_url: string;
+            /**
+             * Evidence Format
+             * @enum {string}
+             */
+            evidence_format: "pdf" | "zip";
+            /** Interest Paid In */
+            interest_paid_in: ("operating" | "financing") | null;
+            /** Notes */
+            notes: string[];
+        };
+        /** UkVersion */
+        UkVersion: {
+            /** Version */
+            version: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /** Periods */
+            periods: components["schemas"]["UkPeriod"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1918,6 +2127,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JapanHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uk_datasets_api_v1_uk_datasets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UkCatalog"];
+                };
+            };
+        };
+    };
+    uk_liquidity_api_v1_uk_liquidity_get: {
+        parameters: {
+            query?: {
+                dataset_version?: string | null;
+                period_end?: string | null;
+                filed_by?: string | null;
+                expected_snapshot_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UkLiquidity"];
                 };
             };
             /** @description Validation Error */
