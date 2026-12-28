@@ -55,8 +55,9 @@ On the same day the public site returned 404 for the UK Overview, evidence page 
 | Amended annual accounts | Companies House filing histories, 28 December 2026 | Each history was read back past the earlier report. All 20 reports are listed, and each is the only set of annual accounts for its year. |
 | Company status | Companies House company pages, 28 December 2026 | All ten companies are active. Weir changed its registered name to Weir PLC on 12 August 2026. |
 | Evidence restore | Archived page transcripts (SHA-256 begins `7dcc4fa2c867669f`) and the source files, 28 December 2026 | Copied into an empty folder, they rebuilt `pipelines/uk_candidate.json` byte for byte. |
+| Stock-market listing, takeover or delisting notices, replaced annual reports | London Stock Exchange website, checked by the owner on 28 December 2026 | The owner reported all ten companies clear. |
 
-The register does not show stock-market listing status or takeover announcements. IMI also filed two sets of interim accounts in 2026. They are not annual reports and do not affect this dataset.
+Companies House does not show stock-market listing status, so the owner's check covers that. IMI also filed two sets of interim accounts in 2026. They are not annual reports and do not affect this dataset.
 
 ## Hosted switch-off rehearsal
 
@@ -70,6 +71,5 @@ The UK adds no database, stored source file, scheduled job or paid service. The 
 
 ## Still needed before a release decision
 
-- The owner's check of listing status, takeover or delisting notices, and replaced annual reports, with the source and date for each company.
-- Durable private storage of the source files. The restore above used the working copy of those files. The transcripts were archived separately.
+- Durable private storage of the source files, using `pipelines/archive_uk_evidence.py`. The restore above used the working copy. The transcripts were archived separately.
 - Release approval naming the roster, data scope, known gaps and rollback target.
