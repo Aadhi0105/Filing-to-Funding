@@ -115,7 +115,7 @@ Approved on 28 December 2026. The approval covers the scope and rules below. It 
 
 ## Phase 15.3 · Candidate dataset
 
-**Status on 28 December 2026: candidate built, two manual checks outstanding.** Nothing is deployed, loaded into a database, or public in the application.
+**Status on 28 December 2026: complete.** Nothing is deployed, loaded into a database, or public in the application.
 
 | Item | Result |
 | --- | --- |
@@ -152,8 +152,13 @@ The command stops on any mismatch and will not overwrite a different version. Ru
 
 On 28 December 2026 the owner chose to keep the Companies House receipt days for the first release. The site must label them as registry receipt dates. They fall after the reports were first published, so a historical view will show UK figures later than the market first had them. Earlier publication days can be added in a later version once checked by hand.
 
-### Outstanding before 15.3 can close
+### Final manual checks
 
-- Check by hand on the regulator's filing site whether any of the 20 reports was replaced or withdrawn.
-- Confirm that all ten companies are still listed, using a permitted source.
-- Have the owner confirm the candidate after those checks.
+On 28 December 2026 the owner confirmed that all ten companies are clear on two points: no replaced or withdrawn annual report for 2024 or 2025, and shares still listed in London. The owner did not state which sources were used. The confirmation is recorded as the owner's statement. It was not verified separately.
+
+### Carried into 15.4
+
+- Repeat the listing, corporate-event and amended-report checks shortly before release, and record the source and date of each.
+- Label dates as registry receipt dates, show how each company treats interest, and do not rank operating cash flow.
+- Keep the private evidence folder and page transcripts in durable storage outside Git.
+- Review a company's website terms before adding any link to its own report.
