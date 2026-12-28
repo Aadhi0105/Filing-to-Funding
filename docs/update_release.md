@@ -1,6 +1,6 @@
 # Update release and rollback
 
-Module 14B.3 publishes later filings and Treasury days as a new version, after review, with a way back. It is proven in a disposable database and in a private copy of the owner's catalog. **Nothing here is enabled on the hosted service and no update has been published.** The hosted steps each need separate approval.
+Module 14B.3 publishes later filings and Treasury days as a new version, after review, with a way back. It is proven in a disposable database and in a private copy of the owner's catalog. The owner published the first update, `v0007`, on 27 December 2026. [Release record](joint_release_acceptance.md#going-live) Every later update needs its own review and approval.
 
 ## Path from evidence to release
 
@@ -95,13 +95,13 @@ Only the funding rate response changed. A repeat returned `already_active`. The 
 - The filing download in step 2 has not been run against the SEC. The amendment test supplies the files directly.
 - AOS, IEX, and LECO filings are refused because their statements need reviewed samples first.
 - A revised Treasury yield for a published day stays held. There is no path yet to publish the revision.
-- The drill used PostgreSQL 16. The hosted database uses 17. No hosted step has run.
+- The drill used PostgreSQL 16. The hosted database uses 17. The hosted rehearsal and the live release both passed on it.
 - `publish_dataset.py` is part of the v0006 methodology record, and this module edited it. Existing archives still verify, but rebuilding v0006 from its captures would produce a new snapshot ID.
 
-## Before enabling it
+## Steps completed for v0007
 
-1. Complete the owner's review of the real candidate.
+1. Complete the owner's review of the real candidate with [the source review script](https://github.com/Aadhi0105/Filing-to-Funding/blob/695a601078189f24be3ae721e23cb37c0d39c521/infrastructure/review_update.py).
 2. Refresh the hosted drill catalog, then apply `hosted_coverage.sql` and `hosted_release.sql` with `-v schema=ftf_release_drill`.
 3. Prepare, publish, repeat, and roll back on the drill catalog, and compare the private API responses.
 4. Rebuild the recovery job image, because the old one rejects any update.
-5. Repeat on the live catalog after approval. Keep alert dispatch off until the release is accepted.
+5. Repeat on the live catalog after approval with [the release script](https://github.com/Aadhi0105/Filing-to-Funding/blob/695a601078189f24be3ae721e23cb37c0d39c521/infrastructure/release_update.py). Alert dispatch stayed off.
