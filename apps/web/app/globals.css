@@ -331,3 +331,11 @@ ul.explorer-notes { padding-left: 37px; }
   .market-controls .field select { padding-inline: 9px 27px; }
   .market-company { width: auto; grid-column: 1 / -1; }
 }
+.market-scope { margin-bottom: 14px; color: var(--muted); font-size: .89rem; }
+.market-scope a, .filing-list td a, .filing-notes a { text-decoration: underline; text-underline-offset: 3px; }
+.filing-list tbody td { white-space: nowrap; }
+.filing-list tbody th { min-width: 150px; white-space: normal; }
+.filing-list tbody td small { max-width: 230px; white-space: normal; }
+.filing-list tbody td.later-figures { min-width: 250px; white-space: normal; }
+.filing-list tbody td div + div { margin-top: 5px; }
+.filing-notes { padding: 12px 19px; border-top: 1px solid #e8eef4; color: var(--muted); font-size: .86rem; line-height: 1.5; }

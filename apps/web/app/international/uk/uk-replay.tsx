@@ -25,7 +25,7 @@ export function ukReportFilters(report: UkReport) {
   });
 }
 
-async function ukRead<Result>(path: "datasets" | "liquidity" | "history", parameters?: URLSearchParams) {
+export async function ukRead<Result>(path: "datasets" | "liquidity" | "history", parameters?: URLSearchParams) {
   const response = await marketFetch("uk", path, parameters);
   return response?.ok ? await response.json().catch(() => null) as Result | null : null;
 }

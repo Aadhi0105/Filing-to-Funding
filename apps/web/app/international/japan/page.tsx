@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Workspace } from "../../workspace";
-import { japanDatasetsEnabled, japanPilotEnabled, sharedMarketOverviewEnabled } from "../../feature-flags";
-import { overviewLink } from "../../overview/markets";
+import { japanDatasetsEnabled, japanPilotEnabled, sharedFilingsEnabled, sharedMarketOverviewEnabled } from "../../feature-flags";
+import { oldPageLink, overviewLink } from "../../overview/markets";
 import { japanHistory } from "./japan-api";
 import { japanReportFilters, JapanReplayControls, resolveJapanReplay, type JapanSelection } from "./japan-replay";
 import { JapanHistoryPanel } from "./japan-history";
@@ -16,7 +16,9 @@ const route = "/international/japan";
 
 export default async function JapanPilot({ searchParams }: { searchParams: Promise<JapanSelection> }) {
   if (!japanPilotEnabled) notFound();
-  const replay = await resolveJapanReplay(await searchParams);
+  const query = await searchParams;
+  if (sharedFilingsEnabled) redirect(oldPageLink("jp", query));
+  const replay = await resolveJapanReplay(query);
   const { version, alert, report, parameters, cutoff } = replay;
   const points = report && parameters ? await japanHistory(parameters) : undefined;
   const history = points && (points.snapshot_id !== version?.snapshot_id || points.filed_by !== cutoff) ? null : points;

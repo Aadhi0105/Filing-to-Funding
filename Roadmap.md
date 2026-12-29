@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. 15.6C is a draft proposal and has not started.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is pending.** It is built and checked locally behind a setting that is off, and awaits a protected preview and separate publication approval.
 6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -356,7 +356,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
-**Status: 15.6A and 15.6B complete and live, 29 December 2026.** The owner authorised 15.6A and 15.6B. 15.6C remains a draft proposal and needs its own go-ahead.
+**Status: 15.6A and 15.6B complete and live, 29 December 2026.** **15.6C pending: built and checked locally, not previewed or published.** The owner authorised each part separately.
 
 **Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
@@ -427,6 +427,17 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 #### 15.6C. Share the filing history and retire Japan Pilot
 
+**Status: Pending, 29 December 2026.** Built and checked locally. Protected preview, switch-off rehearsal on the host, owner review and publication are outstanding.
+
+- **Change.** Website only, behind `NEXT_PUBLIC_FILING_SHARED_FILINGS`, off by default. No API, database or schedule changes. The build stops if this setting is on without the shared Explorer.
+- **Report review.** The owner reviews new and replaced UK and Japan reports every three months. The next review is due by 29 March 2027. The filing history says that these markets are not checked daily.
+- **Bond yields and rules.** Both moved to Company Explorer, as decided below. The yields follow the selected year and cutoff, as on the old page.
+- **Redirects.** Old Japan and UK addresses keep every value. They use a temporary status, because browsers remember a permanent one and it would outlast switching the setting off.
+- **Local checks.** All 60 UK reports and all nine Japan reports, including one amendment, appear once with the correct date and link. All 20 later UK figures are listed. Old addresses reach the same pinned figures. Menu, labels, archived versions, error messages and phone width pass.
+- **Existing behaviour.** With the setting off, the Explorer, chart, UK, Japan and public research tests pass. With it on, the Explorer and chart tests pass. Some U.S. tests first timed out because the local data relay paces its requests. They passed when repeated with the data loaded.
+- **Known test gap.** Two tests in `release.spec.ts` fail locally and fail the same way on `main` before this change, because they expect an older U.S. sample dataset.
+- **Added requests.** A UK filing history page reads the catalog and one page of data per fiscal year, seven requests in total. A Japan page makes three.
+
 - **Filing history.** Extend Data Quality & Filing History to list each market's reports with type, fiscal period, availability date and its basis, evidence link, and any amendment, withdrawal or later comparative. Name the date rule: SEC filing date, EDINET public record day or Companies House receipt day. Show each market's reviewed-through date. Do not suggest that Japan or the UK is checked daily.
 - **Japan Pilot.** Remove the menu entry only after Explorer and filing history cover its content. Move its government bond yields and comparison rules to a suitable page first. Redirect `/international/japan` and `/international/uk` to the matching company in Explorer and keep the version, period and cutoff. Send an old link that names no company to that market's Overview.
 - **All-company tables.** Retire the ten-company UK table and four-company Japan table with those pages. The Overview keeps the side-by-side cards, and each company page keeps every figure from its row. Side-by-side comparison returns in Peer Comparison after 16.1.
@@ -449,7 +460,7 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 | Where Japan's bond yields and comparison rules go | A Japan market context panel in Explorer, until 16.2 defines benchmark pages |
 | What the separate Japan and UK evidence pages become | Redirects to the single company in Explorer after 15.6C passes. The all-company tables retire with them. |
 | Whether Research Tools and Briefs add Japan and UK lookups | Decide after 16.1, starting with metric and filing lookups |
-| Who reviews new or replaced UK and Japan reports, and how often | Name an owner and a review date before 15.6C, because filing history makes the gap visible |
+| Who reviews new or replaced UK and Japan reports, and how often | The owner, every three months. Next review due by 29 March 2027 |
 
 ## 7. Phase 16 · Cross-market comparison and funding analysis
 
@@ -541,7 +552,7 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | Before 15.3 | Owner approval of UK candidate scope and source workflow, ten-issuer minimum, two annual periods, and known gaps with owners and evidence |
 | Before 15.4 public rollout | Protected-preview report, at least ten qualified issuers, twenty reconciled original reports and replay dates, exact version and source catalog, restore and rollback results, operator ownership, budget, explicit approval |
 | Before 15.5 public rollout | Sixty reconciled original UK reports, all ten company charts, London cutoff evidence, preserved archives, recovery drill, measured cost and explicit approval |
-| Before 15.6C | Owner approval of the scope and the five decisions in 15.6, `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
+| Before 15.6C publication | `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
 | Before 16.1–16.2 | Market dataset eligibility, comparator matrix boundaries, selection cutoffs, FX and benchmark sources, terms and availability |
 | Before 16.3 | Approved currency and tenor coverage, principal provenance, manual versus filing-backed path, formula and export compatibility |
 | Before any Phase 16 public release | Pinned UI and export parity, archive regressions, access and cost review, feature-disable or rollback rehearsal, explicit approval |

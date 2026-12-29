@@ -16,3 +16,7 @@ export const ukMarketEnabled = sharedMarketOverviewEnabled && process.env.FILING
 
 /** Server only. Opens Japan and UK companies in Company Explorer. Off by default. */
 export const sharedExplorerEnabled = sharedMarketOverviewEnabled && process.env.FILING_SHARED_EXPLORER === "1";
+
+/** One filing history for every market, in place of the Japan Pilot and UK evidence pages. Off by default.
+ *  The menu is also drawn in the browser, so this is a public setting. The build stops if the settings it needs are off. */
+export const sharedFilingsEnabled = japanDatasetsEnabled && process.env.NEXT_PUBLIC_FILING_SHARED_FILINGS === "1";

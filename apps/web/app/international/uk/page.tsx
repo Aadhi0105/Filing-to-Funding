@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { ukMarketEnabled } from "../../feature-flags";
-import { overviewLink } from "../../overview/markets";
+import { notFound, redirect } from "next/navigation";
+import { sharedFilingsEnabled, ukMarketEnabled } from "../../feature-flags";
+import { oldPageLink, overviewLink } from "../../overview/markets";
 import { Workspace } from "../../workspace";
 import { displayDate, issuerEvidenceId } from "../japan/japan-liquidity";
 import styles from "../japan/japan.module.css";
@@ -21,6 +21,7 @@ const metrics = [
 export default async function UkEvidence({ searchParams }: { searchParams: Promise<UkSelection> }) {
   if (!ukMarketEnabled) notFound();
   const query = await searchParams;
+  if (sharedFilingsEnabled) redirect(oldPageLink("uk", query));
   const replay = await resolveUkReplay(query);
   const { report, alert } = replay;
   const overview = overviewLink("uk", report ? ukReportFilters(report) : undefined);

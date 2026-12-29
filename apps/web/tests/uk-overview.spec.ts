@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const enabled = process.env.FILING_TEST_UK_MARKET === "1";
+/** With the shared Explorer on, a card opens the company there instead of the old UK page. */
+const explorer = process.env.FILING_TEST_SHARED_EXPLORER === "1";
 const needsUk = "Requires the isolated UK preview";
 const candidate = JSON.parse(readFileSync(join(__dirname, "../../../pipelines/uk_candidate.json"), "utf8"));
 const reviewed = candidate.reviewed_through as string;
@@ -38,9 +40,11 @@ for (const end of ["2025-12-31", "2024-12-31"]) {
       await expect(card).toContainText(shown(report.facts.operating_cash_flow.amount));
       await expect(card).toContainText("Registry receipt date");
       await expect(card.getByText(/^(Deducted|Not deducted)$/)).toHaveCount(1);
-      await expect(card.getByRole("link")).toHaveAttribute("href", new RegExp(`period_end=${end}&filed_by=${reviewed}#issuer-${ticker}$`));
+      await expect(card.getByRole("link")).toHaveAttribute("href", new RegExp(`period_end=${end}&filed_by=${reviewed}` +
+        (explorer ? `&company=${ticker}&market=uk$` : `#issuer-${ticker}$`)));
     }
-    await page.getByRole("link", { name: "View filing evidence for COST" }).click();
+    if (explorer) await page.goto(`/international/uk?dataset_version=uk-v0001&period_end=${end}&filed_by=${reviewed}#issuer-COST`);
+    else await page.getByRole("link", { name: "View filing evidence for COST" }).click();
     await expect(page).toHaveURL(/\/international\/uk\?.*#issuer-COST$/);
     for (const report of reports) {
       const row = page.locator("#issuer-" + candidate.issuers[report.lei].ticker);
