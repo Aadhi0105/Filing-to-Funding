@@ -358,7 +358,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 **Status: Draft proposal, 29 December 2026.** Awaiting owner review. Nothing here is approved, built or deployed. Each part needs its own go-ahead.
 
-**Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. Japan has its own menu entry although its companies are already in the Overview.
+**Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
 **Deliverable.** All 24 companies open in one Company Explorer with one layout, and their filings appear in one filing history. The Japan Pilot menu entry is then retired. The layout is shared. The content differs where a market does not report it here.
 
@@ -388,18 +388,19 @@ A check of the live site on 29 December 2026 found these points. Settle them bef
 #### 15.6B. Open every company in Company Explorer
 
 - **Selection.** Choose the market, then the company. Pin the market, company, version and cutoff in the address. Treat an address without a market as a U.S. link, so existing bookmarks and exports keep working. Restore each market's own selection when switching.
-- **Overview cards.** Every card opens its company in Explorer with its chart showing. Keep the evidence link.
+- **Overview cards.** Every card opens that one company in Explorer with its chart showing. The page shows only that company's figures, notes and filing evidence. It does not list the market's other companies outside the company picker. This applies to all three markets.
 - **Layout.** Use one page order for every market: company and dataset, metric chart, table of values, filing evidence, then notes and later restatements. Reuse the shared metric chart. Show native currency, actual fiscal dates, accounting basis and the market's own cutoff label.
 - **Defaults and gaps.** The U.S. keeps free cash flow. Japan and the UK open on operating cash flow. Hide quarterly, trailing, borrowing and debt-note controls where a market has none, and state the reason once. Keep a missing value distinct from an unsupported metric.
 - **Data access.** Keep the three datasets, their versions and their cutoff rules separate behind small market adapters. Explorer reads through the public proxy, which does not allow the Japan or UK history routes today. Choose between allowing those two bounded reads and loading them on the server, and check request limits either way.
 - **Errors.** An unknown market or company, an invalid date, an unavailable version and a temporary failure each show their own message. Never fall back to another market's figures.
 
-**Gate.** All 24 companies open from the Overview with the correct chart, values and evidence, on desktop, on mobile and by keyboard. Chart and table agree. Existing U.S. addresses, exports and archived versions return the same results as before.
+**Gate.** All 24 companies open from the Overview with the correct chart, values and evidence, and no other company's figures on the page, on desktop, on mobile and by keyboard. Chart and table agree. Existing U.S. addresses, exports and archived versions return the same results as before.
 
 #### 15.6C. Share the filing history and retire Japan Pilot
 
 - **Filing history.** Extend Data Quality & Filing History to list each market's reports with type, fiscal period, availability date and its basis, evidence link, and any amendment, withdrawal or later comparative. Name the date rule: SEC filing date, EDINET public record day or Companies House receipt day. Show each market's reviewed-through date. Do not suggest that Japan or the UK is checked daily.
-- **Japan Pilot.** Remove the menu entry only after Explorer and filing history cover its content. Move its government bond yields and comparison rules to a suitable page first. Redirect `/international/japan` and `/international/uk` to the matching Explorer view and keep the version, period, cutoff and company from old links.
+- **Japan Pilot.** Remove the menu entry only after Explorer and filing history cover its content. Move its government bond yields and comparison rules to a suitable page first. Redirect `/international/japan` and `/international/uk` to the matching company in Explorer and keep the version, period and cutoff. Send an old link that names no company to that market's Overview.
+- **All-company tables.** Retire the ten-company UK table and four-company Japan table with those pages. The Overview keeps the side-by-side cards, and each company page keeps every figure from its row. Side-by-side comparison returns in Peer Comparison after 16.1.
 - **Labels.** Add the U.S.-only statement to the four pages named above.
 
 **Gate.** Every Japan and UK report in the active datasets appears once with the correct date and link. Old Japan and UK addresses reach the same pinned figures. Nothing shown only on the Japan page is lost.
@@ -417,7 +418,7 @@ A check of the live site on 29 December 2026 found these points. Settle them bef
 | --- | --- |
 | Correct the UK data before or after the new Explorer | Before, in 15.6A |
 | Where Japan's bond yields and comparison rules go | A Japan market context panel in Explorer, until 16.2 defines benchmark pages |
-| What the separate Japan and UK evidence pages become | Redirects to Explorer after 15.6C passes |
+| What the separate Japan and UK evidence pages become | Redirects to the single company in Explorer after 15.6C passes. The all-company tables retire with them. |
 | Whether Research Tools and Briefs add Japan and UK lookups | Decide after 16.1, starting with metric and filing lookups |
 | Who reviews new or replaced UK and Japan reports, and how often | Name an owner and a review date before 15.6C, because filing history makes the gap visible |
 
