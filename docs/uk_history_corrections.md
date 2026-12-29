@@ -1,6 +1,6 @@
 # UK history corrections (`uk-v0003`)
 
-Status: built and checked locally on 29 December 2026. Not deployed or published. The live site still serves `uk-v0002`.
+Status: built, checked locally and running on the private service on 29 December 2026. Awaiting owner review. Not published. The live site still serves `uk-v0002`.
 
 ## What changes
 
@@ -69,9 +69,17 @@ All three versions are pinned in code, so `FILING_UK_HISTORY_CANDIDATE` and `FIL
 | API tests | 101 run, 29 skipped, none failed |
 | Pipeline tests | 140 run, 17 skipped, none failed. The UK evidence tests ran against the private evidence. |
 | Browser tests | 19 passed, 1 skipped. Ten company charts, hover text, the Costain dates, phone layout and the existing UK Overview tests. |
-| Release script | All four stages simulated, including a wrong value that must stop the release. Not run on Google Cloud. |
+| Release script | All four stages simulated, including a wrong value that must stop the release. Only `preview` has run on Google Cloud. |
 
 U.S. and Japan data in the browser tests came from the live public API through a slow, caching relay.
+
+## Private preview
+
+`ftf-api-rehearsal-g156-uk` was built from `82bff54` on 29 December 2026, with no default traffic. Default traffic stayed on `ftf-api-rehearsal-g14-review`, and public traffic stayed on `ftf-api-production-g155-uk-history`.
+
+- All 60 reports were withheld the day before receipt and matched on the receipt day. Costain's later figures were absent on 27 May 2025 and present on 28 May. The reviewed breaks matched, and anonymous access was blocked. Median answer 0.15 seconds.
+- The 18 archived UK answers matched both the public version and the previous private version.
+- The first run reported six U.S. differences. The script had compared the private service with the public one, but the private service holds a rehearsal copy of `v0007` (`a443040f`, where the public one is `c17de104`). Against the previous private version, all 16 U.S. and Japan answers matched. `release_uk.py` now uses that baseline for `preview`. `prepare` still compares with the public version.
 
 ## Known gaps
 

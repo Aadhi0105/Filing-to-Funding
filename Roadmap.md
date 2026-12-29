@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is built and awaits preview and release.** It corrects the UK history as `uk-v0003`. 15.6B and 15.6C, which give all three markets one Company Explorer and one filing history, are a draft proposal and have not started. If approved, run them in that order before 16.1.
+5. **15.6A is in private preview and awaits review and release.** It corrects the UK history as `uk-v0003`. 15.6B and 15.6C, which give all three markets one Company Explorer and one filing history, are a draft proposal and have not started. If approved, run them in that order before 16.1.
 6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -356,7 +356,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
-**Status: 15.6A started, 29 December 2026.** The owner authorised 15.6A only. It is built and locally checked, and awaits a protected preview, owner review and release approval. 15.6B and 15.6C remain a draft proposal. Each part needs its own go-ahead.
+**Status: 15.6A started, 29 December 2026.** The owner authorised 15.6A only. It is built and in private preview, and awaits owner review and release approval. 15.6B and 15.6C remain a draft proposal. Each part needs its own go-ahead.
 
 **Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
@@ -374,14 +374,14 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 #### 15.6A. Correct the UK history
 
-**Status: Built and checked locally, 29 December 2026. Pending.** Nothing is deployed or published, and the live site still serves `uk-v0002`. Record, evidence and known gaps: [UK history corrections](docs/uk_history_corrections.md).
+**Status: In private preview, 29 December 2026. Pending owner review.** The private API version `ftf-api-rehearsal-g156-uk` passed its checks. Nothing is published, and the live site still serves `uk-v0002`. [PR #61](https://github.com/Aadhi0105/Filing-to-Funding/pull/61). Record, evidence and known gaps: [UK history corrections](docs/uk_history_corrections.md).
 
 - Built as `uk-v0003`, identity `18ede6c6605803f1…`. Costain's FY2023 figures match the original filing. The later figures come from a real restatement and are absent on 27 May 2025 and present on 28 May.
 - Charts now have 25 breaks in 300 year-to-year joins, each with a stated reason. Operating cash flow has 6 in 50, down from 30.
 - Successor rule: a new version may add later comparatives, breaks and corrected notes from a reviewed file. It may not change an original figure or date.
 - 1,025 answers from `uk-v0001` and `uk-v0002` match the previous code. The history answer gains one empty field.
 - Also corrected: a Travis Perkins note that described a report a year before it was received.
-- Outstanding: the hosted private check, owner review of the preview, the release, and a live check.
+- Outstanding: owner review of the preview, the release, and a live check.
 
 The points below are the original request.
 

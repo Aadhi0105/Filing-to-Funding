@@ -21,6 +21,8 @@ from rehearse_joint_research import PUBLIC, requests, settings
 joint.COMMIT = "82bff54ba0b4939bfadceda2aff8cd3e965be3ce"
 PUBLIC_SERVICE, PRIVATE_SERVICE = "ftf-api-production", "ftf-api-rehearsal"
 CURRENT = f"https://{PUBLIC_SERVICE}-h4ymxtkbeq-uk.a.run.app"
+# The private service has its own rehearsal copy of the U.S. data, so it is compared with its previous UK version.
+PRIVATE_CURRENT = f"https://g155-uk-history---{PRIVATE_SERVICE}-h4ymxtkbeq-uk.a.run.app"
 TAG = "g156-uk"
 OLD, NEW = f"{PUBLIC_SERVICE}-g155-uk-history", f"{PUBLIC_SERVICE}-{TAG}"
 # The version before each UK release. The older one serves uk-v0001 and its charts.
@@ -39,13 +41,15 @@ def serving(expected):
 
 
 def compare(service):
-    """Compare a version with the public one. The public version is read at its own address, so it must be serving."""
-    serving(OLD)
+    """Compare a version with the one before it on the same service."""
+    if service == PUBLIC_SERVICE:
+        serving(OLD)
+    current = CURRENT if service == PUBLIC_SERVICE else PRIVATE_CURRENT
     joint.SERVICE = service
     auth = joint.token()
 
     def unchanged(name, path, body=None):
-        old, first, _ = joint.fetch(CURRENT + path, auth, body)
+        old, first, _ = joint.fetch(current + path, auth, body)
         new, second, _ = joint.request(TAG, path, auth, body)
         if path.startswith("/api/v1/uk/history") and new == 200:
             answer = json.loads(second)
@@ -62,7 +66,7 @@ def compare(service):
         unchanged(path, path)
     print(f"  Answers compared: {len(UNCHANGED)} U.S. and Japan, {len(uk)} archived UK")
     if service == PUBLIC_SERVICE:
-        catalog = json.loads(joint.fetch(CURRENT + "/api/v1/datasets", auth)[1])
+        catalog = json.loads(joint.fetch(current + "/api/v1/datasets", auth)[1])
         active = next(item for item in catalog["versions"] if item["version"] == catalog["active_version"])
         query = urlencode({"dataset_version": active["version"], "snapshot_id": active["snapshot_id"]})
         for name, (path, body) in requests().items():
