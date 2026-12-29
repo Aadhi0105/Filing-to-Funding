@@ -5,7 +5,8 @@ import { overviewLink } from "../../overview/markets";
 import { Workspace } from "../../workspace";
 import { displayDate, issuerEvidenceId } from "../japan/japan-liquidity";
 import styles from "../japan/japan.module.css";
-import { interestLabel, poundMillions, resolveUkReplay, ukReportFilters, UkReplayControls, type UkSelection } from "./uk-replay";
+import { UkHistoryPanel } from "./uk-history";
+import { interestLabel, poundMillions, resolveUkHistory, resolveUkReplay, ukReportFilters, UkReplayControls, type UkSelection } from "./uk-replay";
 
 export const metadata = { title: "UK Filing Evidence | Filing-to-Funding" };
 
@@ -19,9 +20,12 @@ const metrics = [
 
 export default async function UkEvidence({ searchParams }: { searchParams: Promise<UkSelection> }) {
   if (!ukMarketEnabled) notFound();
-  const replay = await resolveUkReplay(await searchParams);
+  const query = await searchParams;
+  const replay = await resolveUkReplay(query);
   const { report, alert } = replay;
   const overview = overviewLink("uk", report ? ukReportFilters(report) : undefined);
+  const selected = report?.issuers.find((issuer) => issuer.ticker === query.company);
+  const history = report && selected ? await resolveUkHistory(report, selected.ticker) : null;
   const noted = report?.issuers.filter((issuer) =>
     issuer.later_comparatives.length > 0 || issuer.reports.some((entry) => entry.notes.length > 0)) ?? [];
 
@@ -32,8 +36,10 @@ export default async function UkEvidence({ searchParams }: { searchParams: Promi
       <p>Trace each figure to the annual report filed at Companies House.</p>
     </div></header>
     <Link className="view-link" href={overview}>Back to UK Overview</Link>
-    <UkReplayControls replay={replay} route={route} />
+    <UkReplayControls replay={replay} route={route} company={selected?.ticker} />
     {alert && <p className="panel notice error" role="alert">{alert}</p>}
+    {history && <UkHistoryPanel history={history} />}
+    {selected && !history && <p className="panel notice error" role="alert">UK company history is unavailable.</p>}
     {report && <section className="panel research-section" aria-labelledby="uk-metrics">
       <div className="panel-heading"><div>
         <h2 id="uk-metrics">Reported liquidity</h2>
@@ -51,7 +57,10 @@ export default async function UkEvidence({ searchParams }: { searchParams: Promi
           </tr></thead>
           <tbody>
             {report.issuers.map((issuer) => <tr key={issuer.lei} id={issuerEvidenceId(issuer.ticker)} tabIndex={-1}>
-              <th scope="row">{issuer.name}<small>LSE {issuer.ticker}</small></th>
+              <th scope="row">{issuer.name}<small>LSE {issuer.ticker}</small>
+                <Link href={route + "?" + new URLSearchParams({ ...Object.fromEntries(ukReportFilters(report)),
+                  company: issuer.ticker }) + "#uk-company-history"}>View {issuer.ticker} annual history</Link>
+              </th>
               <td>{issuer.reports.length ? issuer.reports.map((filing) => <div key={filing.document_id}>
                 <a href={filing.evidence_url}>
                   {filing.report_type === "original" ? "" : filing.report_type === "replacement" ? "Replaced " : "Withdrawn "}

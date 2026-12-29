@@ -92,6 +92,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/uk/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Uk History */
+        get: operations["uk_history_api_v1_uk_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets": {
         parameters: {
             query?: never;
@@ -1857,6 +1874,73 @@ export interface components {
             /** Citation */
             citation: string;
         };
+        /** UkHistory */
+        UkHistory: {
+            /** Dataset Version */
+            dataset_version: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Filed By
+             * Format: date
+             */
+            filed_by: string;
+            /**
+             * Cutoff Timezone
+             * @default Europe/London
+             * @constant
+             */
+            cutoff_timezone: "Europe/London";
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Metrics */
+            metrics: components["schemas"]["UkHistorySeries"][];
+        };
+        /** UkHistoryPoint */
+        UkHistoryPoint: {
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Value */
+            value: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "period_not_ended" | "not_filed_by_cutoff" | "withdrawn" | "missing_input" | "nonpositive_denominator";
+            /** Eligible On */
+            eligible_on?: string | null;
+            /** Citations */
+            citations: string[];
+            /** Scope Key */
+            scope_key?: string | null;
+            /** Notes */
+            notes: string[];
+        };
+        /** UkHistorySeries */
+        UkHistorySeries: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "cash" | "current_assets" | "current_liabilities" | "operating_cash_flow" | "working_capital" | "current_ratio";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "GBP_millions" | "x";
+            /** Points */
+            points: components["schemas"]["UkHistoryPoint"][];
+        };
         /** UkIssuer */
         UkIssuer: {
             /** Lei */
@@ -2181,6 +2265,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UkLiquidity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uk_history_api_v1_uk_history_get: {
+        parameters: {
+            query: {
+                ticker: string;
+                dataset_version?: string | null;
+                filed_by?: string | null;
+                expected_snapshot_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UkHistory"];
                 };
             };
             /** @description Validation Error */

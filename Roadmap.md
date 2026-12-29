@@ -16,7 +16,7 @@
 1. Agree on the shared selection contract in section 3. Start **14A.1** and **14B.1**. The first inventories data already published. The second sizes and reconciles the backlog.
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
-4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5** is planned to add FY2020–FY2023 and annual UK company charts.
+4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5** has a six-year candidate and company charts in preview verification.
 5. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 6. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -325,7 +325,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.5 · UK Annual History and Company Charts
 
-**Status: Planned.** The owner approved adding this scope to the roadmap. Implementation and public activation require separate direction.
+**Status: Preview verification in progress.** Companies House Public Data and Document APIs supplied 40 original reports for FY2020–FY2023. The `uk-v0002` candidate combines 60 company-years and 240 statement inputs, with 120 derived values. Its snapshot ID is `aa6098c193d2c0537cb03e1eb3a2921e82d79155e3de1c3b8c6b180f2b0ae26b`. The local API passed the day-before and receipt-day checks for all 60 reports and matched all 360 chart values and evidence references. The `uk-v0001` archive retains its original identity. Verified examples include the 2020 Essentra cash-flow comparative, Genuit’s former name and Marshalls’ figures printed in GBP thousands. The original source documents and credential stay outside Git. Hosted signoff, evidence recovery, cost review and explicit production approval are release gates.
 
 **Deliverable.** Annual history for FY2020–FY2025 across all ten issuers in the Phase 15.2 shortlist, with a chart and accessible data table on each UK company’s detail view. Add 40 original reports for FY2020–FY2023. Together with the 20 already reviewed for FY2024–FY2025, the target is **60 audited consolidated issuer-periods**, **240 statement inputs** and **120 derived observations**. Use the existing GBP liquidity metrics. Half-year and quarterly coverage, UK FCF, and cross-market comparisons are separate work.
 
