@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is pending.** It is built, previewed and approved by the owner behind a setting that is off. Publication awaits separate approval. 15.6C is a draft proposal and has not started.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. 15.6C is a draft proposal and has not started.
 6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -356,7 +356,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
-**Status: 15.6A complete and live, 29 December 2026. 15.6B pending: previewed and approved by the owner, not published.** The owner authorised 15.6A and 15.6B. 15.6C remains a draft proposal and needs its own go-ahead.
+**Status: 15.6A and 15.6B complete and live, 29 December 2026.** The owner authorised 15.6A and 15.6B. 15.6C remains a draft proposal and needs its own go-ahead.
 
 **Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
@@ -401,13 +401,15 @@ A check of the live site on 29 December 2026 found these points. Settle them bef
 
 #### 15.6B. Open every company in Company Explorer
 
-**Status: Pending, 29 December 2026.** Built, checked locally and reviewed by the owner in protected previews. Publication and live checks are outstanding.
+**Status: Complete and live, 29 December 2026.** The owner reviewed the protected previews and approved publication separately.
 
 - **Change.** Website only. Japan and UK figures load on the website's server, so the public proxy is not widened. No API, database or schedule changes. The setting is `FILING_SHARED_EXPLORER`, off by default.
 - **Local checks.** All 24 cards open one company with its chart, values and evidence, and no other company's name outside the picker. UK chart values and break reasons match the reviewed dataset for all ten companies. Japan values match the API for both years. Address pinning, market switching, keyboard, phone width, archived versions and each error message pass.
 - **Existing behaviour.** The Explorer, chart, export, UK, Japan and Overview browser tests pass with the setting off. The U.S. Explorer, chart and export tests also pass with it on.
 - **Protected previews, 29 December 2026.** Commit `8fd0572`, reading the private API revision `g156-uk`. The owner opened the preview with the setting on (`dpl_B2N2C2vcPFQz7yrsJvTgi9hyExX1`) and confirmed it looks right. The owner opened a second preview with the setting off (`dpl_GbnE1Va3ZytiUEq93mdhEQbSqVdX`) and confirmed the switch-off works. Automated browser tests ran locally only, because the previews need the owner's sign-in.
-- **Release baseline.** Public API `g156-uk`, unchanged by this release. Active versions are `v0007` (U.S.), `jp-v0003` and `uk-v0003`. To undo, remove `FILING_SHARED_EXPLORER` and redeploy the website.
+- **Publication.** [PR 63](https://github.com/Aadhi0105/Filing-to-Funding/pull/63) merged as `a1ffdaf`. `FILING_SHARED_EXPLORER=1` was then set for production and the website redeployed (`dpl_2advDXJR2hqEpnWYKygzd28grWPC`).
+- **Live checks.** All 10 new browser tests passed on the live site and one was skipped because it needs the setting off. They cover all 24 cards, UK and Japan figures, address pinning, market switching, error messages, keyboard and phone width. All 13 U.S. Explorer, chart and export tests passed. The older Japan and UK pages still open, the public proxy still refuses the UK history route, and no runtime warnings or errors were logged. A UK company page took about 0.26 seconds and the older UK page 0.27 seconds.
+- **Release baseline.** Public API `g156-uk`, unchanged by this release. Active versions are `v0007` (U.S.), `jp-v0003` and `uk-v0003`. To undo, set the production `FILING_SHARED_EXPLORER` to 0 and redeploy the website. The switch-off was rehearsed in a protected preview, not on the live site.
 - **Page size and speed (local).** A UK company page is 70 KB, against 100 KB for the older UK page, with similar response times of about 0.02 seconds.
 - **Known test gap.** Three older tests in `coverage.spec.ts` and `peer-expansion.spec.ts` fail locally. They fail the same way on `main`, because they expect an older U.S. sample dataset.
 - **Limitation.** Later restatements are tracked for the UK only. The Japan page says so.
@@ -539,7 +541,7 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | Before 15.3 | Owner approval of UK candidate scope and source workflow, ten-issuer minimum, two annual periods, and known gaps with owners and evidence |
 | Before 15.4 public rollout | Protected-preview report, at least ten qualified issuers, twenty reconciled original reports and replay dates, exact version and source catalog, restore and rollback results, operator ownership, budget, explicit approval |
 | Before 15.5 public rollout | Sixty reconciled original UK reports, all ten company charts, London cutoff evidence, preserved archives, recovery drill, measured cost and explicit approval |
-| Before 15.6B publication and 15.6C | Owner approval of the scope and the five decisions in 15.6, `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
+| Before 15.6C | Owner approval of the scope and the five decisions in 15.6, `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
 | Before 16.1–16.2 | Market dataset eligibility, comparator matrix boundaries, selection cutoffs, FX and benchmark sources, terms and availability |
 | Before 16.3 | Approved currency and tenor coverage, principal provenance, manual versus filing-backed path, formula and export compatibility |
 | Before any Phase 16 public release | Pinned UI and export parity, archive regressions, access and cost review, feature-disable or rollback rehearsal, explicit approval |
