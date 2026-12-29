@@ -10,9 +10,9 @@ import { marketFetch } from "../market-api";
 type Catalog = components["schemas"]["UkCatalog"];
 export type UkReport = components["schemas"]["UkLiquidity"];
 export type UkIssuer = components["schemas"]["UkIssuer"];
-export type UkSelection = JapanSelection;
+export type UkSelection = JapanSelection & { company?: string };
 
-const amountLabel = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const amountLabel = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 3 });
 export const poundMillions = (amount: string | null | undefined) => amount ? amountLabel.format(Number(amount)) : "—";
 export const interestLabel = (issuer: UkIssuer) => {
   const treatment = issuer.reports.findLast((report) => report.interest_paid_in)?.interest_paid_in;
@@ -25,7 +25,7 @@ export function ukReportFilters(report: UkReport) {
   });
 }
 
-async function ukRead<Result>(path: "datasets" | "liquidity", parameters?: URLSearchParams) {
+async function ukRead<Result>(path: "datasets" | "liquidity" | "history", parameters?: URLSearchParams) {
   const response = await marketFetch("uk", path, parameters);
   return response?.ok ? await response.json().catch(() => null) as Result | null : null;
 }
@@ -62,19 +62,30 @@ export async function resolveUkReplay(query: UkSelection) {
   return { catalog, shownVersion, shownPeriod, cutoff, alert, report };
 }
 
-export function UkReplayControls({ replay, route, market }: {
+export async function resolveUkHistory(report: UkReport, ticker: string) {
+  const history = await ukRead<components["schemas"]["UkHistory"]>("history", new URLSearchParams({
+    ticker, dataset_version: report.dataset_version, filed_by: report.filed_by,
+    expected_snapshot_id: report.snapshot_id,
+  }));
+  return history?.snapshot_id === report.snapshot_id && history.dataset_version === report.dataset_version &&
+    history.filed_by === report.filed_by && history.ticker === ticker ? history : null;
+}
+
+export function UkReplayControls({ replay, route, market, company }: {
   replay: Awaited<ReturnType<typeof resolveUkReplay>>;
   route: string;
   market?: "uk";
+  company?: string;
 }) {
   const { catalog, shownVersion, shownPeriod, cutoff, report } = replay;
   if (!catalog || !shownVersion || !shownPeriod) return null;
   return <section className="panel controls" aria-label="UK filing replay">
     <JapanDatasetControls name="UK" route={route} market={market} catalog={catalog} selected={shownVersion}
-      periodEnd={shownPeriod.period_end} />
+      periodEnd={shownPeriod.period_end} company={company} filedBy={cutoff ?? undefined} />
     <form action={route} className={styles.cutoffForm}>
       <div className="controls-row">
         {market && <input type="hidden" name="market" value={market} />}
+        {company && <input type="hidden" name="company" value={company} />}
         <input type="hidden" name="dataset_version" value={shownVersion.version} />
         <input type="hidden" name="period_end" value={shownPeriod.period_end} />
         <div className="field">

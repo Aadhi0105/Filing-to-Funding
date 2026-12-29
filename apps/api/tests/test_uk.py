@@ -1,4 +1,6 @@
 import json
+from copy import deepcopy
+from hashlib import sha256
 from datetime import date, timedelta
 from decimal import Decimal
 from os import environ
@@ -12,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from apps.api import japan, uk
 from apps.api.main import app
+from pipelines.publish_dataset import digest, write_json
 from pipelines.qualify_uk import CANDIDATE, CANDIDATE_ID
 
 BASE = "/api/v1/uk"
@@ -117,3 +120,66 @@ class UkApiTest(TestCase):
                 with self.subTest(source=source.name), patch.object(uk, "CANDIDATE", source):
                     for route in ("/datasets", "/liquidity"):
                         self.assertEqual(self.client.get(BASE + route).status_code, 503)
+
+    def test_company_history_replays_the_same_pinned_archive(self):
+        parameters = {"ticker": "TPK", "dataset_version": "uk-v0001", "expected_snapshot_id": CANDIDATE_ID}
+        for cutoff, operating, ratios in (
+            ("2025-06-02", [None, None], [None, None]),
+            ("2025-06-03", ["222.5", None], ["1.68", None]),
+            ("2026-06-09", ["222.5", "375.3"], ["1.68", "1.72"]),
+        ):
+            with self.subTest(cutoff=cutoff):
+                report = self.client.get(BASE + "/history", params={**parameters, "filed_by": cutoff})
+                history = report.raise_for_status().json()
+                self.assertEqual((history["filed_by"], history["snapshot_id"], history["cutoff_timezone"]),
+                                 (cutoff, CANDIDATE_ID, "Europe/London"))
+                series = {row["metric"]: row for row in history["metrics"]}
+                self.assertEqual(len(series), 6)
+                self.assertEqual([point["value"] for point in series["operating_cash_flow"]["points"]], operating)
+                self.assertEqual([point["value"] for point in series["current_ratio"]["points"]], ratios)
+                self.assertEqual(series["operating_cash_flow"]["unit"], "GBP_millions")
+                self.assertEqual(series["current_ratio"]["unit"], "x")
+                first = series["operating_cash_flow"]["points"][0]
+                self.assertEqual(bool(first["citations"]), cutoff >= "2025-06-03")
+        for params, status in (
+            ({"ticker": "NONE"}, 404), ({"ticker": "TPK", "expected_snapshot_id": "a" * 64}, 409),
+            ([("ticker", "TPK"), ("ticker", "WEIR")], 422),
+        ):
+            self.assertEqual(self.client.get(BASE + "/history", params=params).status_code, status)
+
+    def test_configured_successor_and_invalid_successor_both_preserve_explicit_archive(self):
+        before = self.client.get(BASE + "/liquidity?dataset_version=uk-v0001").raise_for_status().content
+        payload = deepcopy({key: value for key, value in SOURCE.items() if key != "candidate_id"})
+        # Synthetic rows exercise the version boundary only. They are never published.
+        for report in SOURCE["reports"]:
+            if report["period_end"] != "2024-12-31":
+                continue
+            for year in range(2020, 2024):
+                older = deepcopy(report)
+                document_id = f"synthetic-{report['lei']}-{year}"
+                older["document_id"] = document_id
+                older["period_start"], older["period_end"] = f"{year}-01-01", f"{year}-12-31"
+                older["eligible_on"] = f"{year + 1}-06-01"
+                older["statutory"]["received_on"] = older["eligible_on"]
+                older["statutory"]["sha256"] = sha256(document_id.encode()).hexdigest()
+                older["statutory"]["url"] = report["statutory"]["url"].replace(report["document_id"], document_id)
+                payload["reports"].append(older)
+        snapshot = digest(payload)
+        with TemporaryDirectory() as folder:
+            candidate_path = Path(folder) / "preview.json"
+            write_json(candidate_path, {"candidate_id": snapshot, **payload})
+            settings = {"FILING_UK_ACTIVE_VERSION": "uk-v0002", "FILING_UK_HISTORY_CANDIDATE": str(candidate_path),
+                        "FILING_UK_HISTORY_SNAPSHOT_ID": snapshot}
+            with patch.dict(environ, settings):
+                catalog = self.client.get(BASE + "/datasets").raise_for_status().json()
+                self.assertEqual(catalog["active_version"], "uk-v0002")
+                self.assertEqual([entry["status"] for entry in catalog["versions"]], ["archived", "active"])
+                latest = self.client.get(BASE + "/history?ticker=TPK").raise_for_status().json()
+                self.assertEqual((latest["dataset_version"], latest["snapshot_id"]), ("uk-v0002", snapshot))
+                self.assertEqual(len(latest["metrics"][0]["points"]), 6)
+                saved = self.client.get(BASE + "/liquidity?dataset_version=uk-v0001").raise_for_status()
+                self.assertEqual(saved.content, before)
+                candidate_path.write_text("{}")
+                self.assertEqual(self.client.get(BASE + "/datasets").status_code, 503)
+                saved = self.client.get(BASE + "/liquidity?dataset_version=uk-v0001").raise_for_status()
+                self.assertEqual(saved.content, before)

@@ -104,7 +104,7 @@ test("invalid UK selections explain the problem and never show another market's 
   test.skip(!enabled, needsUk);
   for (const [query, message] of [
     ["filed_by=2026-12-29", "Choose one valid cutoff"], ["filed_by=2026-02-30", "Choose one valid cutoff"],
-    ["dataset_version=uk-v0002", "Choose an available UK dataset"], ["period_end=2023-12-31", "Choose a reporting year"],
+    ["dataset_version=uk-v9999", "Choose an available UK dataset"], ["period_end=2019-12-31", "Choose a reporting year"],
   ]) {
     await page.goto("/overview?market=uk&" + query);
     await expect(page.getByRole("main").getByRole("alert")).toContainText(message);

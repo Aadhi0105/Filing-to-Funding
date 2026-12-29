@@ -75,6 +75,12 @@ export function displayValue(value: string | null, unit: string, compact = false
   if (value === null) return "—";
   const amount = Number(value);
   if (unit === "JPY_millions") return `${amount < 0 ? "−" : ""}¥${BigInt(value.replace("-", "")).toLocaleString("en-US")}M`;
+  if (unit === "GBP_millions") {
+    const [whole, fractional] = value.split(".");
+    const sign = whole.startsWith("-") ? "−" : "";
+    const digits = BigInt(whole.replace("-", "")).toLocaleString("en-GB");
+    return `${sign}£${digits}${fractional && Number(fractional) ? `.${fractional}` : ""}M`;
+  }
   if (unit === "USD") {
     if (compact && Math.abs(amount) >= 1e6) {
       const divisor = Math.abs(amount) >= 1e9 ? 1e9 : 1e6;
