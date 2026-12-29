@@ -100,6 +100,21 @@ Run its browser tests against a build with the setting on:
 FILING_TEST_SHARED_EXPLORER=1 npm --prefix apps/web run test:e2e -- company-explorer
 ```
 
+## Filing history for every market
+
+Set `NEXT_PUBLIC_FILING_SHARED_FILINGS=1` to list Japan and UK reports in Data Quality & Filing History. It is off by default and needs `FILING_SHARED_EXPLORER=1` and the settings that depends on. The build stops if one is missing.
+
+- **Address.** `/data-quality?market=uk&dataset_version=uk-v0003&company=COST`. Without `company` it lists every company.
+- **Dates.** The U.S. uses the SEC filing date, Japan the EDINET public record day and the UK the day Companies House received the report.
+- **Old pages.** `/international/japan` and `/international/uk` redirect to the company in Explorer, or to the market's Overview when the address names no company. The Japan Pilot menu entry goes.
+- **Japan's bond yields and each market's comparison rules** appear below the company in Explorer.
+- **U.S.-only pages.** Peer Comparison, Funding Scenarios, Research Tools and Research Briefs say so.
+- **Turn it off.** Set it to 0 and redeploy. The old pages and menu entry return. Turn this off before turning off `FILING_SHARED_EXPLORER`.
+
+```sh
+FILING_TEST_SHARED_FILINGS=1 npm --prefix apps/web run test:e2e -- market-filings
+```
+
 ## Verify
 
 With the two services running, run the API and browser checks from the repository root.

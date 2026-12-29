@@ -2,9 +2,10 @@ import { Workspace } from "../workspace";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { japanReportFilters, JapanReplayControls, resolveJapanReplay, type JapanSelection } from "../international/japan/japan-replay";
-import { sharedExplorerEnabled, ukMarketEnabled } from "../feature-flags";
+import { sharedExplorerEnabled, sharedFilingsEnabled, ukMarketEnabled } from "../feature-flags";
 import { MarketSwitch } from "./market-switch";
-import { companyLink, explorerLink, overviewLink } from "./markets";
+import { OldCompanyLink } from "./old-company-link";
+import { companyLink, explorerLink, filingsLink, overviewLink } from "./markets";
 
 const yenMillions = new Intl.NumberFormat("en-US");
 
@@ -15,11 +16,13 @@ export async function JapanOverview({ selection }: { selection: JapanSelection }
   const filters = report ? japanReportFilters(report) : undefined;
   const overviewQuery = overviewLink("jp", filters).slice("/overview".length);
   return <Workspace route="/overview" overviewQuery={overviewQuery}
+    filingsQuery={sharedFilingsEnabled ? filingsLink("jp", filters).slice("/data-quality".length) : undefined}
     explorerQuery={sharedExplorerEnabled ? explorerLink("jp", filters).slice(1) : undefined} snapshotLabel={report ? "Japan dataset · " + report.dataset_version : "Japan datasets"}>
     <header className="page-heading"><div>
       <h1>Overview</h1>
       <p>Review liquidity from consolidated annual securities reports in Japan.</p>
     </div></header>
+    {sharedFilingsEnabled && <OldCompanyLink market="jp" filters={filters?.toString()} />}
     <MarketSwitch market="jp" uk={ukMarketEnabled} />
     <div className="research-section"><JapanReplayControls replay={replay} route="/overview" market="jp" /></div>
     {alert && <p className="panel notice error" role="alert">{alert}</p>}

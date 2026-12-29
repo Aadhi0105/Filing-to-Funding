@@ -1,10 +1,11 @@
-import { sharedExplorerEnabled } from "../feature-flags";
+import { sharedExplorerEnabled, sharedFilingsEnabled } from "../feature-flags";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { interestLabel, poundMillions, resolveUkReplay, ukReportFilters, UkReplayControls, type UkSelection } from "../international/uk/uk-replay";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { Workspace } from "../workspace";
 import { MarketSwitch } from "./market-switch";
-import { companyLink, explorerLink, overviewLink } from "./markets";
+import { OldCompanyLink } from "./old-company-link";
+import { companyLink, explorerLink, filingsLink, overviewLink } from "./markets";
 
 export async function UkOverview({ selection }: { selection: UkSelection }) {
   const replay = await resolveUkReplay(selection);
@@ -12,11 +13,13 @@ export async function UkOverview({ selection }: { selection: UkSelection }) {
   const filters = report ? ukReportFilters(report) : undefined;
   const overviewQuery = overviewLink("uk", filters).slice("/overview".length);
   return <Workspace route="/overview" overviewQuery={overviewQuery}
+    filingsQuery={sharedFilingsEnabled ? filingsLink("uk", filters).slice("/data-quality".length) : undefined}
     explorerQuery={sharedExplorerEnabled ? explorerLink("uk", filters).slice(1) : undefined} snapshotLabel={report ? "UK dataset · " + report.dataset_version : "UK datasets"}>
     <header className="page-heading"><div>
       <h1>Overview</h1>
       <p>Review liquidity from consolidated annual reports filed at Companies House.</p>
     </div></header>
+    {sharedFilingsEnabled && <OldCompanyLink market="uk" filters={filters?.toString()} />}
     <MarketSwitch market="uk" uk />
     <div className="research-section"><UkReplayControls replay={replay} route="/overview" market="uk" /></div>
     {alert && <p className="panel notice error" role="alert">{alert}</p>}

@@ -5,6 +5,10 @@ const hostedAnalyst = process.env.FILING_ANALYST_HOSTED === "1";
 if (process.env.VERCEL && (hostedAnalyst || process.env.NEXT_PUBLIC_FILING_ANALYST_WORKSPACE === "1")) {
   throw new Error("The analyst workspace pilot cannot be enabled on Vercel.");
 }
+if (process.env.NEXT_PUBLIC_FILING_SHARED_FILINGS === "1" && ["FILING_SHARED_EXPLORER", "FILING_SHARED_MARKET_OVERVIEW",
+  "NEXT_PUBLIC_FILING_JAPAN_PILOT_ENABLED", "NEXT_PUBLIC_FILING_JAPAN_DATASETS"].some((name) => process.env[name] !== "1")) {
+  throw new Error("The shared filing history needs the shared Explorer, the shared Overview and the Japan datasets.");
+}
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,

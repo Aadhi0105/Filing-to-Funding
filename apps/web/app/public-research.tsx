@@ -1,6 +1,6 @@
 "use client";
 
-import { Workspace } from "./workspace";
+import { UsOnlyNote, Workspace } from "./workspace";
 import type { components } from "./api-types";
 import { useResource } from "./research-workspace";
 import { submitBrief, submitTool } from "./research-request";
@@ -23,6 +23,7 @@ export function PublicResearch({ view }: { view: "tools" | "briefs" }) {
         ? "Compare a financial metric across two or three companies and trace the figures to SEC filings."
         : "Search SEC filings, inspect a financial metric, or run a funding scenario against a published snapshot."}</p>
     </div></header>
+    <UsOnlyNote />
     {catalog.error || issuers.error
       ? <p className="panel notice error" role="alert">{catalog.error || issuers.error}</p>
       : catalog.value && issuers.value

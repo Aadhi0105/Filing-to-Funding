@@ -92,20 +92,24 @@ export function JapanLiquidityPanels({ report }: { report: Report }) {
         </p>)}
     </section>
 
-    <section className="panel research-section" aria-labelledby="japan-jgb">
-      <div className="panel-heading"><div>
-        <h2 id="japan-jgb">Japanese government bond yields</h2>
-        <p>Fiscal year-end reference · {displayDate(benchmark.observed_on)}</p>
-      </div></div>
-      <div className={styles.benchmark}>
-        {benchmark.yields_percent ? <dl className="rate-grid">
-          {(["2Y", "5Y", "10Y"] as const).map((maturity) =>
-            <div key={maturity}><dt>{maturity}</dt><dd>{benchmark.yields_percent?.[maturity]}%</dd></div>)}
-        </dl> : <p className={styles.unavailable}>The year-end yields were unavailable at this cutoff.</p>}
-        <p>Source: <a href={benchmark.source_url}>Japan Ministry of Finance</a>. Filing-to-Funding selected and formatted these tenors.
-          Available from {displayDate(benchmark.eligible_on)} Tokyo time under the ministry’s{" "}
-          <a href={benchmark.method_url}>next-business-day publication schedule</a>.</p>
-      </div>
-    </section>
+    <JapanBenchmarkPanel benchmark={benchmark} />
   </>;
+}
+
+export function JapanBenchmarkPanel({ benchmark }: { benchmark: Report["benchmark"] }) {
+  return <section className="panel research-section" aria-labelledby="japan-jgb">
+    <div className="panel-heading"><div>
+      <h2 id="japan-jgb">Japanese government bond yields</h2>
+      <p>Fiscal year-end reference · {displayDate(benchmark.observed_on)}</p>
+    </div></div>
+    <div className={styles.benchmark}>
+      {benchmark.yields_percent ? <dl className="rate-grid">
+        {(["2Y", "5Y", "10Y"] as const).map((maturity) =>
+          <div key={maturity}><dt>{maturity}</dt><dd>{benchmark.yields_percent?.[maturity]}%</dd></div>)}
+      </dl> : <p className={styles.unavailable}>The year-end yields were unavailable at this cutoff.</p>}
+      <p>Source: <a href={benchmark.source_url}>Japan Ministry of Finance</a>. Filing-to-Funding selected and formatted these tenors.
+        Available from {displayDate(benchmark.eligible_on)} Tokyo time under the ministry’s{" "}
+        <a href={benchmark.method_url}>next-business-day publication schedule</a>.</p>
+    </div>
+  </section>;
 }

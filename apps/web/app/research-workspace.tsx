@@ -7,7 +7,7 @@ import { Button } from "../components/ui/button";
 import type { components } from "./api-types";
 import { coverageEnd } from "./coverage";
 import { peerMetrics as metrics } from "./peer-settings";
-import { Workspace } from "./workspace";
+import { UsOnlyNote, Workspace } from "./workspace";
 import { OverviewCompanyCard } from "./overview-company-card";
 import { analystWorkspaceEnabled } from "./feature-flags";
 import { SaveFundingForm } from "./workspace/funding-forms";
@@ -515,6 +515,7 @@ export function ResearchWorkspace({ page, privateFunding = false, hostedAnalyst 
   const [title, description] = views[page];
   return <Workspace route={privateFunding ? "/workspace" : `/${page}`} hostedAnalyst={hostedAnalyst} version={chosen?.version} query={share ? `?${share}` : undefined} catalog={catalog.value}>
     <header className="page-heading"><div><h1>{title}</h1><p>{description}</p></div></header>
+    {!privateFunding && (page === "peers" || page === "funding") && <UsOnlyNote />}
     {children}
     {current && active && <section className="panel controls research-section" aria-label="Reporting filters">
       <div className="controls-row">

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole, Search, BookOpen, Globe2 } from "lucide-react";
 import type { components } from "./api-types";
 import { coverageEnd } from "./coverage";
-import { analystWorkspaceEnabled, filingAssistantEnabled, japanPilotEnabled, publicResearchEnabled } from "./feature-flags";
+import { analystWorkspaceEnabled, filingAssistantEnabled, japanPilotEnabled, publicResearchEnabled, sharedFilingsEnabled } from "./feature-flags";
 
 const japanLink = ["/international/japan", "Japan Pilot", Globe2] as const;
 const assistantLink = ["/filing-assistant", "Filing Assistant", MessageSquareText] as const;
@@ -32,8 +32,14 @@ function reviewNotice(refresh: components["schemas"]["RefreshStatus"]) {
   return waiting.length ? waiting.join(" ") : "New source data is awaiting review.";
 }
 
-export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst, overviewQuery, explorerQuery }: {
-  hostedAnalyst?: boolean; overviewQuery?: string; explorerQuery?: string;
+/** States the limit of pages that have no Japan or UK data yet. */
+export function UsOnlyNote() {
+  return sharedFilingsEnabled && <p className="market-scope">
+    This page covers U.S. companies only. Open Japan and UK companies in <Link href="/">Company Explorer</Link>.</p>;
+}
+
+export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst, overviewQuery, explorerQuery, filingsQuery }: {
+  hostedAnalyst?: boolean; overviewQuery?: string; explorerQuery?: string; filingsQuery?: string;
   children: ReactNode; route: string; version?: string; query?: string; snapshotLabel?: string; catalog?: components["schemas"]["DatasetList"] | null;
 }) {
   const privateView = route === "/workspace";
@@ -66,9 +72,9 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
       </Link>
       <nav>{hostedAnalyst ? <Link className="nav-link" href="https://filing-to-funding.vercel.app/overview">
         <LayoutDashboard size={18} aria-hidden="true" />Public demo
-      </Link> : [...links, ...(publicResearchEnabled ? researchLinks : []), ...(japanPilotEnabled ? [japanLink] : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
+      </Link> : [...links, ...(publicResearchEnabled ? researchLinks : []), ...(japanPilotEnabled && !sharedFilingsEnabled ? [japanLink] : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
         className={`nav-link${route === href ? " nav-current" : ""}`}
-        href={href === japanLink[0] ? href : `${href}${(href === "/overview" ? overviewQuery ?? query : href === "/" ? explorerQuery ?? query : query) ?? ""}`} aria-current={route === href ? "page" : undefined}>
+        href={href === japanLink[0] ? href : `${href}${(href === "/overview" ? overviewQuery ?? query : href === "/" ? explorerQuery ?? query : href === "/data-quality" ? filingsQuery ?? query : query) ?? ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}
       </Link>)}
       {(analystWorkspaceEnabled || hostedAnalyst) && <Link href="/workspace" prefetch={false}

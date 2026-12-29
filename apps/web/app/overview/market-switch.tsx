@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { filingMarkets, marketFilters, marketLink, type FilingMarket, type MarketPage } from "./markets";
 
-const storageKey = (page: MarketPage, market: FilingMarket) => (page === "/" ? "ftf:explorer:" : "ftf:overview:") + market;
+const pageKeys: Record<MarketPage, string> = { "/overview": "overview", "/": "explorer", "/data-quality": "filings" };
+const storageKey = (page: MarketPage, market: FilingMarket) => `ftf:${pageKeys[page]}:${market}`;
 
 export function MarketSwitch({ market, uk, page = "/overview" }: { market?: FilingMarket; uk: boolean; page?: MarketPage }) {
   const [restored, setRestored] = useState<Partial<Record<FilingMarket, string>>>();
