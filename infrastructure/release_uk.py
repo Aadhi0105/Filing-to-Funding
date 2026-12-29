@@ -18,7 +18,7 @@ import rehearse_joint as joint
 from preview_uk import UNCHANGED
 from rehearse_joint_research import PUBLIC, requests, settings
 
-joint.COMMIT = "@@COMMIT@@"
+joint.COMMIT = "82bff54ba0b4939bfadceda2aff8cd3e965be3ce"
 PUBLIC_SERVICE, PRIVATE_SERVICE = "ftf-api-production", "ftf-api-rehearsal"
 CURRENT = f"https://{PUBLIC_SERVICE}-h4ymxtkbeq-uk.a.run.app"
 TAG = "g156-uk"
