@@ -37,6 +37,7 @@ FACTS = {
 }
 BASES = {"companies_house_receipt_day", "first_publication_day"}
 MONEY = re.compile(r"\(?\{?\d[\d,]*\.\d")
+THOUSANDS = re.compile(r"(?<![\d,])\(?\{?\d{1,3}(?:,\d{3})+(?![\d,])")
 XBRL = "{http://www.xbrl.org/2003/instance}"
 XBRLDI = "{http://xbrl.org/2006/xbrldi}"
 IX = "{http://www.xbrl.org/2013/inlineXBRL}"
@@ -123,13 +124,15 @@ def validate_review(review):
     return documents
 
 
-def first_amount(text, label, amount, following=None):
+def first_amount(text, label, amount, following=None, *, money=MONEY):
     """Find a statement row whose first amount is the expected current-year value."""
     if label is None:
+        if following is None:
+            return None
         # Some statements leave their subtotals unlabelled. Require the reviewed next amount instead.
-        return re.search(rf"(?<![\d,.]){re.escape(amount)}(?!\d)\D{{1,12}}{re.escape(following)}(?!\d)", text)
+        return re.search(rf"(?<![\d,.]){re.escape(amount)}(?![\d,.])\D{{1,12}}{re.escape(following)}(?![\d,.])", text)
     for match in re.finditer(re.escape(label), text, re.IGNORECASE):
-        found = MONEY.search(text, match.end(), match.end() + 90)
+        found = money.search(text, match.end(), match.end() + 90)
         if found and found[0].strip("({") == amount:
             return found
     return None
@@ -139,9 +142,33 @@ def printed(amount):
     return f"{abs(Decimal(amount)):,.1f}"
 
 
+def reconcile_comparative(document, text, metric, spec, item):
+    current = printed(spec["amount"])
+    later = printed(item["amount"])
+    # The reviewed row contains the original current-year value and the later comparative.
+    # Consecutive columns are required to avoid matching a figure in an unrelated row.
+    row = first_amount(text, None, current, later)
+    require(row is not None, f"{document}: {metric} later comparative differs")
+    if metric == "operating_cash_flow":
+        # Legacy issuer-PDF checks retain their original contract. The scanned review uses
+        # row transcripts with the full reported number, including a possible minus sign.
+        amount = re.search(rf"([({{−-]?){re.escape(later)}", row[0][len(current):])
+        require(amount and bool(amount.group(1)) == (Decimal(item["amount"]) < 0),
+                f"{document}: {metric} later comparative sign differs")
+
+
 def reconcile_text(document, text, metric, spec, following):
-    found = first_amount(text, spec["match"], printed(spec["amount"]),
-                         printed(following) if following else None)
+    if spec.get("source_unit") == "GBP thousands":
+        def in_thousands(value):
+            amount = abs(Decimal(value)) * 1000
+            require(amount == amount.to_integral_value(), f"{document}: {metric} uses unsupported precision")
+            return f"{amount:,.0f}"
+
+        found = first_amount(text, spec["match"], in_thousands(spec["amount"]),
+                             in_thousands(following) if following else None, money=THOUSANDS)
+    else:
+        found = first_amount(text, spec["match"], printed(spec["amount"]),
+                             printed(following) if following else None)
     require(found, f"{document}: {metric} differs from the reviewed statement")
     if metric == "operating_cash_flow":
         negative = found[0].startswith(("(", "{"))
@@ -182,6 +209,7 @@ def reconcile_report(report, issuer, source_dir):
     document, source = report["document_id"], report["statutory"]
     start, end = (date.fromisoformat(report[key]) for key in ("period_start", "period_end"))
     name = f"{issuer['ticker']}-{end.year}"
+    pages = {}
     if source["format"] == "tagged":
         tagged = tagged_facts(document, read_evidence(source_dir, f"{name}.zip", source["sha256"]),
                               report["lei"], start, end)
@@ -205,7 +233,12 @@ def reconcile_report(report, issuer, source_dir):
                 require(first_amount(normalized_page(pdf, item["issuer_page"]), None, printed(current),
                                      printed(item["amount"])), f"{document}: later comparative differs")
     else:
-        require(not report.get("comparatives"), f"{document}: a later comparative needs the issuer PDF")
+        for item in report.get("comparatives", []):
+            metric = item["metric"]
+            spec = report["facts"][metric]
+            require(item["page"] == spec["page"] and str(item["page"]) in pages,
+                    f"{document}: the later comparative needs a reviewed statement page")
+            reconcile_comparative(document, pages[str(item["page"])], metric, spec, item)
     if report["kind"] == "original":
         require(derived_metrics(report["facts"]) == report["expected_derived"], f"{document}: derived metrics differ")
 
@@ -284,12 +317,47 @@ def store_candidate(path, candidate):
     write_json(path, candidate)
 
 
+def build_history_candidate(review, source_dir):
+    """Add independently reviewed API captures without rebuilding the published archive."""
+    baseline = read_candidate(CANDIDATE, CANDIDATE_ID)
+    ends = {f"{year}-12-31" for year in range(2020, 2024)}
+    coverage = {(report["lei"], report["period_end"]) for report in review["reports"]}
+    require(review["issuers"] == baseline["issuers"] and review["accounting_basis"] == baseline["accounting_basis"]
+            and review["reviewed_through"] == baseline["reviewed_through"]
+            and coverage == {(lei, end) for lei in baseline["issuers"] for end in ends},
+            "UK history must extend the same 10-issuer archive and reviewed window")
+    captured = json.loads((source_dir / "companies-house-capture.json").read_bytes())
+    captures = {item["document_id"]: item for item in captured}
+    require(len(captures) == len(captured) == len(coverage),
+            "An original authenticated Companies House capture is required for every backfill period")
+    for report in review["reports"]:
+        original = captures.get(report["document_id"])
+        source = report["statutory"]
+        issuer = review["issuers"][report["lei"]]
+        require(original is not None and
+                (original["ticker"], original["company_number"], original["period_end"], original["received_on"],
+                 original["sha256"], original["url"], original["format"]) ==
+                (issuer["ticker"], issuer["company_number"], report["period_end"], source["received_on"],
+                 source["sha256"], source["url"], source["format"])
+                and report["availability_basis"] == "companies_house_receipt_day",
+                f"{report['document_id']}: backfill review differs from the Companies House capture")
+    history = build_candidate(review, source_dir)
+    payload = {key: value for key, value in baseline.items() if key not in {"candidate_id", "reports"}}
+    payload["reports"] = sorted(baseline["reports"] + history["reports"], key=report_order)
+    validate_review(payload)
+    return {"candidate_id": digest(payload), **payload}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--history-review", type=Path, help="Extend the published UK dataset with a reviewed backfill")
     args = parser.parse_args()
-    candidate = build_candidate(json.loads(REVIEW.read_bytes()), args.source_dir)
+    if args.history_review is None:
+        candidate = build_candidate(json.loads(REVIEW.read_bytes()), args.source_dir)
+    else:
+        candidate = build_history_candidate(json.loads(args.history_review.read_bytes()), args.source_dir)
     store_candidate(args.output, candidate)
     facts = sum(len(report["facts"]) for report in candidate["reports"])
     print(json.dumps({"candidate_id": candidate["candidate_id"], "issuers": len(candidate["issuers"]),

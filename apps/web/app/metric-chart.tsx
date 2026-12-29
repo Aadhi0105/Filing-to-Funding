@@ -21,6 +21,7 @@ function axisLabel(value: number, unit: string) {
   const sign = value < 0 ? "−" : "";
   if (unit === "USD") return `${sign}$${amount}M`;
   if (unit === "JPY_millions") return `${sign}¥${amount}M`;
+  if (unit === "GBP_millions") return `${sign}£${amount}M`;
   return `${sign}${amount}${unit === "fraction" ? "%" : "×"}`;
 }
 
