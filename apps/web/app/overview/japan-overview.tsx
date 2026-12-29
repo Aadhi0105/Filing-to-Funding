@@ -1,13 +1,18 @@
 import { Workspace } from "../workspace";
+import { displayValue } from "../metric-format";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { japanReportFilters, JapanReplayControls, resolveJapanReplay, type JapanSelection } from "../international/japan/japan-replay";
-import { sharedExplorerEnabled, sharedFilingsEnabled, ukMarketEnabled } from "../feature-flags";
+import { polishedLayoutEnabled, sharedExplorerEnabled, sharedFilingsEnabled, ukMarketEnabled } from "../feature-flags";
 import { MarketSwitch } from "./market-switch";
 import { OldCompanyLink } from "./old-company-link";
 import { companyLink, explorerLink, filingsLink, overviewLink } from "./markets";
 
 const yenMillions = new Intl.NumberFormat("en-US");
+/** Shows the currency and unit, as the U.S. cards do. */
+const money = (value: number) => polishedLayoutEnabled
+  ? <strong>{displayValue(String(value), "JPY_millions")}</strong> : yenMillions.format(value);
+const ratio = (value: string | number) => polishedLayoutEnabled ? <strong>{value}×</strong> : value + "×";
 
 export async function JapanOverview({ selection }: { selection: JapanSelection }) {
   const replay = await resolveJapanReplay(selection);
@@ -37,9 +42,9 @@ export async function JapanOverview({ selection }: { selection: JapanSelection }
               : "Annual filing unavailable at this cutoff."}
             metrics={annual ? [
               { label: "Operating cash flow", value: issuer.facts.operating_cash_flow
-                ? yenMillions.format(issuer.facts.operating_cash_flow.amount_jpy_millions) : "—" },
-              { label: "Working capital", value: issuer.working_capital === null ? "—" : yenMillions.format(issuer.working_capital) },
-              { label: "Current ratio", value: issuer.current_ratio === null ? "—" : issuer.current_ratio + "×" },
+                ? money(issuer.facts.operating_cash_flow.amount_jpy_millions) : "—" },
+              { label: "Working capital", value: issuer.working_capital === null ? "—" : money(issuer.working_capital) },
+              { label: "Current ratio", value: issuer.current_ratio === null ? "—" : ratio(issuer.current_ratio) },
             ] : []}
             link={sharedExplorerEnabled ? companyLink("jp", issuer.ticker, filters) : { href: "/international/japan?" + filters + "#" + issuerEvidenceId(issuer.ticker),
               label: annual ? "View filing evidence for " + issuer.ticker : "View comparison for " + issuer.ticker }}

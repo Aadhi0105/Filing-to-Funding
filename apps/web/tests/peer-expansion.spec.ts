@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { shown } from "./layout";
 
 test("replays the ten-company release with filing evidence and cash coverage gaps", async ({ page }) => {
   const catalog = await (await page.request.get("/api/v1/datasets")).json();
@@ -18,7 +19,7 @@ test("replays the ten-company release with filing evidence and cash coverage gap
   const metric = (name: string) => page.getByTestId("metric-row").filter({
     has: page.getByRole("button", { name, exact: true }),
   });
-  await expect(metric("Free cash flow")).toContainText("$126,866,000");
+  await expect(metric("Free cash flow")).toContainText(shown("$126,866,000"));
   await expect(metric("Cash ratio")).toContainText("Missing compatible inputs");
   await expect(page.locator("#filing-evidence").getByRole("link").first())
     .toHaveAttribute("href", /https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/30625\//);

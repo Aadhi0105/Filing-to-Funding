@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { chooseFilter, shown } from "./layout";
 
 const itw = "/?company=0000049826&duration=quarter&period=2026-2";
 const fcf = "Free cash flow";
@@ -11,7 +12,7 @@ function metricRow(page: import("@playwright/test").Page, name: string) {
 
 test("shows the audited quarter and downloads the same chart and table data", async ({ page }) => {
   await page.goto(itw);
-  await expect(metricRow(page, fcf).getByText("$631,000,000", { exact: true })).toBeVisible();
+  await expect(metricRow(page, fcf).getByText(shown("$631,000,000"), { exact: true })).toBeVisible();
   await expect(page.getByTestId("metric-chart").locator("canvas")).toBeVisible();
   await page.getByText("View chart data", { exact: true }).click();
   const last = page.getByTestId("chart-data-row").last();
@@ -36,28 +37,28 @@ test("filed-by cutoff withholds the result until the filing date and keeps the U
   await page.goto(itw + "&mode=filed_by&filed_by=2026-08-05");
   await expect(metricRow(page, fcf)).toContainText("Missing compatible inputs");
   await page.getByLabel("Filed by date", { exact: true }).fill("2026-08-06");
-  await expect(metricRow(page, fcf)).toContainText("$631,000,000");
+  await expect(metricRow(page, fcf)).toContainText(shown("$631,000,000"));
   await expect(page).toHaveURL(/filed_by=2026-08-06/);
   await page.reload();
   await expect(page.getByLabel("Filed by date", { exact: true })).toHaveValue("2026-08-06");
-  await expect(metricRow(page, fcf)).toContainText("$631,000,000");
+  await expect(metricRow(page, fcf)).toContainText(shown("$631,000,000"));
 });
 
 test("restores old methodology and loads the annual result only in the matching snapshot", async ({ page }) => {
   await page.goto(rokw);
   await expect(metricRow(page, fcf)).toContainText("Unavailable in this snapshot");
   await page.getByLabel("Snapshot version").selectOption("v0003");
-  await expect(metricRow(page, fcf)).toContainText("$1,701,000,000");
+  await expect(metricRow(page, fcf)).toContainText(shown("$1,701,000,000"));
   await expect(page).toHaveURL(/dataset_version=v0003/);
-  await page.getByRole("button", { name: "Trailing 12 months" }).click();
-  await expect(metricRow(page, fcf)).toContainText("$1,701,000,000");
+  await chooseFilter(page, "Trailing 12 months");
+  await expect(metricRow(page, fcf)).toContainText(shown("$1,701,000,000"));
   await expect(page).toHaveURL(/duration=ttm/);
 });
 
 test("fits a phone viewport and exposes the chart data and keyboard navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(itw);
-  await expect(metricRow(page, fcf)).toContainText("$631,000,000");
+  await expect(metricRow(page, fcf)).toContainText(shown("$631,000,000"));
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.getByLabel("Company", { exact: true }).selectOption("0000029905");

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseFilter } from "./layout";
 
 test.skip(process.env.FILING_TEST_DEBT_UI !== "1", "Run against the local v0005 catalog.");
 
@@ -35,7 +36,7 @@ test("tracks historical filing eligibility and archive contents", async ({ page 
   await expect(page.getByLabel("Filed by date", { exact: true })).toHaveValue("2026-02-13");
   await expect(page.getByRole("link", { name: "SEC 10-K 0000049826-26-000008" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Platform snapshot" }).click();
+  await chooseFilter(page, "Platform snapshot");
   await page.getByLabel("Snapshot version").selectOption("v0004");
   await expect(page.getByRole("status").filter({ hasText: "Debt notes were not published in this snapshot." })).toBeVisible();
   await expect(page.getByTestId("debt-maturity-chart")).toHaveCount(0);

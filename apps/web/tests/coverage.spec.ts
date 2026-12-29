@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseFilter } from "./layout";
 
 const checked = "2026-12-27T00:15:00Z"; // 19:15 New York on 26 December
 
@@ -37,7 +38,7 @@ test("quiet-day coverage moves the filing dates and leaves Treasury and archives
   await expect(status).toContainText("New Treasury rates are awaiting review.");
   await expect(status).not.toContainText("SEC coverage ends");
   await expect(page.getByLabel("Selected company", { exact: true })).toContainText("through Dec 24, 2026");
-  await page.getByRole("button", { name: "Filed by date" }).click();
+  await chooseFilter(page, "Filed by date");
   await expect(page.getByLabel("Filed by date", { exact: true })).toHaveAttribute("max", "2026-12-24");
 
   await page.goto("/funding");

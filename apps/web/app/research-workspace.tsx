@@ -9,7 +9,9 @@ import { coverageEnd } from "./coverage";
 import { peerMetrics as metrics } from "./peer-settings";
 import { UsOnlyNote, Workspace } from "./workspace";
 import { OverviewCompanyCard } from "./overview-company-card";
-import { analystWorkspaceEnabled } from "./feature-flags";
+import { analystWorkspaceEnabled, polishedLayoutEnabled } from "./feature-flags";
+import { readFundingForm, withSeparators } from "./funding-inputs";
+import { PeerChart } from "./peer-chart";
 import { SaveFundingForm } from "./workspace/funding-forms";
 import { FilingAssistantForm } from "./filing-assistant-form";
 import { clearMaturityParams, readMaturityLink } from "./funding-maturity";
@@ -210,7 +212,12 @@ function Peers({ query, limit }: { query: string; limit: string }) {
       </div>
     </section>
     {!result ? <Notice error={!!resource.error}>{resource.error || "Loading peer comparison…"}</Notice> :
-      <PeerResultTable result={result} defaultPeriod={!end} />}
+      <>
+        {polishedLayoutEnabled && <PeerChart title={`${metrics[metric]} by company`} rows={result.rows.map((row) => ({
+          ticker: row.company.ticker, value: row.metric?.value, shown: amount(row.metric), reason: label(row.status),
+        }))} />}
+        <PeerResultTable result={result} defaultPeriod={!end} />
+      </>}
   </>;
 }
 
@@ -226,14 +233,14 @@ export function PeerResultTable({ result, defaultPeriod = false, explorerOrigin 
         row.period?.period_end, result.metric, row.metric?.unit, row.metric?.value, row.status,
         row.reporting_basis, row.metric?.source_accessions.join("|")]))} /></div>
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Peer comparison table"><table>
-      <thead><tr><th>Company</th><th>Fiscal period</th><th>Window start</th><th>Window end</th><th>Reporting basis</th><th>Value</th><th>Evidence</th></tr></thead>
+      <thead><tr><th>Company</th><th>Fiscal period</th><th>Window start</th><th>Window end</th><th>Reporting basis</th><th className="num">Value</th><th>Evidence</th></tr></thead>
       <tbody>{result.rows.map((row) => <tr key={row.company.cik}>
         <th scope="row">{row.company.ticker}</th>
         <td>{row.period ? `FY${row.period.fiscal_year}${row.period.quarter ? ` Q${row.period.quarter}` : ""}` : "—"}</td>
         <td>{row.window_start ? date(row.window_start) : "—"}</td>
         <td>{row.period ? date(row.period.period_end) : "—"}</td>
         <td>{row.reporting_basis ? label(row.reporting_basis) : "—"}</td>
-        <td>{row.metric?.value != null ? amount(row.metric) : <span className="filing-detail">{label(row.status)}</span>}</td>
+        <td className="num">{row.metric?.value != null ? amount(row.metric) : <span className="filing-detail">{label(row.status)}</span>}</td>
         <td>{row.period && <Link href={explorerOrigin + explorerLink(row.company.cik, row.period, result.duration, filters)}>Explorer</Link>}</td>
       </tr>)}</tbody>
     </table></div>
@@ -258,7 +265,8 @@ function Funding({ query, limit, privateFunding, base }: { query: string; limit:
     : !matchesDataset ? "This maturity link belongs to a different dataset. Choose its original snapshot or reopen the link from Company Explorer."
     : debt.error ?? (!bucket && !debt.pending ? "This maturity bucket is unavailable at the selected cutoff." : "");
   const fields = [
-    ["principal_usd", "Principal in USD", "100000000"], ["repricing_share", "Share repricing (0 to 1)", "0.25"],
+    ["principal_usd", "Principal in USD", polishedLayoutEnabled ? "100,000,000" : "100000000"],
+    polishedLayoutEnabled ? ["repricing_share", "Share repricing (%)", "25"] : ["repricing_share", "Share repricing (0 to 1)", "0.25"],
     ["shock_bps", "Rate shock (bps)", "100"], ["horizon_years", "Horizon (years)", "1"],
   ];
   const [calculation, setCalculation] = useState<{ scenario: Model["Scenario"]; inputs: Model["ScenarioInputs"] }>();
@@ -268,6 +276,12 @@ function Funding({ query, limit, privateFunding, base }: { query: string; limit:
     event.preventDefault();
     if (debtLink.active && !bucket) return;
     const form = new FormData(event.currentTarget);
+    const invalid = polishedLayoutEnabled && readFundingForm(form);
+    if (invalid) {
+      setCalculation(undefined);
+      setError(invalid);
+      return;
+    }
     const inputs: Model["ScenarioInputs"] = {
       ...(reference ? { maturity_source: reference } : { principal_usd: String(form.get("principal_usd") ?? "") }),
       repricing_share: String(form.get("repricing_share") ?? ""),
@@ -320,8 +334,9 @@ function Funding({ query, limit, privateFunding, base }: { query: string; limit:
         <fieldset disabled={pending}>
           {fields.map(([key, name, value]) => <div className="field" key={key}><label htmlFor={key}>{name}</label>
             {key === "principal_usd" && debtLink.active
-              ? <input key="published-principal" id={key} value={bucket ? String(bucket.amount_usd) : ""} readOnly />
-              : <input key="manual-input" id={key} name={key} defaultValue={value} inputMode="decimal" required />}</div>)}
+              ? <input key="published-principal" id={key} value={bucket ? (polishedLayoutEnabled ? withSeparators(String(bucket.amount_usd)) : String(bucket.amount_usd)) : ""} readOnly />
+              : <input key="manual-input" id={key} name={key} defaultValue={value} inputMode="decimal" required
+                onBlur={polishedLayoutEnabled && key === "principal_usd" ? (event) => { event.currentTarget.value = withSeparators(event.currentTarget.value); } : undefined} />}</div>)}
           <div className="field"><label htmlFor="curve-date">Treasury reference date</label>
             <input type="date" id="curve-date" max={limit} value={curveDate}
               onChange={(event) => { setCurveDate(event.target.value); replaceParameters({ curve_date: event.target.value }); }} /></div>
@@ -331,7 +346,7 @@ function Funding({ query, limit, privateFunding, base }: { query: string; limit:
           <div className="field"><label htmlFor="spread_bps">Spread (bps, optional)</label>
             <input id="spread_bps" name="spread_bps" inputMode="decimal" placeholder="For illustrative coupon" /></div>
         </fieldset>
-        <Button type="submit" disabled={pending || (debtLink.active && !bucket)}>{pending ? "Calculating…" : "Calculate scenario"}</Button>
+        <Button type="submit" variant={polishedLayoutEnabled ? "primary" : "outline"} disabled={pending || (debtLink.active && !bucket)}>{pending ? "Calculating…" : "Calculate scenario"}</Button>
       </form>
     </section>
     <div>
@@ -390,7 +405,7 @@ export function FundingResult({ scenario, snapshotId, savedInputs, children }: {
     <div className="research-body">
       {snapshotId && <dl className="rate-grid">
         <div><dt>Principal</dt><dd>{dollars.format(Number(scenario.inputs.principal_usd))}</dd></div>
-        <div><dt>Share repricing</dt><dd>{scenario.inputs.repricing_share}</dd></div>
+        <div><dt>Share repricing</dt><dd>{polishedLayoutEnabled ? `${Number((Number(scenario.inputs.repricing_share) * 100).toFixed(6))}%` : scenario.inputs.repricing_share}</dd></div>
         <div><dt>Shock</dt><dd>{scenario.inputs.shock_bps} bps</dd></div>
         <div><dt>Horizon</dt><dd>{scenario.inputs.horizon_years} years</dd></div>
       </dl>}
@@ -407,9 +422,9 @@ export function FundingResult({ scenario, snapshotId, savedInputs, children }: {
     </div>
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Funding sensitivity table"><table>
       <caption className="sr-only">Funding shock sensitivity</caption>
-      <thead><tr><th>Annual shock (bps)</th><th>Incremental interest (USD)</th></tr></thead>
+      <thead><tr><th>Annual shock (bps)</th><th className="num">Incremental interest (USD)</th></tr></thead>
       <tbody>{scenario.sensitivity.map((point) => <tr key={point.shock_bps}>
-        <th scope="row">{point.shock_bps}</th><td>{dollars.format(Number(point.incremental_interest_usd))}</td>
+        <th scope="row">{point.shock_bps}</th><td className="num">{dollars.format(Number(point.incremental_interest_usd))}</td>
       </tr>)}</tbody>
     </table></div>
     {children}
@@ -463,12 +478,12 @@ function Filings({ query, dataset }: { query: string; dataset: Model["DatasetRec
           result.filings.map((row) => [result.company.ticker, result.page, row.form_type, row.period_end, row.filed_on,
             row.accepted_at, row.qualified_facts, row.accession, row.filing_url]))} /></div>
         {result.filings.length === 0 ? <p className="research-body">No filings on this page.</p> : <div className="table-wrap" tabIndex={0} role="region" aria-label="Filing history table"><table>
-          <thead><tr><th>Form</th><th>Period ended</th><th>Filed</th><th>Accepted (ET)</th><th>Qualified facts</th><th>SEC accession</th></tr></thead>
+          <thead><tr><th>Form</th><th>Period ended</th><th>Filed</th><th>Accepted (ET)</th><th className="num">Qualified facts</th><th>SEC accession</th></tr></thead>
           <tbody>{result.filings.map((row) => <tr key={row.accession}>
             <th scope="row">{row.form_type}{row.form_type.endsWith("/A") && <small>Amendment</small>}</th>
             <td>{date(row.period_end)}</td><td>{date(row.filed_on)}</td>
             <td>{row.accepted_at ? accepted(row.accepted_at) : "Unverified"}</td>
-            <td>{row.qualified_facts || "No qualified facts"}</td>
+            <td className="num">{row.qualified_facts || "No qualified facts"}</td>
             <td><a className="view-link" href={row.filing_url} target="_blank" rel="noreferrer">{row.accession} <ExternalLink size={13} /></a></td>
           </tr>)}</tbody>
         </table></div>}

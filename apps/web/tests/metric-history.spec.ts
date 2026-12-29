@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { chooseFilter } from "./layout";
 
 const itw = "/?company=0000049826&duration=quarter&period=2026-2";
 const pinned = "&mode=platform_snapshot&dataset_version=v0006";
@@ -78,9 +79,9 @@ test("keeps the metric through period, cutoff, and version changes", async ({ pa
   await expect(summary(page)).toContainText("9 of 9 periods have a value.");
   await expect(heading(page, "FCF margin")).toBeVisible();
 
-  await page.getByRole("button", { name: "Trailing 12 months" }).click();
+  await chooseFilter(page, "Trailing 12 months");
   await expect(page.locator(".chart-panel")).toContainText("Trailing 12 months · Percent");
-  await page.getByRole("button", { name: "Platform snapshot" }).click();
+  await chooseFilter(page, "Platform snapshot");
   await page.getByLabel("Snapshot version").selectOption("v0001");
   await expect(page.locator(".chart-badge")).toContainText("v0001");
   await expect(heading(page, "FCF margin")).toBeVisible();

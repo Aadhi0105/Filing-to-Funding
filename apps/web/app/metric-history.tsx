@@ -71,7 +71,7 @@ export function MetricHistoryPanel({ analysis, metric, periodType, switching, se
       <details className="chart-details">
         <summary>View chart data</summary>
         <div className="table-wrap" tabIndex={0} role="region" aria-label={`${name} chart data`}><table>
-          <thead><tr><th scope="col">Fiscal period</th><th scope="col">{name}</th>
+          <thead><tr><th scope="col">Fiscal period</th><th scope="col" className="num">{name}</th>
             <th scope="col">Status</th><th scope="col">End date</th><th scope="col">Reporting basis</th>
             <th scope="col">Filings</th></tr></thead>
           <tbody>{points.map((point) => {
@@ -80,7 +80,7 @@ export function MetricHistoryPanel({ analysis, metric, periodType, switching, se
             return <tr key={period} data-testid="chart-data-row">
               <th scope="row">{history ? <button type="button" className="text-button" aria-pressed={selected === period}
                 aria-label={`Show filing evidence for ${label}`} onClick={() => onPoint(period)}>{label}</button> : label}</th>
-              <td data-value={point.value ?? ""}>{displayValue(point.value, unit, false, true)}</td>
+              <td className="num" data-value={point.value ?? ""}>{displayValue(point.value, unit, false, true)}</td>
               <td>{statusLabel(point.status)}</td>
               <td>{dateLabel(point.period_end)}</td>
               <td>{pointBasis(point)}</td>

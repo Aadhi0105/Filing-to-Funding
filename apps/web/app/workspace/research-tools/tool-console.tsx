@@ -3,6 +3,9 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "../../../components/ui/button";
 import type { components } from "../../api-types";
+import { polishedLayoutEnabled } from "../../feature-flags";
+import { readFundingForm, withSeparators } from "../../funding-inputs";
+import { labelFor } from "../../metric-format";
 import { peerDurations } from "../../peer-settings";
 import { EvidenceLink, dollars, metricLabels, valueLabel } from "./evidence";
 import type { ResearchResult, ResearchTool, ToolOutcome } from "../../research-request";
@@ -51,7 +54,7 @@ function ResultBody({ reply }: { reply: ResearchResult }) {
       {!metric && <p>No eligible reporting period matched the request.</p>}
       {result.sources.length > 0 && <ul className="analyst-saved-list">{result.sources.map((fact) => <li key={fact.fact_id}>
         <EvidenceLink url={fact.filing_url}>{fact.accession}</EvidenceLink>
-        <p>{fact.concept.replaceAll("_", " ")} · Filed {fact.filed_on} · {fact.source_locator}</p>
+        <p>{labelFor(fact.concept)} · Filed {fact.filed_on} · {fact.source_locator}</p>
       </li>)}</ul>}
       {result.sources_truncated && <p>Additional source facts are available in Company Explorer.</p>}
     </>;
@@ -77,12 +80,14 @@ function ToolFields({ tool, companies }: { tool: ResearchTool; companies: Issuer
 
   if (tool === "calculate_funding_scenario") {
     const funding = [
-      ["principal_usd", "Principal (USD)", "100000000"], ["repricing_share", "Share repricing", "0.25"],
+      ["principal_usd", "Principal (USD)", polishedLayoutEnabled ? "100,000,000" : "100000000"],
+      polishedLayoutEnabled ? ["repricing_share", "Share repricing (%)", "25"] : ["repricing_share", "Share repricing", "0.25"],
       ["shock_bps", "Rate shock (bps)", "100"], ["horizon_years", "Horizon (years)", "1"],
     ] as const;
     return <div className="analyst-comparison-fields">
       {funding.map(([name, label, value]) => <div className="field" key={name}><label htmlFor={name}>{label}</label>
-        <input id={name} name={name} defaultValue={value} required inputMode="decimal" maxLength={128} />
+        <input id={name} name={name} defaultValue={value} required inputMode="decimal" maxLength={128}
+          onBlur={polishedLayoutEnabled && name === "principal_usd" ? (event) => { event.currentTarget.value = withSeparators(event.currentTarget.value); } : undefined} />
       </div>)}
       <div className="field"><label htmlFor="tool-spread">Spread (bps, optional)</label><input id="tool-spread" name="spread_bps" inputMode="decimal" maxLength={128} /></div>
       <div className="field"><label htmlFor="tool-curve">Treasury date (optional)</label><input id="tool-curve" type="date" name="curve_date" /></div>
@@ -141,6 +146,11 @@ export function ToolConsole({ catalog, companies, runToolAction }: {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const invalid = polishedLayoutEnabled && readFundingForm(form);
+    if (invalid) {
+      setOutcome({ error: invalid });
+      return;
+    }
     setOutcome({});
     start(async () => {
       try {

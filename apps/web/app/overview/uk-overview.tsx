@@ -1,11 +1,17 @@
-import { sharedExplorerEnabled, sharedFilingsEnabled } from "../feature-flags";
+import { polishedLayoutEnabled, sharedExplorerEnabled, sharedFilingsEnabled } from "../feature-flags";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { interestLabel, poundMillions, resolveUkReplay, ukReportFilters, UkReplayControls, type UkSelection } from "../international/uk/uk-replay";
+import { displayValue } from "../metric-format";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { Workspace } from "../workspace";
 import { MarketSwitch } from "./market-switch";
 import { OldCompanyLink } from "./old-company-link";
 import { companyLink, explorerLink, filingsLink, overviewLink } from "./markets";
+
+/** Shows the currency and unit with the published precision, as the U.S. cards do. */
+const money = (value: string | null | undefined) => polishedLayoutEnabled && value
+  ? <strong>{displayValue(value, "GBP_millions")}</strong> : poundMillions(value);
+const ratio = (value: string | null) => value === null ? "—" : polishedLayoutEnabled ? <strong>{value}×</strong> : value + "×";
 
 export async function UkOverview({ selection }: { selection: UkSelection }) {
   const replay = await resolveUkReplay(selection);
@@ -40,10 +46,10 @@ export async function UkOverview({ selection }: { selection: UkSelection }) {
                 issuer.later_comparatives.length > 0 && "A later report presents a different figure. See the evidence.",
               ].filter(Boolean).join(" ")}
             metrics={reported ? [
-              { label: "Operating cash flow", value: poundMillions(issuer.facts.operating_cash_flow?.amount_gbp_millions) },
+              { label: "Operating cash flow", value: money(issuer.facts.operating_cash_flow?.amount_gbp_millions) },
               { label: "Interest paid", value: interestLabel(issuer) },
-              { label: "Working capital", value: poundMillions(issuer.working_capital) },
-              { label: "Current ratio", value: issuer.current_ratio === null ? "—" : issuer.current_ratio + "×" },
+              { label: "Working capital", value: money(issuer.working_capital) },
+              { label: "Current ratio", value: ratio(issuer.current_ratio) },
             ] : []}
             link={sharedExplorerEnabled ? companyLink("uk", issuer.ticker, filters) : { href: "/international/uk?" + filters + "#" + issuerEvidenceId(issuer.ticker),
               label: (original ? "View filing evidence for " : "View comparison for ") + issuer.ticker }}
