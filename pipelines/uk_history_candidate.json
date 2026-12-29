@@ -1,0 +1,2760 @@
+{
+  "accounting_basis": "UK-adopted international accounting standards, consolidated group",
+  "amount_unit": "GBP millions",
+  "benchmark": null,
+  "candidate_id": "aa6098c193d2c0537cb03e1eb3a2921e82d79155e3de1c3b8c6b180f2b0ae26b",
+  "currency": "GBP",
+  "cutoff_timezone": "Europe/London",
+  "format_version": 1,
+  "issuers": {
+    "2138001I27OUBAF22K83": {
+      "company_number": "00824821",
+      "name": "Travis Perkins",
+      "ticker": "TPK"
+    },
+    "2138002W9Q21PF751R30": {
+      "company_number": "00714275",
+      "name": "IMI",
+      "ticker": "IMI"
+    },
+    "2138005IF1N2RKJ6KO18": {
+      "company_number": "06059130",
+      "name": "Genuit Group",
+      "ticker": "GEN"
+    },
+    "213800PKIJBZ2EDTKC88": {
+      "company_number": "01393773",
+      "name": "Costain Group",
+      "ticker": "COST"
+    },
+    "213800S21IFC367J5V62": {
+      "company_number": "05100353",
+      "name": "Marshalls",
+      "ticker": "MSLH"
+    },
+    "213800WFVZQMHOZP2W17": {
+      "company_number": "00596337",
+      "name": "Spirax Group",
+      "ticker": "SPX"
+    },
+    "5493007MOZNA03BVNE96": {
+      "company_number": "05444653",
+      "name": "Essentra",
+      "ticker": "ESNT"
+    },
+    "549300KDR56WHY9I3D10": {
+      "company_number": "SC002934",
+      "name": "Weir",
+      "ticker": "WEIR"
+    },
+    "549300QO4MBL43UHSN10": {
+      "company_number": "02442580",
+      "name": "Keller Group",
+      "ticker": "KLR"
+    },
+    "I4K14LL95N2PHDL7EG85": {
+      "company_number": "00286773",
+      "name": "Morgan Advanced Materials",
+      "ticker": "MGAM"
+    }
+  },
+  "market": "GB",
+  "reports": [
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzI5OTk4MDYzM2FkaXF6a2N4",
+      "eligible_on": "2021-05-06",
+      "facts": {
+        "cash": {
+          "amount": "351.7",
+          "label": "Cash & short-term deposits",
+          "page": 145
+        },
+        "current_assets": {
+          "amount": "1688.5",
+          "label": "Total current assets",
+          "page": 145
+        },
+        "current_liabilities": {
+          "amount": "646.4",
+          "label": "Total current liabilities",
+          "page": 145
+        },
+        "operating_cash_flow": {
+          "amount": "273.4",
+          "label": "Net cash generated from operating activities",
+          "page": 146
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "549300KDR56WHY9I3D10",
+      "notes": [
+        "Current assets and liabilities include balances held for sale. Net operating cash flow includes discontinued operations."
+      ],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-05-06",
+        "retrieved_on": "2026-12-29",
+        "sha256": "5beded99805c650fec486c6df7c3c879dd0c709718be6a5bef287691bf2bbde7",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/SC002934/filing-history/MzI5OTk4MDYzM2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMDgxMzc3M2FkaXF6a2N4",
+      "eligible_on": "2021-05-18",
+      "facts": {
+        "cash": {
+          "amount": "135.8",
+          "label": "Cash and cash equivalents",
+          "page": 157
+        },
+        "current_assets": {
+          "amount": "396.6",
+          "label": "Total current assets",
+          "page": 157
+        },
+        "current_liabilities": {
+          "amount": "206.4",
+          "label": "Total current liabilities",
+          "page": 157
+        },
+        "operating_cash_flow": {
+          "amount": "103.3",
+          "label": "Net cash inflow from operating activities",
+          "page": 159
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "5493007MOZNA03BVNE96",
+      "notes": [
+        "Net operating cash flow as originally filed in FY2020."
+      ],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-05-18",
+        "retrieved_on": "2026-12-29",
+        "sha256": "b49007960c9d18c43a4d078daf2bf1fabbb5638d3869d8818c65b7bdf658e183",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05444653/filing-history/MzMwMDgxMzc3M2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMTMwNTkzN2FkaXF6a2N4",
+      "eligible_on": "2021-05-19",
+      "facts": {
+        "cash": {
+          "amount": "150.9",
+          "label": "Cash and cash equivalents",
+          "page": 124
+        },
+        "current_assets": {
+          "amount": "370.4",
+          "label": "Total current assets",
+          "page": 124
+        },
+        "current_liabilities": {
+          "amount": "266.3",
+          "label": "Total current liabilities",
+          "page": 124
+        },
+        "operating_cash_flow": {
+          "amount": "-47.0",
+          "label": "Net cash used by operating activities",
+          "page": 128
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800PKIJBZ2EDTKC88",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-05-19",
+        "retrieved_on": "2026-12-29",
+        "sha256": "dbdb182b8bf994551775646ccc63863cecc4312d0e5dc251a362502be9866a03",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/01393773/filing-history/MzMwMTMwNTkzN2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMTY2MDE4MWFkaXF6a2N4",
+      "eligible_on": "2021-05-25",
+      "facts": {
+        "cash": {
+          "amount": "207.9",
+          "label": "Cash and cash equivalents",
+          "page": 127
+        },
+        "current_assets": {
+          "amount": "897.3",
+          "label": "Total current assets",
+          "page": 127
+        },
+        "current_liabilities": {
+          "amount": "586.6",
+          "label": "Total current liabilities",
+          "page": 127
+        },
+        "operating_cash_flow": {
+          "amount": "329.0",
+          "label": "Net cash from operating activities",
+          "page": 128
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138002W9Q21PF751R30",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-05-25",
+        "retrieved_on": "2026-12-29",
+        "sha256": "f6e5c9c2aa7ca0a9803adbf30b16effd3b9342100fc81791fcb7abfa05d6818a",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00714275/filing-history/MzMwMTY2MDE4MWFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMjQ2NTgxN2FkaXF6a2N4",
+      "eligible_on": "2021-06-02",
+      "facts": {
+        "cash": {
+          "amount": "66.3",
+          "label": "Cash and cash equivalents",
+          "page": 130
+        },
+        "current_assets": {
+          "amount": "641.1",
+          "label": "Total current assets",
+          "page": 130
+        },
+        "current_liabilities": {
+          "amount": "512.0",
+          "label": "Total current liabilities",
+          "page": 130
+        },
+        "operating_cash_flow": {
+          "amount": "210.5",
+          "label": "Net cash inflow from operating activities",
+          "page": 132
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "549300QO4MBL43UHSN10",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-06-02",
+        "retrieved_on": "2026-12-29",
+        "sha256": "6eeb9f6b5c6b426697d68c7235405bfe9ac8fc709f5c55455c2846f620c07193",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/02442580/filing-history/MzMwMjQ2NTgxN2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMjYzNDQ1MGFkaXF6a2N4",
+      "eligible_on": "2021-06-07",
+      "facts": {
+        "cash": {
+          "amount": "44.1",
+          "label": "Cash and cash equivalents",
+          "page": 111
+        },
+        "current_assets": {
+          "amount": "158.9",
+          "label": "Total current assets",
+          "page": 111
+        },
+        "current_liabilities": {
+          "amount": "119.1",
+          "label": "Total current liabilities",
+          "page": 111
+        },
+        "operating_cash_flow": {
+          "amount": "53.3",
+          "label": "Net cash flows from operating activities",
+          "page": 113
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138005IF1N2RKJ6KO18",
+      "notes": [
+        "Filed under the former name Polypipe Group plc. Company number 06059130 identifies the same issuer."
+      ],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-06-07",
+        "retrieved_on": "2026-12-29",
+        "sha256": "0f480efb34c76ee4359ef4b0966990297f14510ff1c09a4108c8a3c17dbd4788",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history/MzMwMjYzNDQ1MGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMjE1MjE0N2FkaXF6a2N4",
+      "eligible_on": "2021-06-08",
+      "facts": {
+        "cash": {
+          "amount": "246.2",
+          "label": "Cash and cash equivalents",
+          "page": 164
+        },
+        "current_assets": {
+          "amount": "692.5",
+          "label": "Total current assets",
+          "page": 164
+        },
+        "current_liabilities": {
+          "amount": "228.0",
+          "label": "Total current liabilities",
+          "page": 164
+        },
+        "operating_cash_flow": {
+          "amount": "259.2",
+          "label": "Net cash from operating activities",
+          "page": 168
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "213800WFVZQMHOZP2W17",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-06-08",
+        "retrieved_on": "2026-12-29",
+        "sha256": "3a79f4ef27372357d1e682056c0b8a3081a0bcb17791ff92632598fc8cd5f2b7",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00596337/filing-history/MzMwMjE1MjE0N2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwMzE0ODI3MGFkaXF6a2N4",
+      "eligible_on": "2021-06-10",
+      "facts": {
+        "cash": {
+          "amount": "103.707",
+          "label": "Cash and cash equivalents",
+          "page": 105
+        },
+        "current_assets": {
+          "amount": "290.013",
+          "label": "Total current assets",
+          "page": 105
+        },
+        "current_liabilities": {
+          "amount": "157.158",
+          "label": "Total current liabilities",
+          "page": 105
+        },
+        "operating_cash_flow": {
+          "amount": "12.372",
+          "label": "Net cash flow from operating activities",
+          "page": 106
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800S21IFC367J5V62",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-06-10",
+        "retrieved_on": "2026-12-29",
+        "sha256": "2bb09ced12ad9a79110cd6b54c308ccaa1fa28412184dfb69e10cd9849cba99c",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05100353/filing-history/MzMwMzE0ODI3MGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwNTg4MDkyMWFkaXF6a2N4",
+      "eligible_on": "2021-07-02",
+      "facts": {
+        "cash": {
+          "amount": "505.6",
+          "label": "Cash and cash equivalents",
+          "page": 134
+        },
+        "current_assets": {
+          "amount": "2245.5",
+          "label": "Total current assets",
+          "page": 134
+        },
+        "current_liabilities": {
+          "amount": "1522.6",
+          "label": "Total current liabilities",
+          "page": 134
+        },
+        "operating_cash_flow": {
+          "amount": "485.9",
+          "label": "Net cash from operating activities",
+          "page": 136
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "2138001I27OUBAF22K83",
+      "notes": [
+        "The original figures include Wickes."
+      ],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-07-02",
+        "retrieved_on": "2026-12-29",
+        "sha256": "b62acab5e0d91aa07581af4bc3d5a030b4bccba7a8007a0a29b62c4fa97d24cc",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00824821/filing-history/MzMwNTg4MDkyMWFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMwNTg5MzE4NmFkaXF6a2N4",
+      "eligible_on": "2021-07-07",
+      "facts": {
+        "cash": {
+          "amount": "147.8",
+          "label": "Cash and cash equivalents",
+          "page": 103
+        },
+        "current_assets": {
+          "amount": "416.4",
+          "label": "Total current assets",
+          "page": 103
+        },
+        "current_liabilities": {
+          "amount": "279.7",
+          "label": "Total current liabilities",
+          "page": 103
+        },
+        "operating_cash_flow": {
+          "amount": "109.8",
+          "label": "Net cash from operating activities",
+          "page": 105
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "I4K14LL95N2PHDL7EG85",
+      "notes": [
+        "The filing restates earlier comparative cash and borrowings under the IAS 32 offsetting presentation rules."
+      ],
+      "parent_document_id": null,
+      "period_end": "2020-12-31",
+      "period_start": "2020-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2021-07-07",
+        "retrieved_on": "2026-12-29",
+        "sha256": "6410f52395f8cbd9c258a5bc69745aa33ae0785118f6a75793ffd79c43a428ab",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00286773/filing-history/MzMwNTg5MzE4NmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "92.8",
+          "metric": "operating_cash_flow",
+          "page": 152,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 cash flow statement labels its FY2020 column restated."
+        }
+      ],
+      "document_id": "MzMzNzU0NzEzM2FkaXF6a2N4",
+      "eligible_on": "2022-04-28",
+      "facts": {
+        "cash": {
+          "amount": "136.3",
+          "label": "Cash and cash equivalents",
+          "page": 150
+        },
+        "current_assets": {
+          "amount": "442.2",
+          "label": "Total current assets",
+          "page": 150
+        },
+        "current_liabilities": {
+          "amount": "215.2",
+          "label": "Total current liabilities",
+          "page": 150
+        },
+        "operating_cash_flow": {
+          "amount": "63.2",
+          "label": "Net cash inflow from operating activities",
+          "page": 152
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "5493007MOZNA03BVNE96",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-04-28",
+        "retrieved_on": "2026-12-29",
+        "sha256": "678b7201561c79b197caf3c53f7f746b0a9e9b0ec9655643956fb629e4e5f302",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05444653/filing-history/MzMzNzU0NzEzM2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMzNzY4MDM1NmFkaXF6a2N4",
+      "eligible_on": "2022-05-04",
+      "facts": {
+        "cash": {
+          "amount": "459.8",
+          "label": "Cash and cash equivalents",
+          "page": 121
+        },
+        "current_assets": {
+          "amount": "1891.1",
+          "label": "Total current assets",
+          "page": 121
+        },
+        "current_liabilities": {
+          "amount": "1025.2",
+          "label": "Total current liabilities",
+          "page": 121
+        },
+        "operating_cash_flow": {
+          "amount": "329.3",
+          "label": "Net cash from operating activities",
+          "page": 123
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "2138001I27OUBAF22K83",
+      "notes": [
+        "Net operating cash flow includes \u00a3127.3m from discontinued operations, including Wickes before its demerger."
+      ],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-05-04",
+        "retrieved_on": "2026-12-29",
+        "sha256": "d3b4bc8416afaf4eab1c52a67afec30b3376ea9f4ea25f72a4a0b5316e96c6ec",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00824821/filing-history/MzMzNzY4MDM1NmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "329.2",
+          "metric": "operating_cash_flow",
+          "page": 152,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 report presents a different prior-year comparative."
+        }
+      ],
+      "document_id": "MzMzODgyMDU2NGFkaXF6a2N4",
+      "eligible_on": "2022-05-11",
+      "facts": {
+        "cash": {
+          "amount": "94.6",
+          "label": "Cash and cash equivalents",
+          "page": 151
+        },
+        "current_assets": {
+          "amount": "870.9",
+          "label": "Total current assets",
+          "page": 151
+        },
+        "current_liabilities": {
+          "amount": "727.9",
+          "label": "Total current liabilities",
+          "page": 151
+        },
+        "operating_cash_flow": {
+          "amount": "269.2",
+          "label": "Net cash from operating activities",
+          "page": 152
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138002W9Q21PF751R30",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-05-11",
+        "retrieved_on": "2026-12-29",
+        "sha256": "33fbc3634276f7b8aed6345d74e351fd5396c3d666c7416dab6b1f53f1e27a9d",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00714275/filing-history/MzMzODgyMDU2NGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzMzOTI0ODE0OGFkaXF6a2N4",
+      "eligible_on": "2022-05-16",
+      "facts": {
+        "cash": {
+          "amount": "159.4",
+          "label": "Cash and cash equivalents",
+          "page": 127
+        },
+        "current_assets": {
+          "amount": "359.5",
+          "label": "Total current assets",
+          "page": 127
+        },
+        "current_liabilities": {
+          "amount": "281.4",
+          "label": "Total current liabilities",
+          "page": 127
+        },
+        "operating_cash_flow": {
+          "amount": "29.5",
+          "label": "Net cash from/(used by) operating activities",
+          "page": 131
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800PKIJBZ2EDTKC88",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-05-16",
+        "retrieved_on": "2026-12-29",
+        "sha256": "2082ab90c9c72da8c22ab191769c8595559aaa8690c9b321f979c7d3a96e87f2",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/01393773/filing-history/MzMzOTI0ODE0OGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM0MDI1ODcwMmFkaXF6a2N4",
+      "eligible_on": "2022-05-24",
+      "facts": {
+        "cash": {
+          "amount": "274.6",
+          "label": "Cash and cash equivalents",
+          "page": 178
+        },
+        "current_assets": {
+          "amount": "803.7",
+          "label": "Total current assets",
+          "page": 178
+        },
+        "current_liabilities": {
+          "amount": "381.7",
+          "label": "Total current liabilities",
+          "page": 178
+        },
+        "operating_cash_flow": {
+          "amount": "273.4",
+          "label": "Net cash from operating activities",
+          "page": 182
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "213800WFVZQMHOZP2W17",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-05-24",
+        "retrieved_on": "2026-12-29",
+        "sha256": "51dc2088aa986e0eb2e1a5b3bfb5c0149e27117bd1cf364df0e10de654d8d9d8",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00596337/filing-history/MzM0MDI1ODcwMmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "639.1",
+          "metric": "current_assets",
+          "page": 131,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 balance sheet identifies the 2020 balances as re-presented."
+        },
+        {
+          "amount": "520.2",
+          "metric": "current_liabilities",
+          "page": 131,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 balance sheet identifies the 2020 balances as re-presented."
+        }
+      ],
+      "document_id": "MzM0MDI2MTk4MGFkaXF6a2N4",
+      "eligible_on": "2022-05-24",
+      "facts": {
+        "cash": {
+          "amount": "82.7",
+          "label": "Cash and cash equivalents",
+          "page": 131
+        },
+        "current_assets": {
+          "amount": "759.1",
+          "label": "Total current assets",
+          "page": 131
+        },
+        "current_liabilities": {
+          "amount": "607.2",
+          "label": "Total current liabilities",
+          "page": 131
+        },
+        "operating_cash_flow": {
+          "amount": "155.7",
+          "label": "Net cash inflow from operating activities",
+          "page": 133
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "549300QO4MBL43UHSN10",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-05-24",
+        "retrieved_on": "2026-12-29",
+        "sha256": "e7a641b075b02073f5cb6393bcedbcea9eca73b0d4610426f44ae5ffdbc209ea",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/02442580/filing-history/MzM0MDI2MTk4MGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "1688.7",
+          "metric": "current_assets",
+          "page": 163,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 report presents a different prior-year comparative."
+        },
+        {
+          "amount": "644.1",
+          "metric": "current_liabilities",
+          "page": 163,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 report presents a different prior-year comparative."
+        },
+        {
+          "amount": "266.2",
+          "metric": "operating_cash_flow",
+          "page": 164,
+          "period_end": "2020-12-31",
+          "reason": "The FY2021 report presents a different prior-year comparative."
+        }
+      ],
+      "document_id": "MzM0MDc0MDk4NGFkaXF6a2N4",
+      "eligible_on": "2022-05-27",
+      "facts": {
+        "cash": {
+          "amount": "564.4",
+          "label": "Cash & short-term deposits",
+          "page": 163
+        },
+        "current_assets": {
+          "amount": "1626.3",
+          "label": "Total current assets",
+          "page": 163
+        },
+        "current_liabilities": {
+          "amount": "1062.4",
+          "label": "Total current liabilities",
+          "page": 163
+        },
+        "operating_cash_flow": {
+          "amount": "156.1",
+          "label": "Net cash generated from operating activities",
+          "page": 164
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "549300KDR56WHY9I3D10",
+      "notes": [
+        "The Oil & Gas division was sold in FY2021."
+      ],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-05-27",
+        "retrieved_on": "2026-12-29",
+        "sha256": "1da724d7f4f92554047eac9fed57693948ce56dc051a984d52d973ed27eb27ae",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/SC002934/filing-history/MzM0MDc0MDk4NGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM0MDk1MjEzM2FkaXF6a2N4",
+      "eligible_on": "2022-06-07",
+      "facts": {
+        "cash": {
+          "amount": "52.3",
+          "label": "Cash and cash equivalents",
+          "page": 132
+        },
+        "current_assets": {
+          "amount": "210.9",
+          "label": "Total current assets",
+          "page": 132
+        },
+        "current_liabilities": {
+          "amount": "140.6",
+          "label": "Total current liabilities",
+          "page": 132
+        },
+        "operating_cash_flow": {
+          "amount": "74.9",
+          "label": "Net cash flows from operating activities",
+          "page": 134
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138005IF1N2RKJ6KO18",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-06-07",
+        "retrieved_on": "2026-12-29",
+        "sha256": "534c66989d2ca0cb49b5719ae83daed700d81f3f08516ec08489dd205869c38d",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history/MzM0MDk1MjEzM2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM0MjMyNTcyNmFkaXF6a2N4",
+      "eligible_on": "2022-06-15",
+      "facts": {
+        "cash": {
+          "amount": "41.212",
+          "label": "Cash and cash equivalents",
+          "page": 129
+        },
+        "current_assets": {
+          "amount": "263.230",
+          "label": "Total current assets",
+          "page": 129
+        },
+        "current_liabilities": {
+          "amount": "150.634",
+          "label": "Total current liabilities",
+          "page": 129
+        },
+        "operating_cash_flow": {
+          "amount": "65.536",
+          "label": "Net cash flow from operating activities",
+          "page": 130
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800S21IFC367J5V62",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-06-15",
+        "retrieved_on": "2026-12-29",
+        "sha256": "cef54a0c3e8e3c9d3a805076dffd23db60fbcd5d9e6f1f68512d9e36651f51e1",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05100353/filing-history/MzM0MjMyNTcyNmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM0MjQ4NTQ0NGFkaXF6a2N4",
+      "eligible_on": "2022-06-15",
+      "facts": {
+        "cash": {
+          "amount": "127.3",
+          "label": "Cash and cash equivalents",
+          "page": 122
+        },
+        "current_assets": {
+          "amount": "430.6",
+          "label": "Total current assets",
+          "page": 122
+        },
+        "current_liabilities": {
+          "amount": "227.8",
+          "label": "Total current liabilities",
+          "page": 122
+        },
+        "operating_cash_flow": {
+          "amount": "105.4",
+          "label": "Net cash from operating activities",
+          "page": 124
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "I4K14LL95N2PHDL7EG85",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2021-12-31",
+      "period_start": "2021-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2022-06-15",
+        "retrieved_on": "2026-12-29",
+        "sha256": "8242c3b0703d87f208b9649c9039f3ecbf3c2cbdb45855e46f1009dae5cec2ed",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00286773/filing-history/MzM0MjQ4NTQ0NGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM3NTQwMTQ3NGFkaXF6a2N4",
+      "eligible_on": "2023-04-15",
+      "facts": {
+        "cash": {
+          "amount": "328.9",
+          "label": "Cash and cash equivalents",
+          "page": 186
+        },
+        "current_assets": {
+          "amount": "1053.5",
+          "label": "Total current assets",
+          "page": 186
+        },
+        "current_liabilities": {
+          "amount": "637.5",
+          "label": "Total current liabilities",
+          "page": 186
+        },
+        "operating_cash_flow": {
+          "amount": "241.1",
+          "label": "Net cash from operating activities",
+          "page": 190
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "213800WFVZQMHOZP2W17",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-04-15",
+        "retrieved_on": "2026-12-29",
+        "sha256": "0c00aea689d833af301d19c803f73ca23ab1373c4175180d93cd62cab5462b01",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00596337/filing-history/MzM3NTQwMTQ3NGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM3ODUyODkyMWFkaXF6a2N4",
+      "eligible_on": "2023-05-04",
+      "facts": {
+        "cash": {
+          "amount": "421.4",
+          "label": "Cash and cash equivalents",
+          "page": 142
+        },
+        "current_assets": {
+          "amount": "554.1",
+          "label": "Total current assets",
+          "page": 142
+        },
+        "current_liabilities": {
+          "amount": "356.7",
+          "label": "Total current liabilities",
+          "page": 142
+        },
+        "operating_cash_flow": {
+          "amount": "64.0",
+          "label": "Net cash inflow from operating activities",
+          "page": 144
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "5493007MOZNA03BVNE96",
+      "notes": [
+        "FY2022 includes operating cash flows from Packaging and Filters before disposal. The year-end balance sheet reflects those disposals."
+      ],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-05-04",
+        "retrieved_on": "2026-12-29",
+        "sha256": "5a9a9918056f49c9d38da830b77096c22226cdff0d36382007a39b3c07526d70",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05444653/filing-history/MzM3ODUyODkyMWFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "1626.7",
+          "metric": "current_assets",
+          "page": 151,
+          "period_end": "2021-12-31",
+          "reason": "The FY2022 report presents a different prior-year comparative."
+        },
+        {
+          "amount": "1062.9",
+          "metric": "current_liabilities",
+          "page": 151,
+          "period_end": "2021-12-31",
+          "reason": "The FY2022 report presents a different prior-year comparative."
+        }
+      ],
+      "document_id": "MzM3ODM5OTk4MmFkaXF6a2N4",
+      "eligible_on": "2023-05-09",
+      "facts": {
+        "cash": {
+          "amount": "691.2",
+          "label": "Cash & short-term deposits",
+          "page": 151
+        },
+        "current_assets": {
+          "amount": "1949.4",
+          "label": "Total current assets",
+          "page": 151
+        },
+        "current_liabilities": {
+          "amount": "1085.7",
+          "label": "Total current liabilities",
+          "page": 151
+        },
+        "operating_cash_flow": {
+          "amount": "320.8",
+          "label": "Net cash generated from operating activities",
+          "page": 152
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "549300KDR56WHY9I3D10",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-05-09",
+        "retrieved_on": "2026-12-29",
+        "sha256": "aacae82836a2470e36f75223037246a930fcba0277c97610ca6639d2913cb90f",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/SC002934/filing-history/MzM3ODM5OTk4MmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM4MDE4NjI2N2FkaXF6a2N4",
+      "eligible_on": "2023-05-24",
+      "facts": {
+        "cash": {
+          "amount": "123.8",
+          "label": "Cash and cash equivalents",
+          "page": 140
+        },
+        "current_assets": {
+          "amount": "320.8",
+          "label": "Total current assets",
+          "page": 140
+        },
+        "current_liabilities": {
+          "amount": "251.2",
+          "label": "Total current liabilities",
+          "page": 140
+        },
+        "operating_cash_flow": {
+          "amount": "14.1",
+          "label": "Net cash from operating activities",
+          "page": 144
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800PKIJBZ2EDTKC88",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-05-24",
+        "retrieved_on": "2026-12-29",
+        "sha256": "d54641debaf312b3edf5e1f1e343234d543259a6a29cb3aaa409a6a3a1d5b301",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/01393773/filing-history/MzM4MDE4NjI2N2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM4MDk4NDY3M2FkaXF6a2N4",
+      "eligible_on": "2023-05-26",
+      "facts": {
+        "cash": {
+          "amount": "133.0",
+          "label": "Cash and cash equivalents",
+          "page": 165
+        },
+        "current_assets": {
+          "amount": "1053.9",
+          "label": "Total current assets",
+          "page": 165
+        },
+        "current_liabilities": {
+          "amount": "818.5",
+          "label": "Total current liabilities",
+          "page": 165
+        },
+        "operating_cash_flow": {
+          "amount": "283.7",
+          "label": "Net cash from operating activities",
+          "page": 166
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138002W9Q21PF751R30",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-05-26",
+        "retrieved_on": "2026-12-29",
+        "sha256": "e40ad8130db9b457e95d583cdaae7c5a9e016593c4a524c73c4a21513d7e16bb",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00714275/filing-history/MzM4MDk4NDY3M2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "752.6",
+          "metric": "current_assets",
+          "page": 142,
+          "period_end": "2021-12-31",
+          "reason": "The FY2022 report presents a different prior-year comparative."
+        },
+        {
+          "amount": "609.5",
+          "metric": "current_liabilities",
+          "page": 142,
+          "period_end": "2021-12-31",
+          "reason": "The FY2022 report presents a different prior-year comparative."
+        },
+        {
+          "amount": "153.3",
+          "metric": "operating_cash_flow",
+          "page": 144,
+          "period_end": "2021-12-31",
+          "reason": "The FY2022 report presents a different prior-year comparative."
+        }
+      ],
+      "document_id": "MzM4MDgxMzI5NGFkaXF6a2N4",
+      "eligible_on": "2023-05-30",
+      "facts": {
+        "cash": {
+          "amount": "101.1",
+          "label": "Cash and cash equivalents",
+          "page": 142
+        },
+        "current_assets": {
+          "amount": "997.9",
+          "label": "Total current assets",
+          "page": 142
+        },
+        "current_liabilities": {
+          "amount": "725.0",
+          "label": "Total current liabilities",
+          "page": 142
+        },
+        "operating_cash_flow": {
+          "amount": "54.8",
+          "label": "Net cash inflow from operating activities",
+          "page": 144
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "549300QO4MBL43UHSN10",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-05-30",
+        "retrieved_on": "2026-12-29",
+        "sha256": "21f963510a1e7571bacfb196c982844abd43b6115a952ef7f0224eeb622ff242",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/02442580/filing-history/MzM4MDgxMzI5NGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM4MjUyNjkxOGFkaXF6a2N4",
+      "eligible_on": "2023-06-12",
+      "facts": {
+        "cash": {
+          "amount": "50.0",
+          "label": "Cash and cash equivalents",
+          "page": 141
+        },
+        "current_assets": {
+          "amount": "220.9",
+          "label": "Total current assets",
+          "page": 141
+        },
+        "current_liabilities": {
+          "amount": "132.6",
+          "label": "Total current liabilities",
+          "page": 141
+        },
+        "operating_cash_flow": {
+          "amount": "86.9",
+          "label": "Net cash flows from operating activities",
+          "page": 143
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138005IF1N2RKJ6KO18",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-06-12",
+        "retrieved_on": "2026-12-29",
+        "sha256": "25b9034d199fdfac0ea160ef8830c354387e3f77efc0f0adf28160adad3d0b3d",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history/MzM4MjUyNjkxOGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM4MzIyMjIwM2FkaXF6a2N4",
+      "eligible_on": "2023-06-27",
+      "facts": {
+        "cash": {
+          "amount": "56.264",
+          "label": "Cash and cash equivalents",
+          "page": 147
+        },
+        "current_assets": {
+          "amount": "321.971",
+          "label": "Total current assets",
+          "page": 147
+        },
+        "current_liabilities": {
+          "amount": "167.332",
+          "label": "Total current liabilities",
+          "page": 147
+        },
+        "operating_cash_flow": {
+          "amount": "85.343",
+          "label": "Net cash flow from operating activities",
+          "page": 148
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800S21IFC367J5V62",
+      "notes": [
+        "Marley was acquired in FY2022."
+      ],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-06-27",
+        "retrieved_on": "2026-12-29",
+        "sha256": "b3626db1d613c2b763c017c5c186c04dabfab7647055194b0dc9ae4f727f797c",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05100353/filing-history/MzM4MzIyMjIwM2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM4Mzg1OTMwMWFkaXF6a2N4",
+      "eligible_on": "2023-06-27",
+      "facts": {
+        "cash": {
+          "amount": "117.7",
+          "label": "Cash and cash equivalents",
+          "page": 136
+        },
+        "current_assets": {
+          "amount": "496.0",
+          "label": "Total current assets",
+          "page": 136
+        },
+        "current_liabilities": {
+          "amount": "283.4",
+          "label": "Total current liabilities",
+          "page": 136
+        },
+        "operating_cash_flow": {
+          "amount": "19.0",
+          "label": "Net cash from operating activities",
+          "page": 138
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "I4K14LL95N2PHDL7EG85",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-06-27",
+        "retrieved_on": "2026-12-29",
+        "sha256": "4c6e1d137ebdb2edb77526e0610fa60c59a4963149f1b41399eae4d478fe3359",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00286773/filing-history/MzM4Mzg1OTMwMWFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzM4NDQ0MTgzMmFkaXF6a2N4",
+      "eligible_on": "2023-06-30",
+      "facts": {
+        "cash": {
+          "amount": "235.7",
+          "label": "Cash and cash equivalents, excluding bank overdrafts",
+          "page": 132
+        },
+        "current_assets": {
+          "amount": "1690.1",
+          "label": "Total current assets",
+          "page": 132
+        },
+        "current_liabilities": {
+          "amount": "1145.9",
+          "label": "Total current liabilities",
+          "page": 132
+        },
+        "operating_cash_flow": {
+          "amount": "256.1",
+          "label": "Net cash from operating activities",
+          "page": 134
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "2138001I27OUBAF22K83",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2022-12-31",
+      "period_start": "2022-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2023-06-30",
+        "retrieved_on": "2026-12-29",
+        "sha256": "5ba62daad16de724451d531161ad8b282dec325b8b9192407cfbc37b494853d7",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00824821/filing-history/MzM4NDQ0MTgzMmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyMDgzMjIwOGFkaXF6a2N4",
+      "eligible_on": "2024-05-07",
+      "facts": {
+        "cash": {
+          "amount": "707.2",
+          "label": "Cash & short-term deposits",
+          "page": 148
+        },
+        "current_assets": {
+          "amount": "1878.8",
+          "label": "Total current assets",
+          "page": 148
+        },
+        "current_liabilities": {
+          "amount": "923.4",
+          "label": "Total current liabilities",
+          "page": 148
+        },
+        "operating_cash_flow": {
+          "amount": "394.3",
+          "label": "Net cash generated from operating activities",
+          "page": 149
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "549300KDR56WHY9I3D10",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-05-07",
+        "retrieved_on": "2026-12-29",
+        "sha256": "be3dc87beb2b3c7c767009a0728ba997a6c1ebaa0df5df3608c1b5f5ae5c6e3e",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/SC002934/filing-history/MzQyMDgzMjIwOGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyMTgyNjYxNmFkaXF6a2N4",
+      "eligible_on": "2024-05-15",
+      "facts": {
+        "cash": {
+          "amount": "59.7",
+          "label": "Cash and cash equivalents",
+          "page": 155
+        },
+        "current_assets": {
+          "amount": "187.3",
+          "label": "Total current assets",
+          "page": 155
+        },
+        "current_liabilities": {
+          "amount": "113.4",
+          "label": "Total current liabilities",
+          "page": 155
+        },
+        "operating_cash_flow": {
+          "amount": "29.5",
+          "label": "Net cash inflow from operating activities",
+          "page": 157
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "5493007MOZNA03BVNE96",
+      "notes": [
+        "The group reports after disposing of its Packaging and Filters businesses in FY2022."
+      ],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-05-15",
+        "retrieved_on": "2026-12-29",
+        "sha256": "4a4b5b0ab06a0790c7ed4cb0a101b9fb4dbeb8a3663283b9e782df8faa74031d",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05444653/filing-history/MzQyMTgyNjYxNmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "1054.2",
+          "metric": "current_assets",
+          "page": 188,
+          "period_end": "2022-12-31",
+          "reason": "The FY2023 balance sheet labels its FY2022 column restated and refers to Note 1."
+        },
+        {
+          "amount": "819.1",
+          "metric": "current_liabilities",
+          "page": 188,
+          "period_end": "2022-12-31",
+          "reason": "The FY2023 balance sheet labels its FY2022 column restated and refers to Note 1."
+        }
+      ],
+      "document_id": "MzQyMjAxNDk2MGFkaXF6a2N4",
+      "eligible_on": "2024-05-18",
+      "facts": {
+        "cash": {
+          "amount": "106.5",
+          "label": "Cash and cash equivalents",
+          "page": 188
+        },
+        "current_assets": {
+          "amount": "1086.0",
+          "label": "Total current assets",
+          "page": 188
+        },
+        "current_liabilities": {
+          "amount": "721.6",
+          "label": "Total current liabilities",
+          "page": 188
+        },
+        "operating_cash_flow": {
+          "amount": "363.2",
+          "label": "Net cash from operating activities",
+          "page": 189
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138002W9Q21PF751R30",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-05-18",
+        "retrieved_on": "2026-12-29",
+        "sha256": "8495f19ae5e1fa19582fa4e316e0a7918d803db97cdf1aeb2f76bfcd9453c7b9",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00714275/filing-history/MzQyMjAxNDk2MGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyMjgwMzgzNGFkaXF6a2N4",
+      "eligible_on": "2024-05-22",
+      "facts": {
+        "cash": {
+          "amount": "124.5",
+          "label": "Cash and cash equivalents",
+          "page": 148
+        },
+        "current_assets": {
+          "amount": "493.9",
+          "label": "Total current assets",
+          "page": 148
+        },
+        "current_liabilities": {
+          "amount": "239.5",
+          "label": "Total current liabilities",
+          "page": 148
+        },
+        "operating_cash_flow": {
+          "amount": "78.5",
+          "label": "Net cash from operating activities",
+          "page": 150
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "I4K14LL95N2PHDL7EG85",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-05-22",
+        "retrieved_on": "2026-12-29",
+        "sha256": "078f59fda82077648ce6b7a45efa59b16f3f886c4884d91be6f6f170803c2270",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00286773/filing-history/MzQyMjgwMzgzNGFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "725.7",
+          "metric": "current_liabilities",
+          "page": 163,
+          "period_end": "2022-12-31",
+          "reason": "The FY2023 report presents a different prior-year comparative."
+        }
+      ],
+      "document_id": "MzQyMjg2ODYxNmFkaXF6a2N4",
+      "eligible_on": "2024-05-28",
+      "facts": {
+        "cash": {
+          "amount": "151.4",
+          "label": "Cash and cash equivalents",
+          "page": 163
+        },
+        "current_assets": {
+          "amount": "974.4",
+          "label": "Total current assets",
+          "page": 163
+        },
+        "current_liabilities": {
+          "amount": "735.0",
+          "label": "Total current liabilities",
+          "page": 163
+        },
+        "operating_cash_flow": {
+          "amount": "197.0",
+          "label": "Net cash inflow from operating activities",
+          "page": 165
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "549300QO4MBL43UHSN10",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-05-28",
+        "retrieved_on": "2026-12-29",
+        "sha256": "254f03744ccec1e60c253cf4278879ba77da2bc8b3b0945c00327c275e79c318",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/02442580/filing-history/MzQyMjg2ODYxNmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "253.1",
+          "metric": "current_liabilities",
+          "page": 139,
+          "period_end": "2022-12-31",
+          "reason": "The FY2023 report presents a different prior-year comparative."
+        }
+      ],
+      "document_id": "MzQyMzM2NzQxM2FkaXF6a2N4",
+      "eligible_on": "2024-05-31",
+      "facts": {
+        "cash": {
+          "amount": "164.4",
+          "label": "Cash and cash equivalents",
+          "page": 139
+        },
+        "current_assets": {
+          "amount": "324.5",
+          "label": "Total current assets",
+          "page": 139
+        },
+        "current_liabilities": {
+          "amount": "233.0",
+          "label": "Total current liabilities",
+          "page": 139
+        },
+        "operating_cash_flow": {
+          "amount": "55.7",
+          "label": "Net cash generated from operating activities",
+          "page": 143
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800PKIJBZ2EDTKC88",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-05-31",
+        "retrieved_on": "2026-12-29",
+        "sha256": "795b2f73de2881c9be4f0d823083d7938227795ee0167b157db3304b4eec1298",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/01393773/filing-history/MzQyMzM2NzQxM2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyNDE5NDE5NmFkaXF6a2N4",
+      "eligible_on": "2024-06-07",
+      "facts": {
+        "cash": {
+          "amount": "17.0",
+          "label": "Cash and cash equivalents",
+          "page": 162
+        },
+        "current_assets": {
+          "amount": "182.7",
+          "label": "Total current assets",
+          "page": 162
+        },
+        "current_liabilities": {
+          "amount": "130.8",
+          "label": "Total current liabilities",
+          "page": 162
+        },
+        "operating_cash_flow": {
+          "amount": "97.6",
+          "label": "Net cash flows from operating activities",
+          "page": 164
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138005IF1N2RKJ6KO18",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-06-07",
+        "retrieved_on": "2026-12-29",
+        "sha256": "f0efd1dfa495bddd2654e1a3b5b279c19f1676558745064bf1111ea4b04f4d6d",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history/MzQyNDE5NDE5NmFkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyNTcwMDQ4M2FkaXF6a2N4",
+      "eligible_on": "2024-06-23",
+      "facts": {
+        "cash": {
+          "amount": "359.7",
+          "label": "Cash and cash equivalents",
+          "page": 199
+        },
+        "current_assets": {
+          "amount": "1024.8",
+          "label": "Total current assets",
+          "page": 199
+        },
+        "current_liabilities": {
+          "amount": "454.0",
+          "label": "Total current liabilities",
+          "page": 199
+        },
+        "operating_cash_flow": {
+          "amount": "298.6",
+          "label": "Net cash from operating activities",
+          "page": 203
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "213800WFVZQMHOZP2W17",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-06-23",
+        "retrieved_on": "2026-12-29",
+        "sha256": "89e58526d585c356528b486b10f7f8d47fc40d97cfd328b664e67283de60af69",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00596337/filing-history/MzQyNTcwMDQ4M2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyNjkwODU2N2FkaXF6a2N4",
+      "eligible_on": "2024-06-28",
+      "facts": {
+        "cash": {
+          "amount": "34.5",
+          "label": "Cash and cash equivalents",
+          "page": 119
+        },
+        "current_assets": {
+          "amount": "259.0",
+          "label": "Total current assets",
+          "page": 119
+        },
+        "current_liabilities": {
+          "amount": "138.5",
+          "label": "Total current liabilities",
+          "page": 119
+        },
+        "operating_cash_flow": {
+          "amount": "77.7",
+          "label": "Net cash flow from operating activities",
+          "page": 120
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800S21IFC367J5V62",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-06-28",
+        "retrieved_on": "2026-12-29",
+        "sha256": "8ce8f44ee357fe763d873104177be485ba3b3554a0711520a5ea6bfd8dad8549",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05100353/filing-history/MzQyNjkwODU2N2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQyODI2NzkxN2FkaXF6a2N4",
+      "eligible_on": "2024-07-12",
+      "facts": {
+        "cash": {
+          "amount": "131.5",
+          "label": "Cash and cash equivalents, excluding bank overdrafts",
+          "page": 149
+        },
+        "current_assets": {
+          "amount": "1563.2",
+          "label": "Total current assets",
+          "page": 149
+        },
+        "current_liabilities": {
+          "amount": "924.7",
+          "label": "Total current liabilities",
+          "page": 149
+        },
+        "operating_cash_flow": {
+          "amount": "217.6",
+          "label": "Net cash from operating activities",
+          "page": 151
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "2138001I27OUBAF22K83",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "statutory": {
+        "format": "pdf",
+        "received_on": "2024-07-12",
+        "retrieved_on": "2026-12-29",
+        "sha256": "fec147cb9f063287f1c2d4720ad11a36be554907377d492a8eb5f03b2d93660d",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00824821/filing-history/MzQyODI2NzkxN2FkaXF6a2N4/document"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2NDk0OTY2NmFkaXF6a2N4",
+      "eligible_on": "2025-05-08",
+      "facts": {
+        "cash": {
+          "amount": "556.4",
+          "label": "Cash & short-term deposits",
+          "page": 165
+        },
+        "current_assets": {
+          "amount": "1733.8",
+          "label": "Total current assets",
+          "page": 165
+        },
+        "current_liabilities": {
+          "amount": "746.8",
+          "label": "Total current liabilities",
+          "page": 165
+        },
+        "operating_cash_flow": {
+          "amount": "449.9",
+          "label": "Net cash generated from operating activities",
+          "page": 166
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "549300KDR56WHY9I3D10",
+      "notes": [
+        "The cash line includes short-term deposits. The cash-flow statement closes at 526.9."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-08",
+        "retrieved_on": "2026-12-28",
+        "sha256": "4911b8d766d67089ada7b3040dcb0e858c5fb27ee8d883ef9e5c7aeb6cd18f49",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/SC002934/filing-history/MzQ2NDk0OTY2NmFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2NjQzNjA5MGFkaXF6a2N4",
+      "eligible_on": "2025-05-15",
+      "facts": {
+        "cash": {
+          "amount": "120.8",
+          "label": "Cash and cash equivalents",
+          "page": 128
+        },
+        "current_assets": {
+          "amount": "479.8",
+          "label": "Total current assets",
+          "page": 128
+        },
+        "current_liabilities": {
+          "amount": "263.1",
+          "label": "Total current liabilities",
+          "page": 128
+        },
+        "operating_cash_flow": {
+          "amount": "113.3",
+          "label": "Net cash from operating activities",
+          "page": 130
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "I4K14LL95N2PHDL7EG85",
+      "notes": [
+        "Cash is before overdrafts. The cash-flow statement closes at 111.5 net of overdrafts."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-15",
+        "retrieved_on": "2026-12-28",
+        "sha256": "a9566b4405acbd54dba24fed85de06e150ec4e25012286cf8960abd832348164",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00286773/filing-history/MzQ2NjQzNjA5MGFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2NzM2MjE3NWFkaXF6a2N4",
+      "eligible_on": "2025-05-21",
+      "facts": {
+        "cash": {
+          "amount": "207.7",
+          "label": "Cash and cash equivalents",
+          "page": 163
+        },
+        "current_assets": {
+          "amount": "1063.5",
+          "label": "Current assets (unlabelled subtotal)",
+          "page": 163
+        },
+        "current_liabilities": {
+          "amount": "754.4",
+          "label": "Current liabilities (unlabelled subtotal)",
+          "page": 163
+        },
+        "operating_cash_flow": {
+          "amount": "265.9",
+          "label": "Net cash inflow from operating activities",
+          "page": 165
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "549300QO4MBL43UHSN10",
+      "notes": [
+        "Current assets include held-for-sale assets of 9.2."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-21",
+        "retrieved_on": "2026-12-28",
+        "sha256": "fa7d038216e600a143802d47aec769c0d8eb294f003e55d651458731d6f13a1c",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/02442580/filing-history/MzQ2NzM2MjE3NWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2NzM3NTU1MWFkaXF6a2N4",
+      "eligible_on": "2025-05-22",
+      "facts": {
+        "cash": {
+          "amount": "18.9",
+          "label": "Cash and cash equivalents",
+          "page": 124
+        },
+        "current_assets": {
+          "amount": "240.5",
+          "label": "Current assets (unlabelled subtotal)",
+          "page": 124
+        },
+        "current_liabilities": {
+          "amount": "148.6",
+          "label": "Current liabilities (unlabelled subtotal)",
+          "page": 124
+        },
+        "operating_cash_flow": {
+          "amount": "76.8",
+          "label": "Net cash flow from operating activities",
+          "page": 125
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800S21IFC367J5V62",
+      "notes": [
+        "Current assets include held-for-sale assets of 1.5."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-22",
+        "retrieved_on": "2026-12-28",
+        "sha256": "f325f3110b4d7e892c9afd044f1c83de3cf4f7b1319fcd6c5f755cf71d9ebae8",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05100353/filing-history/MzQ2NzM3NTU1MWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2NzY1MjUwN2FkaXF6a2N4",
+      "eligible_on": "2025-05-23",
+      "facts": {
+        "cash": {
+          "amount": "43.6",
+          "label": "Cash and cash equivalents",
+          "page": 168
+        },
+        "current_assets": {
+          "amount": "202.1",
+          "label": "Total current assets",
+          "page": 168
+        },
+        "current_liabilities": {
+          "amount": "135.6",
+          "label": "Total current liabilities",
+          "page": 168
+        },
+        "operating_cash_flow": {
+          "amount": "105.1",
+          "label": "Net cash flows from operating activities",
+          "page": 170
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138005IF1N2RKJ6KO18",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-23",
+        "retrieved_on": "2026-12-28",
+        "sha256": "dc1263578b1550269fde9887a288c1c3421e19c6f5ccf530e09a3b7f1ee30f8a",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history/MzQ2NzY1MjUwN2FkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "eligible_on": "2025-05-28",
+      "facts": {
+        "cash": {
+          "amount": "158.5",
+          "label": "Cash and cash equivalents",
+          "page": 141
+        },
+        "current_assets": {
+          "amount": "392.5",
+          "label": "Total current assets",
+          "page": 141
+        },
+        "current_liabilities": {
+          "amount": "296.9",
+          "label": "Total current liabilities",
+          "page": 141
+        },
+        "operating_cash_flow": {
+          "amount": "42.7",
+          "label": "Net cash generated from operating activities",
+          "page": 145
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800PKIJBZ2EDTKC88",
+      "notes": [
+        "Restricted cash of 38.4 is a separate line and is excluded. The cash-flow statement includes it."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-28",
+        "retrieved_on": "2026-12-28",
+        "sha256": "db7b48bdef3c0a21f0d9ef9e4c896409868081bc4feb7a12ba3fcbb94d09ba10",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/01393773/filing-history/MzQ2ODEwNDE3MmFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2ODI2OTMxN2FkaXF6a2N4",
+      "eligible_on": "2025-05-29",
+      "facts": {
+        "cash": {
+          "amount": "33.7",
+          "label": "Cash and cash equivalents",
+          "page": 127
+        },
+        "current_assets": {
+          "amount": "160.2",
+          "label": "Total current assets",
+          "page": 127
+        },
+        "current_liabilities": {
+          "amount": "72.5",
+          "label": "Total current liabilities",
+          "page": 127
+        },
+        "operating_cash_flow": {
+          "amount": "25.7",
+          "label": "Net cash inflow from operating activities",
+          "page": 129
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "5493007MOZNA03BVNE96",
+      "notes": [
+        "Held-for-sale assets of 5.1 are shown outside total current assets."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-29",
+        "retrieved_on": "2026-12-28",
+        "sha256": "f2f96364df36758d71638a079d1f8647fe2e8c993b5f2e80ffd88b438a411353",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05444653/filing-history/MzQ2ODI2OTMxN2FkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2ODQxMjY1MWFkaXF6a2N4",
+      "eligible_on": "2025-05-30",
+      "facts": {
+        "cash": {
+          "amount": "147.8",
+          "label": "Cash and cash equivalents",
+          "page": 143
+        },
+        "current_assets": {
+          "amount": "1149.4",
+          "label": "Total current assets",
+          "page": 143
+        },
+        "current_liabilities": {
+          "amount": "843.9",
+          "label": "Total current liabilities",
+          "page": 143
+        },
+        "operating_cash_flow": {
+          "amount": "371.6",
+          "label": "Net cash from operating activities",
+          "page": 144
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138002W9Q21PF751R30",
+      "notes": [
+        "Cash is before overdrafts of 91.0. The cash-flow statement closes at 56.8."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-05-30",
+        "retrieved_on": "2026-12-28",
+        "sha256": "15d3f60e188fbc7d7e96f1a695e01efe649defa7510ec8385dec2445ce7e1792",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00714275/filing-history/MzQ2ODQxMjY1MWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ2ODYyNjI0NWFkaXF6a2N4",
+      "eligible_on": "2025-06-03",
+      "facts": {
+        "cash": {
+          "amount": "244.4",
+          "label": "Cash and cash equivalents, excluding bank overdrafts",
+          "page": 135
+        },
+        "current_assets": {
+          "amount": "1653.5",
+          "label": "Total current assets",
+          "page": 135
+        },
+        "current_liabilities": {
+          "amount": "985.3",
+          "label": "Total current liabilities",
+          "page": 135
+        },
+        "operating_cash_flow": {
+          "amount": "222.5",
+          "label": "Net cash from operating activities",
+          "page": 137
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "2138001I27OUBAF22K83",
+      "notes": [
+        "Cash is before an overdraft of 13.2. The cash-flow statement closes at 231.2.",
+        "Operating cash flow deducts interest in this report. The 2025 report moves interest to financing."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2025-06-03",
+        "retrieved_on": "2026-12-28",
+        "sha256": "ce1c9cf3faa6b33bba3fe1d7666e9ffa1a51de6dbd68718d90790ad7fadb411f",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00824821/filing-history/MzQ2ODYyNjI0NWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzQ3MDc2NTQzNmFkaXF6a2N4",
+      "eligible_on": "2025-06-19",
+      "facts": {
+        "cash": {
+          "amount": "334.2",
+          "label": "Cash and cash equivalents"
+        },
+        "current_assets": {
+          "amount": "986.9",
+          "label": "Total current assets"
+        },
+        "current_liabilities": {
+          "amount": "533.1",
+          "label": "Total current liabilities"
+        },
+        "operating_cash_flow": {
+          "amount": "312.8",
+          "label": "Net cash from operating activities"
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "213800WFVZQMHOZP2W17",
+      "notes": [
+        "Cash is before overdrafts. The cash-flow statement closes at 233.9 net of overdrafts."
+      ],
+      "parent_document_id": null,
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "statutory": {
+        "format": "tagged",
+        "received_on": "2025-06-19",
+        "retrieved_on": "2026-12-28",
+        "sha256": "ea8a1a854ed8ec37f3cf6437f6163ccb81e08182fc554b3bda47bfbff2f0b494",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00596337/filing-history/MzQ3MDc2NTQzNmFkaXF6a2N4/document?format=zip&download=1"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMTU0ODQ3OWFkaXF6a2N4",
+      "eligible_on": "2026-05-14",
+      "facts": {
+        "cash": {
+          "amount": "36.2",
+          "label": "Cash and cash equivalents",
+          "page": 148
+        },
+        "current_assets": {
+          "amount": "158.9",
+          "label": "Total current assets",
+          "page": 148
+        },
+        "current_liabilities": {
+          "amount": "72.1",
+          "label": "Total current liabilities",
+          "page": 148
+        },
+        "operating_cash_flow": {
+          "amount": "25.4",
+          "label": "Net cash inflow from operating activities",
+          "page": 150
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "5493007MOZNA03BVNE96",
+      "notes": [],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-05-14",
+        "retrieved_on": "2026-12-28",
+        "sha256": "ea82bf4c1a3cbc6f51ffec85fcf1f7d30071b7295d4d07cbcfe0f73c704895a6",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05444653/filing-history/MzUyMTU0ODQ3OWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMTUyNTMzNmFkaXF6a2N4",
+      "eligible_on": "2026-05-14",
+      "facts": {
+        "cash": {
+          "amount": "369.0",
+          "label": "Cash and cash equivalents"
+        },
+        "current_assets": {
+          "amount": "1047.6",
+          "label": "Total current assets"
+        },
+        "current_liabilities": {
+          "amount": "565.6",
+          "label": "Total current liabilities"
+        },
+        "operating_cash_flow": {
+          "amount": "296.2",
+          "label": "Net cash from operating activities"
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "213800WFVZQMHOZP2W17",
+      "notes": [
+        "Cash is before overdrafts. The cash-flow statement closes at 239.7 net of overdrafts."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "tagged",
+        "received_on": "2026-05-14",
+        "retrieved_on": "2026-12-28",
+        "sha256": "f68ee2b9a713b4e3f8f704673b9574a1b9eea215749cdca129d56c5fc793c60c",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00596337/filing-history/MzUyMTUyNTMzNmFkaXF6a2N4/document?format=zip&download=1"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMjMxMTE5NmFkaXF6a2N4",
+      "eligible_on": "2026-05-19",
+      "facts": {
+        "cash": {
+          "amount": "112.4",
+          "label": "Cash and cash equivalents",
+          "page": 145
+        },
+        "current_assets": {
+          "amount": "1162.7",
+          "label": "Total current assets",
+          "page": 145
+        },
+        "current_liabilities": {
+          "amount": "777.5",
+          "label": "Total current liabilities",
+          "page": 145
+        },
+        "operating_cash_flow": {
+          "amount": "415.3",
+          "label": "Cash generated from operations after tax",
+          "page": 146
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138002W9Q21PF751R30",
+      "notes": [
+        "Cash is before overdrafts of 43.5. The cash-flow statement closes at 72.4.",
+        "Current totals include held-for-sale assets of 63.0 and liabilities of 44.1."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-05-19",
+        "retrieved_on": "2026-12-28",
+        "sha256": "06b523713f735f729ed459d8017b2c29eeaac99efd15b2c343d0d65123dd42cd",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00714275/filing-history/MzUyMjMxMTE5NmFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMjU0MzI3MmFkaXF6a2N4",
+      "eligible_on": "2026-05-22",
+      "facts": {
+        "cash": {
+          "amount": "509.0",
+          "label": "Cash & short-term deposits",
+          "page": 170
+        },
+        "current_assets": {
+          "amount": "1761.9",
+          "label": "Total current assets",
+          "page": 170
+        },
+        "current_liabilities": {
+          "amount": "860.5",
+          "label": "Total current liabilities",
+          "page": 170
+        },
+        "operating_cash_flow": {
+          "amount": "385.4",
+          "label": "Net cash generated from operating activities",
+          "page": 171
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "549300KDR56WHY9I3D10",
+      "notes": [
+        "The cash line includes short-term deposits. The cash-flow statement closes at 507.7."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-05-22",
+        "retrieved_on": "2026-12-28",
+        "sha256": "3855e5635eb79da7b8587a67dcfbb63105ac66ab0aa0ea97a209b4a1042dc241",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/SC002934/filing-history/MzUyMjU0MzI3MmFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMzcwMjA0N2FkaXF6a2N4",
+      "eligible_on": "2026-05-26",
+      "facts": {
+        "cash": {
+          "amount": "4.9",
+          "label": "Cash and cash equivalents"
+        },
+        "current_assets": {
+          "amount": "222.8",
+          "label": "Total current assets"
+        },
+        "current_liabilities": {
+          "amount": "125.1",
+          "label": "Total current liabilities"
+        },
+        "operating_cash_flow": {
+          "amount": "38.9",
+          "label": "Net cash flow from operating activities"
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800S21IFC367J5V62",
+      "notes": [
+        "Current assets include held-for-sale assets of 0.9."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "tagged",
+        "received_on": "2026-05-26",
+        "retrieved_on": "2026-12-28",
+        "sha256": "960d646ebaca3babb04b03bd5ee99ff9983cca4e116f985b1b901aba421020bd",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/05100353/filing-history/MzUyMzcwMjA0N2FkaXF6a2N4/document?format=zip&download=1"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMzIyMjI3MGFkaXF6a2N4",
+      "eligible_on": "2026-05-27",
+      "facts": {
+        "cash": {
+          "amount": "79.3",
+          "label": "Cash and cash equivalents",
+          "page": 121
+        },
+        "current_assets": {
+          "amount": "416.3",
+          "label": "Total current assets",
+          "page": 121
+        },
+        "current_liabilities": {
+          "amount": "337.7",
+          "label": "Total current liabilities",
+          "page": 121
+        },
+        "operating_cash_flow": {
+          "amount": "117.8",
+          "label": "Net cash from operating activities",
+          "page": 123
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "I4K14LL95N2PHDL7EG85",
+      "notes": [
+        "Cash is before overdrafts. The cash-flow statement closes at 74.2 net of overdrafts.",
+        "The report restates 2024 comparatives for a disposal. The four selected 2024 figures are unchanged."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-05-27",
+        "retrieved_on": "2026-12-28",
+        "sha256": "cd9ece0fa26ab2c4b68c117fc420a7e2d78e9621fbb6d15eee0abe4ee975a558",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00286773/filing-history/MzUyMzIyMjI3MGFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMzYxNDYyN2FkaXF6a2N4",
+      "eligible_on": "2026-05-31",
+      "facts": {
+        "cash": {
+          "amount": "189.3",
+          "label": "Cash and cash equivalents",
+          "page": 109
+        },
+        "current_assets": {
+          "amount": "411.1",
+          "label": "Total current assets",
+          "page": 109
+        },
+        "current_liabilities": {
+          "amount": "286.1",
+          "label": "Total current liabilities",
+          "page": 109
+        },
+        "operating_cash_flow": {
+          "amount": "51.3",
+          "label": "Net cash generated from operating activities",
+          "page": 113
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "213800PKIJBZ2EDTKC88",
+      "notes": [
+        "Restricted cash of 26.0 is a separate line and is excluded. The cash-flow statement includes it."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-05-31",
+        "retrieved_on": "2026-12-28",
+        "sha256": "3cb9e1619945b23c64f2b12a46b85a0ec83128ab3eb22b77a5e617ae037ce8d5",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/01393773/filing-history/MzUyMzYxNDYyN2FkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyMzYyMjA2OWFkaXF6a2N4",
+      "eligible_on": "2026-05-31",
+      "facts": {
+        "cash": {
+          "amount": "281.5",
+          "label": "Cash and cash equivalents",
+          "page": 176
+        },
+        "current_assets": {
+          "amount": "1113.4",
+          "label": "Current assets (unlabelled subtotal)",
+          "page": 176
+        },
+        "current_liabilities": {
+          "amount": "775.6",
+          "label": "Current liabilities (unlabelled subtotal)",
+          "page": 176
+        },
+        "operating_cash_flow": {
+          "amount": "258.4",
+          "label": "Net cash inflow from operating activities",
+          "page": 178
+        }
+      },
+      "interest_paid_in": "operating",
+      "kind": "original",
+      "lei": "549300QO4MBL43UHSN10",
+      "notes": [
+        "Current assets include held-for-sale assets of 0.2."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-05-31",
+        "retrieved_on": "2026-12-28",
+        "sha256": "5d7b4eac50447693ef1466652283c154729f35ffdadcde2f9e19ac8b852600a8",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/02442580/filing-history/MzUyMzYyMjA2OWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [
+        {
+          "amount": "277.4",
+          "metric": "operating_cash_flow",
+          "period_end": "2024-12-31",
+          "reason": "Interest paid of 54.9 moved from operating to financing cash flows."
+        }
+      ],
+      "document_id": "MzUyNjAzNDM0MWFkaXF6a2N4",
+      "eligible_on": "2026-06-09",
+      "facts": {
+        "cash": {
+          "amount": "426.9",
+          "label": "Cash and cash equivalents, excluding bank overdrafts",
+          "page": 120
+        },
+        "current_assets": {
+          "amount": "1724.9",
+          "label": "Total current assets",
+          "page": 120
+        },
+        "current_liabilities": {
+          "amount": "1001.6",
+          "label": "Total current liabilities",
+          "page": 120
+        },
+        "operating_cash_flow": {
+          "amount": "375.3",
+          "label": "Net cash from operating activities",
+          "page": 122
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138001I27OUBAF22K83",
+      "notes": [
+        "Operating cash flow excludes interest paid, unlike the original 2024 report."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-06-09",
+        "retrieved_on": "2026-12-28",
+        "sha256": "c79317ff75912e076d78981bbf227b85e0549cec367c4935132188b1d8582474",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/00824821/filing-history/MzUyNjAzNDM0MWFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    },
+    {
+      "availability_basis": "companies_house_receipt_day",
+      "comparatives": [],
+      "document_id": "MzUyNjAzNjE4OGFkaXF6a2N4",
+      "eligible_on": "2026-06-09",
+      "facts": {
+        "cash": {
+          "amount": "44.8",
+          "label": "Cash and cash equivalents",
+          "page": 183
+        },
+        "current_assets": {
+          "amount": "208.1",
+          "label": "Total current assets",
+          "page": 183
+        },
+        "current_liabilities": {
+          "amount": "134.9",
+          "label": "Total current liabilities",
+          "page": 183
+        },
+        "operating_cash_flow": {
+          "amount": "103.1",
+          "label": "Net cash flows from operating activities",
+          "page": 185
+        }
+      },
+      "interest_paid_in": "financing",
+      "kind": "original",
+      "lei": "2138005IF1N2RKJ6KO18",
+      "notes": [
+        "Current assets include held-for-sale assets of 1.1."
+      ],
+      "parent_document_id": null,
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "statutory": {
+        "format": "scan",
+        "received_on": "2026-06-09",
+        "retrieved_on": "2026-12-28",
+        "sha256": "663fadf48fb94bb36a505f27095340be955f1e493702dd88a21c7496b19123d4",
+        "url": "https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history/MzUyNjAzNjE4OGFkaXF6a2N4/document?format=pdf&download=0"
+      }
+    }
+  ],
+  "reviewed_through": "2026-12-28"
+}
