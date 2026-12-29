@@ -69,7 +69,7 @@ All three versions are pinned in code, so `FILING_UK_HISTORY_CANDIDATE` and `FIL
 | API tests | 101 run, 29 skipped, none failed |
 | Pipeline tests | 140 run, 17 skipped, none failed. The UK evidence tests ran against the private evidence. |
 | Browser tests | 19 passed, 1 skipped. Ten company charts, hover text, the Costain dates, phone layout and the existing UK Overview tests. |
-| Release script | All four stages simulated, including a wrong value that must stop the release. Only `preview` has run on Google Cloud. |
+| Release script | All four stages were simulated, including rejection of an incorrect value. `preview`, `prepare`, and `live` passed on Google Cloud. The rollback check ran in simulation. [Production release record](../Roadmap.md#156a-correct-the-uk-history) |
 
 U.S. and Japan data in the browser tests came from the live public API through a slow, caching relay.
 
