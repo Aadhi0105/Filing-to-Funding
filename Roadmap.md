@@ -17,8 +17,9 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
-6. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
+5. **15.6 is a draft proposal.** It gives all three markets one Company Explorer and one filing history, and has not been approved or started. If approved, run **15.6A → 15.6B → 15.6C** before 16.1.
+6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
+7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
 ## 2. Baseline and feasibility review
 
@@ -353,6 +354,73 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 **Gate.** The historical candidate covers all ten issuers and six annual periods with checked values, eligibility dates and permitted evidence links. The chart and table agree for the same selected snapshot and London cutoff. Phase 16 can use the added years for annual comparisons only after the history passes this gate and the metric passes Phase 16.1’s comparability rules.
 
+### 15.6 · One Company Explorer and filing history for all markets
+
+**Status: Draft proposal, 29 December 2026.** Awaiting owner review. Nothing here is approved, built or deployed. Each part needs its own go-ahead.
+
+**Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. Japan has its own menu entry although its companies are already in the Overview.
+
+**Deliverable.** All 24 companies open in one Company Explorer with one layout, and their filings appear in one filing history. The Japan Pilot menu entry is then retired. The layout is shared. The content differs where a market does not report it here.
+
+| | U.S. | Japan | UK |
+| --- | --- | --- | --- |
+| Companies | 10 | 4 | 10 |
+| Periods | Quarter, fiscal year, trailing 12 months | 2 fiscal years | 6 fiscal years |
+| Accounting and currency | U.S. GAAP, USD | IFRS, JPY | IFRS, GBP |
+| Cash, current assets, current liabilities, operating cash flow, working capital, current ratio | Yes | Yes | Yes |
+| Free cash flow, margins, borrowing metrics, debt notes | Where qualified | No | No |
+
+**Out of scope.** Cross-market comparison or ranking, currency conversion, new companies, new metrics, and one combined database. Peer Comparison waits for 16.1 and Funding Scenarios for 16.2 and 16.3. Until then, Peer Comparison, Funding Scenarios, Research Tools and Research Briefs state that they cover U.S. companies only.
+
+#### 15.6A. Correct the UK history
+
+A check of the live site on 29 December 2026 found these points. Settle them before the new page inherits them.
+
+- **Chart gaps.** The line breaks whenever a company's review notes change between years, even when the note concerns another figure. This affects 30 of 50 year-to-year joins. Break it only for a reviewed reason that applies to the charted metric, such as a disposal or a change in interest treatment. Record that reason as its own field instead of comparing note text.
+- **Hover text.** The chart shows internal scope text such as `financing|The cash line includes…`. Replace it with plain wording.
+- **Costain FY2023.** The site shows the filed current assets of £324.5m, current liabilities of £233.0m and operating cash flow of £55.7m. The FY2024 report shows £398.1m, £306.6m and £69.8m for the same year. Confirm the FY2023 figures against the original filing. Then add the later figures as dated comparatives, visible only from the FY2024 report's receipt day, 28 May 2025.
+- **Versions.** Do not edit `uk-v0001` or `uk-v0002`. Publish corrected data as a successor, expected to be `uk-v0003`, and keep both earlier versions selectable. The current history check requires the archived FY2024 and FY2025 reports to match `uk-v0001` exactly, so decide how a successor may add a comparative to one of them.
+- **Rebuild and tests.** Commit the reviewed inputs for the 40 FY2020–FY2023 reports, which are not in Git. Keep the source files and API key outside Git. Add browser tests for the UK charts.
+- **Undo instructions.** `docs/uk_market_preview.md` and `infrastructure/release_uk.py` still name `g151-live`, which would remove UK data. Correct both to the target recorded in 15.5.
+
+**Gate.** The original 60 reports keep their values and dates. Every break in a chart line has a stated reason. Costain's later figures are absent on 27 May 2025 and present on 28 May. All earlier versions still replay.
+
+#### 15.6B. Open every company in Company Explorer
+
+- **Selection.** Choose the market, then the company. Pin the market, company, version and cutoff in the address. Treat an address without a market as a U.S. link, so existing bookmarks and exports keep working. Restore each market's own selection when switching.
+- **Overview cards.** Every card opens its company in Explorer with its chart showing. Keep the evidence link.
+- **Layout.** Use one page order for every market: company and dataset, metric chart, table of values, filing evidence, then notes and later restatements. Reuse the shared metric chart. Show native currency, actual fiscal dates, accounting basis and the market's own cutoff label.
+- **Defaults and gaps.** The U.S. keeps free cash flow. Japan and the UK open on operating cash flow. Hide quarterly, trailing, borrowing and debt-note controls where a market has none, and state the reason once. Keep a missing value distinct from an unsupported metric.
+- **Data access.** Keep the three datasets, their versions and their cutoff rules separate behind small market adapters. Explorer reads through the public proxy, which does not allow the Japan or UK history routes today. Choose between allowing those two bounded reads and loading them on the server, and check request limits either way.
+- **Errors.** An unknown market or company, an invalid date, an unavailable version and a temporary failure each show their own message. Never fall back to another market's figures.
+
+**Gate.** All 24 companies open from the Overview with the correct chart, values and evidence, on desktop, on mobile and by keyboard. Chart and table agree. Existing U.S. addresses, exports and archived versions return the same results as before.
+
+#### 15.6C. Share the filing history and retire Japan Pilot
+
+- **Filing history.** Extend Data Quality & Filing History to list each market's reports with type, fiscal period, availability date and its basis, evidence link, and any amendment, withdrawal or later comparative. Name the date rule: SEC filing date, EDINET public record day or Companies House receipt day. Show each market's reviewed-through date. Do not suggest that Japan or the UK is checked daily.
+- **Japan Pilot.** Remove the menu entry only after Explorer and filing history cover its content. Move its government bond yields and comparison rules to a suitable page first. Redirect `/international/japan` and `/international/uk` to the matching Explorer view and keep the version, period, cutoff and company from old links.
+- **Labels.** Add the U.S.-only statement to the four pages named above.
+
+**Gate.** Every Japan and UK report in the active datasets appears once with the correct date and link. Old Japan and UK addresses reach the same pinned figures. Nothing shown only on the Japan page is lost.
+
+#### Release and rollback
+
+- Put 15.6B and 15.6C behind a website setting that is off by default. Release any API change first, with no public traffic until the U.S., Japan and UK answers match the current version.
+- Rehearse turning the setting off in a protected preview. Record the API revision and the active version for each market before release.
+- Measure added requests and page speed. No new database, scheduled job or paid service is expected.
+- The owner reviews a protected preview and approves publication separately.
+
+#### Decisions for the owner
+
+| Decision | Recommendation |
+| --- | --- |
+| Correct the UK data before or after the new Explorer | Before, in 15.6A |
+| Where Japan's bond yields and comparison rules go | A Japan market context panel in Explorer, until 16.2 defines benchmark pages |
+| What the separate Japan and UK evidence pages become | Redirects to Explorer after 15.6C passes |
+| Whether Research Tools and Briefs add Japan and UK lookups | Decide after 16.1, starting with metric and filing lookups |
+| Who reviews new or replaced UK and Japan reports, and how often | Name an owner and a review date before 15.6C, because filing history makes the gap visible |
+
 ## 7. Phase 16 · Cross-market comparison and funding analysis
 
 **Status: Planned.** Phase 15 establishes independent, versioned market datasets. Phase 16 uses those datasets to compare eligible metrics across markets and model funding in the relevant debt currency. Validate each market’s coverage before advertising it in comparison or funding. UK production comparisons depend on Phase 15.4 signoff. GBP benchmark-linked illustrations also depend on a qualified series, permission to use it, and replayable availability. The first release is scoped to reviewed metrics and a single debt currency per scenario. Public workspace signup, index rankings, blended debt portfolios and forecasts are outside the current proposal.
@@ -443,6 +511,7 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | Before 15.3 | Owner approval of UK candidate scope and source workflow, ten-issuer minimum, two annual periods, and known gaps with owners and evidence |
 | Before 15.4 public rollout | Protected-preview report, at least ten qualified issuers, twenty reconciled original reports and replay dates, exact version and source catalog, restore and rollback results, operator ownership, budget, explicit approval |
 | Before 15.5 public rollout | Sixty reconciled original UK reports, all ten company charts, London cutoff evidence, preserved archives, recovery drill, measured cost and explicit approval |
+| Before 15.6 (draft) | Owner approval of the scope and the five decisions in 15.6, `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
 | Before 16.1–16.2 | Market dataset eligibility, comparator matrix boundaries, selection cutoffs, FX and benchmark sources, terms and availability |
 | Before 16.3 | Approved currency and tenor coverage, principal provenance, manual versus filing-backed path, formula and export compatibility |
 | Before any Phase 16 public release | Pinned UI and export parity, archive regressions, access and cost review, feature-disable or rollback rehearsal, explicit approval |
