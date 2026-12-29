@@ -32,8 +32,8 @@ function reviewNotice(refresh: components["schemas"]["RefreshStatus"]) {
   return waiting.length ? waiting.join(" ") : "New source data is awaiting review.";
 }
 
-export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst, overviewQuery }: {
-  hostedAnalyst?: boolean; overviewQuery?: string;
+export function Workspace({ children, route, version, query, catalog, snapshotLabel, hostedAnalyst, overviewQuery, explorerQuery }: {
+  hostedAnalyst?: boolean; overviewQuery?: string; explorerQuery?: string;
   children: ReactNode; route: string; version?: string; query?: string; snapshotLabel?: string; catalog?: components["schemas"]["DatasetList"] | null;
 }) {
   const privateView = route === "/workspace";
@@ -68,7 +68,7 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
         <LayoutDashboard size={18} aria-hidden="true" />Public demo
       </Link> : [...links, ...(publicResearchEnabled ? researchLinks : []), ...(japanPilotEnabled ? [japanLink] : []), ...(filingAssistantEnabled ? [assistantLink] : [])].map(([href, name, Icon]) => <Link key={href}
         className={`nav-link${route === href ? " nav-current" : ""}`}
-        href={href === japanLink[0] ? href : `${href}${(href === "/overview" ? overviewQuery ?? query : query) ?? ""}`} aria-current={route === href ? "page" : undefined}>
+        href={href === japanLink[0] ? href : `${href}${(href === "/overview" ? overviewQuery ?? query : href === "/" ? explorerQuery ?? query : query) ?? ""}`} aria-current={route === href ? "page" : undefined}>
         <Icon size={18} aria-hidden="true" />{name}
       </Link>)}
       {(analystWorkspaceEnabled || hostedAnalyst) && <Link href="/workspace" prefetch={false}

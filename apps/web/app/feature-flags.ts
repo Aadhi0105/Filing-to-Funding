@@ -13,3 +13,6 @@ export const sharedMarketOverviewEnabled = japanDatasetsEnabled && process.env.F
 
 /** Server only. Enable it after the API serves the UK catalog. */
 export const ukMarketEnabled = sharedMarketOverviewEnabled && process.env.FILING_UK_MARKET === "1";
+
+/** Server only. Opens Japan and UK companies in Company Explorer. Off by default. */
+export const sharedExplorerEnabled = sharedMarketOverviewEnabled && process.env.FILING_SHARED_EXPLORER === "1";

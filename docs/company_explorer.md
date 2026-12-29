@@ -84,6 +84,22 @@ Add `history_metric` to a company `analysis` or `export.csv` request to get that
 
 An API deployed before this change ignores the parameter and returns no `history`. The Explorer then keeps the free cash flow chart and hides the metric switch.
 
+## Japan and UK companies
+
+Set `FILING_SHARED_EXPLORER=1` on the website to open Japan and UK companies in Company Explorer. It also needs `FILING_SHARED_MARKET_OVERVIEW=1`, and `FILING_UK_MARKET=1` for the UK. It is off by default. With it off, Explorer covers U.S. companies only and Overview cards keep their previous links.
+
+- **Address.** `/?market=uk&company=TPK&dataset_version=uk-v0003&period_end=2025-12-31&filed_by=2026-12-28&metric=cash`. Use `market=jp` for Japan. An address without `market` is a U.S. link and keeps its original parameters.
+- **Data.** `apps/web/app/explorer` holds one adapter per market. The website's server loads the figures and sends the browser only the selected company. The public proxy still refuses the Japan and UK history routes.
+- **Chart.** Japan and the UK open on operating cash flow. The line breaks where years are not comparable, and the page says why.
+- **Errors.** An unknown market or company, an invalid date, an unavailable version and a temporary failure each show their own message. No other figures appear in their place.
+- **Turn it off.** Remove the setting and redeploy the website. No data changes.
+
+Run its browser tests against a build with the setting on:
+
+```sh
+FILING_TEST_SHARED_EXPLORER=1 npm --prefix apps/web run test:e2e -- company-explorer
+```
+
 ## Verify
 
 With the two services running, run the API and browser checks from the repository root.

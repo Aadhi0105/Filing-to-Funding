@@ -1,6 +1,6 @@
 # UK history corrections (`uk-v0003`)
 
-Status: built, checked locally and running on the private service on 29 December 2026. The owner reviewed the preview. Not published. The live site still serves `uk-v0002`.
+Status: live since 29 December 2026. The owner reviewed the private preview and approved publication. The live site serves `uk-v0003`.
 
 ## What changes
 
