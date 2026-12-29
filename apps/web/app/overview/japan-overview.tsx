@@ -2,9 +2,9 @@ import { Workspace } from "../workspace";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { japanReportFilters, JapanReplayControls, resolveJapanReplay, type JapanSelection } from "../international/japan/japan-replay";
-import { ukMarketEnabled } from "../feature-flags";
+import { sharedExplorerEnabled, ukMarketEnabled } from "../feature-flags";
 import { MarketSwitch } from "./market-switch";
-import { overviewLink } from "./markets";
+import { companyLink, explorerLink, overviewLink } from "./markets";
 
 const yenMillions = new Intl.NumberFormat("en-US");
 
@@ -14,7 +14,8 @@ export async function JapanOverview({ selection }: { selection: JapanSelection }
 
   const filters = report ? japanReportFilters(report) : undefined;
   const overviewQuery = overviewLink("jp", filters).slice("/overview".length);
-  return <Workspace route="/overview" overviewQuery={overviewQuery} snapshotLabel={report ? "Japan dataset · " + report.dataset_version : "Japan datasets"}>
+  return <Workspace route="/overview" overviewQuery={overviewQuery}
+    explorerQuery={sharedExplorerEnabled ? explorerLink("jp", filters).slice(1) : undefined} snapshotLabel={report ? "Japan dataset · " + report.dataset_version : "Japan datasets"}>
     <header className="page-heading"><div>
       <h1>Overview</h1>
       <p>Review liquidity from consolidated annual securities reports in Japan.</p>
@@ -37,7 +38,7 @@ export async function JapanOverview({ selection }: { selection: JapanSelection }
               { label: "Working capital", value: issuer.working_capital === null ? "—" : yenMillions.format(issuer.working_capital) },
               { label: "Current ratio", value: issuer.current_ratio === null ? "—" : issuer.current_ratio + "×" },
             ] : []}
-            link={{ href: "/international/japan?" + filters + "#" + issuerEvidenceId(issuer.ticker),
+            link={sharedExplorerEnabled ? companyLink("jp", issuer.ticker, filters) : { href: "/international/japan?" + filters + "#" + issuerEvidenceId(issuer.ticker),
               label: annual ? "View filing evidence for " + issuer.ticker : "View comparison for " + issuer.ticker }}
           />;
         })}

@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. 15.6B and 15.6C, which give all three markets one Company Explorer and one filing history, are a draft proposal and have not started. If approved, run them in that order before 16.1.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is pending.** It is built and checked locally behind a setting that is off, and awaits a protected preview and separate publication approval. 15.6C is a draft proposal and has not started.
 6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -356,7 +356,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
-**Status: 15.6A complete and live, 29 December 2026.** The owner authorised 15.6A only. 15.6B and 15.6C remain a draft proposal. Each part needs its own go-ahead.
+**Status: 15.6A complete and live, 29 December 2026. 15.6B pending: built and checked locally, not previewed or published.** The owner authorised 15.6A and 15.6B. 15.6C remains a draft proposal and needs its own go-ahead.
 
 **Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
@@ -400,6 +400,16 @@ A check of the live site on 29 December 2026 found these points. Settle them bef
 **Gate.** The original 60 reports keep their values and dates. Every break in a chart line has a stated reason. Costain's later figures are absent on 27 May 2025 and present on 28 May. All earlier versions still replay.
 
 #### 15.6B. Open every company in Company Explorer
+
+**Status: Pending, 29 December 2026.** Built and checked locally. Protected preview, switch-off rehearsal on the host, owner review and publication are outstanding.
+
+- **Change.** Website only. Japan and UK figures load on the website's server, so the public proxy is not widened. No API, database or schedule changes. The setting is `FILING_SHARED_EXPLORER`, off by default.
+- **Local checks.** All 24 cards open one company with its chart, values and evidence, and no other company's name outside the picker. UK chart values and break reasons match the reviewed dataset for all ten companies. Japan values match the API for both years. Address pinning, market switching, keyboard, phone width, archived versions and each error message pass.
+- **Existing behaviour.** The Explorer, chart, export, UK, Japan and Overview browser tests pass with the setting off. The U.S. Explorer, chart and export tests also pass with it on.
+- **Known test gap.** Three older tests in `coverage.spec.ts` and `peer-expansion.spec.ts` fail locally. They fail the same way on `main`, because they expect an older U.S. sample dataset.
+- **Limitation.** Later restatements are tracked for the UK only. The Japan page says so.
+
+See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 - **Selection.** Choose the market, then the company. Pin the market, company, version and cutoff in the address. Treat an address without a market as a U.S. link, so existing bookmarks and exports keep working. Restore each market's own selection when switching.
 - **Overview cards.** Every card opens that one company in Explorer with its chart showing. The page shows only that company's figures, notes and filing evidence. It does not list the market's other companies outside the company picker. This applies to all three markets.
@@ -526,7 +536,7 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | Before 15.3 | Owner approval of UK candidate scope and source workflow, ten-issuer minimum, two annual periods, and known gaps with owners and evidence |
 | Before 15.4 public rollout | Protected-preview report, at least ten qualified issuers, twenty reconciled original reports and replay dates, exact version and source catalog, restore and rollback results, operator ownership, budget, explicit approval |
 | Before 15.5 public rollout | Sixty reconciled original UK reports, all ten company charts, London cutoff evidence, preserved archives, recovery drill, measured cost and explicit approval |
-| Before 15.6 (draft) | Owner approval of the scope and the five decisions in 15.6, `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
+| Before 15.6B publication and 15.6C | Owner approval of the scope and the five decisions in 15.6, `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
 | Before 16.1–16.2 | Market dataset eligibility, comparator matrix boundaries, selection cutoffs, FX and benchmark sources, terms and availability |
 | Before 16.3 | Approved currency and tenor coverage, principal provenance, manual versus filing-backed path, formula and export compatibility |
 | Before any Phase 16 public release | Pinned UI and export parity, archive regressions, access and cost review, feature-disable or rollback rehearsal, explicit approval |

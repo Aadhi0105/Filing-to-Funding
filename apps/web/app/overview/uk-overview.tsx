@@ -1,16 +1,18 @@
+import { sharedExplorerEnabled } from "../feature-flags";
 import { displayDate, issuerEvidenceId } from "../international/japan/japan-liquidity";
 import { interestLabel, poundMillions, resolveUkReplay, ukReportFilters, UkReplayControls, type UkSelection } from "../international/uk/uk-replay";
 import { OverviewCompanyCard } from "../overview-company-card";
 import { Workspace } from "../workspace";
 import { MarketSwitch } from "./market-switch";
-import { overviewLink } from "./markets";
+import { companyLink, explorerLink, overviewLink } from "./markets";
 
 export async function UkOverview({ selection }: { selection: UkSelection }) {
   const replay = await resolveUkReplay(selection);
   const { report, alert } = replay;
   const filters = report ? ukReportFilters(report) : undefined;
   const overviewQuery = overviewLink("uk", filters).slice("/overview".length);
-  return <Workspace route="/overview" overviewQuery={overviewQuery} snapshotLabel={report ? "UK dataset · " + report.dataset_version : "UK datasets"}>
+  return <Workspace route="/overview" overviewQuery={overviewQuery}
+    explorerQuery={sharedExplorerEnabled ? explorerLink("uk", filters).slice(1) : undefined} snapshotLabel={report ? "UK dataset · " + report.dataset_version : "UK datasets"}>
     <header className="page-heading"><div>
       <h1>Overview</h1>
       <p>Review liquidity from consolidated annual reports filed at Companies House.</p>
@@ -40,7 +42,7 @@ export async function UkOverview({ selection }: { selection: UkSelection }) {
               { label: "Working capital", value: poundMillions(issuer.working_capital) },
               { label: "Current ratio", value: issuer.current_ratio === null ? "—" : issuer.current_ratio + "×" },
             ] : []}
-            link={{ href: "/international/uk?" + filters + "#" + issuerEvidenceId(issuer.ticker),
+            link={sharedExplorerEnabled ? companyLink("uk", issuer.ticker, filters) : { href: "/international/uk?" + filters + "#" + issuerEvidenceId(issuer.ticker),
               label: (original ? "View filing evidence for " : "View comparison for ") + issuer.ticker }}
           />;
         })}

@@ -316,3 +316,18 @@ form.research-tool-form { margin-top: 14px; }
 .brief-evidence li { margin: 4px 0; }
 .brief-results pre { max-height: 20rem; overflow: auto; padding: 8px; background: var(--bg); }
 @media (max-width: 1000px) { .brief-grid { grid-template-columns: 1fr; } }
+
+.explorer-coverage { margin-top: 10px; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.explorer-notes { margin: 0; padding: 12px 19px; border-top: 1px solid #e8eef4; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.explorer-notes ul, ul.explorer-notes { list-style: disc; }
+.explorer-notes ul { padding-left: 18px; }
+ul.explorer-notes { padding-left: 37px; }
+.explorer-filing { display: block !important; padding-top: 3px; }
+.market-controls .controls-row { gap: 14px 16px; }
+.market-company { width: 225px; }
+@media (max-width: 760px) {
+  .market-controls .controls-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .market-controls .field { min-width: 0; }
+  .market-controls .field select { padding-inline: 9px 27px; }
+  .market-company { width: auto; grid-column: 1 / -1; }
+}
