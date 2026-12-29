@@ -4,6 +4,8 @@ type Model = components["schemas"];
 export type HistoryMetric = Model["MetricHistory"]["metric"];
 export type ChartPoint = Omit<Model["Point"], "period_end"> & {
   period_end: string | null; fact_ids?: number[]; debt_basis?: string | null; label?: string;
+  /** Plain wording shown instead of the scope key. */
+  basis_label?: string;
 };
 
 export const metricGroups: [string, HistoryMetric[]][] = [
@@ -112,6 +114,7 @@ export function isBalance(metric: string) {
 }
 
 export function pointBasis(point: ChartPoint) {
+  if (point.basis_label) return point.basis_label;
   const scope = scopeLabels[point.scope_key] || point.scope_key;
   return point.debt_basis ? `${scope} · ${debtBasisLabels[point.debt_basis] || point.debt_basis}` : scope;
 }

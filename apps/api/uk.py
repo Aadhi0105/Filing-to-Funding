@@ -1,18 +1,18 @@
 """Read-only UK dataset catalog and London registry-receipt replay."""
 
 import os
-import re
 from datetime import date
-from pathlib import Path
 from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
-from pipelines.qualify_uk import CANDIDATE, CANDIDATE_ID, derived_metrics, read_candidate, replay
+from pipelines.qualify_uk import (
+    CANDIDATE, CANDIDATE_ID, CORRECTED, CORRECTED_ID, HISTORY, HISTORY_ID, derived_metrics, read_candidate, replay,
+)
 
 VERSION = "uk-v0001"
-HISTORY_VERSION = "uk-v0002"
+DATASETS = {VERSION: (CANDIDATE, CANDIDATE_ID), "uk-v0002": (HISTORY, HISTORY_ID), "uk-v0003": (CORRECTED, CORRECTED_ID)}
 DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 VERSION_PATTERN = r"^uk-v[0-9]{4}$"
 Metric = Literal["cash", "current_assets", "current_liabilities", "operating_cash_flow"]
@@ -100,6 +100,8 @@ class UkHistoryPoint(BaseModel):
     eligible_on: date | None = None
     citations: list[str]
     scope_key: str | None = None
+    # Why this year is not on the same basis as the year before it, for this metric only.
+    basis_change: str | None = None
     notes: list[str]
 
 
@@ -127,55 +129,22 @@ def require_enabled():
 router = APIRouter(prefix="/api/v1/uk", dependencies=[Depends(require_enabled)])
 
 
-def reviewed_candidate():
+def reviewed_candidate(version):
     try:
-        return read_candidate(CANDIDATE, CANDIDATE_ID)
+        return read_candidate(*DATASETS[version])
     except (OSError, ValueError, KeyError) as error:
         raise HTTPException(503, "The reviewed UK dataset could not be verified") from error
 
 
-def reviewed_history(baseline):
-    path = os.environ.get("FILING_UK_HISTORY_CANDIDATE")
-    expected = os.environ.get("FILING_UK_HISTORY_SNAPSHOT_ID")
-    if not path and not expected:
-        return None
-    try:
-        if not path or not expected or not re.fullmatch(r"[a-f0-9]{64}", expected):
-            raise ValueError("Missing or invalid history pin")
-        candidate = read_candidate(Path(path), expected)
-        coverage = {(report["lei"], report["period_end"]) for report in candidate["reports"]}
-        original_reports = {report["document_id"]: report for report in candidate["reports"]}
-        periods = {f"{year}-12-31" for year in range(2020, 2026)}
-        if (candidate["issuers"] != baseline["issuers"] or candidate["accounting_basis"] != baseline["accounting_basis"]
-                or candidate["reviewed_through"] < baseline["reviewed_through"]
-                or coverage != {(lei, end) for lei in baseline["issuers"] for end in periods}
-                or any(report["availability_basis"] != "companies_house_receipt_day" for report in candidate["reports"])
-                or any(original_reports.get(report["document_id"]) != report for report in baseline["reports"])):
-            raise ValueError("History does not extend the complete archived UK dataset")
-        return candidate
-    except (OSError, ValueError, KeyError) as error:
-        raise HTTPException(503, "The reviewed UK history could not be verified") from error
-
-
 def snapshot_inputs(requested=None):
-    baseline = reviewed_candidate()
+    """Return the published versions. A version later than the active one is not public yet."""
     active = os.environ.get("FILING_UK_ACTIVE_VERSION", VERSION)
-    if active not in {VERSION, HISTORY_VERSION}:
+    if active not in DATASETS:
         raise HTTPException(503, "The active UK dataset is unavailable")
-    snapshots = {VERSION: baseline}
-    if requested == VERSION:
-        return snapshots, active
-    try:
-        history = reviewed_history(baseline)
-    except HTTPException:
-        if active != VERSION or requested is not None:
-            raise
-        history = None
-    if history is not None:
-        snapshots[HISTORY_VERSION] = history
-    if active not in snapshots:
-        raise HTTPException(503, "The active UK dataset is unavailable")
-    return snapshots, active
+    published = [version for version in DATASETS if version <= active]
+    if requested is not None:
+        published = [version for version in published if version == requested]
+    return {version: reviewed_candidate(version) for version in published}, active
 
 
 def version_record(candidate, version, active):
@@ -273,18 +242,35 @@ def uk_liquidity(
                        filed_by=cutoff, accounting_basis=candidate["accounting_basis"],
                        issuers=uk_issuers(candidate, period.period_end.isoformat(), cutoff))
 
+
+def history_points(periods, selected, cutoff, documents, metric):
+    """Join years on one basis. A reviewed change of basis starts a new line and carries its reason."""
+    points, scope, joined = [], None, False
+    for period in periods:
+        end = period.period_end.isoformat()
+        point, reasons = history_point(period, selected.get(end), cutoff, documents, metric)
+        if reasons is not None and point.scope_key is not None:
+            if scope is None or reasons:
+                scope = f"consolidated_from_{end}"
+            point.scope_key = scope
+            point.basis_change = " ".join(reasons) if reasons and joined else None
+            joined = True
+        points.append(point)
+    return points
+
+
 def history_point(period, selected, cutoff, documents, metric):
     common = {"period_start": period.period_start, "period_end": period.period_end}
     if period.period_end > cutoff:
-        return UkHistoryPoint(**common, value=None, status="period_not_ended", citations=[], notes=[])
+        return UkHistoryPoint(**common, value=None, status="period_not_ended", citations=[], notes=[]), None
     if selected is None or selected["status"] == "withdrawn":
         status = "withdrawn" if selected else "not_filed_by_cutoff"
-        return UkHistoryPoint(**common, value=None, status=status, citations=[], notes=[])
+        return UkHistoryPoint(**common, value=None, status=status, citations=[], notes=[]), None
     facts = selected["facts"]
     keys = ("current_assets", "current_liabilities") if metric in {"working_capital", "current_ratio"} else (metric,)
     sources = [facts[key] for key in keys if key in facts]
     if len(sources) != len(keys):
-        return UkHistoryPoint(**common, value=None, status="missing_input", citations=[], notes=[])
+        return UkHistoryPoint(**common, value=None, status="missing_input", citations=[], notes=[]), None
     reports = [documents[fact["document_id"]] for fact in sources]
     citations = list(dict.fromkeys(source_link(document, fact.get("page"))
                                    for document, fact in zip(reports, sources, strict=True)))
@@ -292,11 +278,14 @@ def history_point(period, selected, cutoff, documents, metric):
     notes = list(dict.fromkeys(note for document in reports for note in document.get("notes", [])))
     value = selected[metric] if metric in {"working_capital", "current_ratio"} else facts[metric]["amount"]
     basis = [document.get("interest_paid_in") for document in reports] if metric == "operating_cash_flow" else []
-    # Join only points whose reviewed statement scope agrees.
+    # Archives without reviewed changes of basis keep the grouping they were published with.
+    changes = [document.get("basis_changes") for document in reports]
+    reasons = None if None in changes else list(dict.fromkeys(
+        item["reason"] for listed in changes for item in listed if item["metric"] == metric))
     scope = "|".join([str(treatment) for treatment in basis] + notes) or "consolidated"
     return UkHistoryPoint(**common, value=value,
                           status="available" if value is not None else "nonpositive_denominator",
-                          eligible_on=eligible, citations=citations, scope_key=scope, notes=notes)
+                          eligible_on=eligible, citations=citations, scope_key=scope, notes=notes), reasons
 
 
 @router.get("/history", response_model=UkHistory)
@@ -321,8 +310,7 @@ def uk_history(
         dataset_version=version.version, snapshot_id=version.snapshot_id, filed_by=cutoff, ticker=ticker,
         name=issuer["name"], metrics=[
             UkHistorySeries(metric=metric, unit="x" if metric == "current_ratio" else "GBP_millions",
-                            points=[history_point(period, periods.get(period.period_end.isoformat()), cutoff,
-                                                  documents, metric) for period in ordered])
+                            points=history_points(ordered, periods, cutoff, documents, metric))
             for metric in get_args(HistoryMetric)
         ],
     )

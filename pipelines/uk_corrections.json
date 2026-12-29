@@ -1,0 +1,169 @@
+{
+  "format_version": 1,
+  "base_candidate_id": "aa6098c193d2c0537cb03e1eb3a2921e82d79155e3de1c3b8c6b180f2b0ae26b",
+  "reviewed_on": "2026-12-29",
+  "comparatives": [
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "current_assets",
+      "period_end": "2023-12-31",
+      "amount": "398.1",
+      "page": 141,
+      "issuer_page": 71,
+      "reason": "A £15.7M receivable and £57.9M of contract assets had been wrongly offset against liabilities (note 26)."
+    },
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "current_liabilities",
+      "period_end": "2023-12-31",
+      "amount": "306.6",
+      "page": 141,
+      "issuer_page": 71,
+      "reason": "A £15.7M receivable and £57.9M of contract assets had been wrongly offset against liabilities (note 26)."
+    },
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "period_end": "2023-12-31",
+      "amount": "69.8",
+      "page": 145,
+      "issuer_page": 73,
+      "reason": "The cash flow statement now includes customer cash held in trust (note 26)."
+    }
+  ],
+  "basis_changes": [
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "current_assets",
+      "reason": "Costain later corrected its 2023 figure from £324.5M to £398.1M. It had wrongly offset £73.6M of assets against liabilities."
+    },
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "current_liabilities",
+      "reason": "Costain later corrected its 2023 figure from £233.0M to £306.6M. It had wrongly offset £73.6M of assets against liabilities."
+    },
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "reason": "From 2024 this figure includes customer cash held in trust. On that basis 2023 changes from £55.7M to £69.8M."
+    },
+    {
+      "document_id": "MzQ2ODEwNDE3MmFkaXF6a2N4",
+      "metric": "current_ratio",
+      "reason": "Costain later corrected its 2023 current assets and liabilities, which had been wrongly offset. That changes the 2023 ratio from 1.39 to 1.30."
+    },
+    {
+      "document_id": "MzMzNzU0NzEzM2FkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "reason": "Essentra’s 2021 report restates the 2020 figure from £103.3M to £92.8M."
+    },
+    {
+      "document_id": "MzM3ODUyODkyMWFkaXF6a2N4",
+      "metric": "cash",
+      "reason": "The 2021 figure includes the Packaging and Filters businesses. Both were sold during 2022."
+    },
+    {
+      "document_id": "MzM3ODUyODkyMWFkaXF6a2N4",
+      "metric": "current_assets",
+      "reason": "The 2021 figure includes the Packaging and Filters businesses. Both were sold during 2022."
+    },
+    {
+      "document_id": "MzM3ODUyODkyMWFkaXF6a2N4",
+      "metric": "current_liabilities",
+      "reason": "The 2021 figure includes the Packaging and Filters businesses. Both were sold during 2022."
+    },
+    {
+      "document_id": "MzM3ODUyODkyMWFkaXF6a2N4",
+      "metric": "working_capital",
+      "reason": "The 2021 figure includes the Packaging and Filters businesses. Both were sold during 2022."
+    },
+    {
+      "document_id": "MzM3ODUyODkyMWFkaXF6a2N4",
+      "metric": "current_ratio",
+      "reason": "The 2021 figure includes the Packaging and Filters businesses. Both were sold during 2022."
+    },
+    {
+      "document_id": "MzQyMTgyNjYxNmFkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "reason": "The 2022 figure includes the Packaging and Filters businesses until their sale that year."
+    },
+    {
+      "document_id": "MzM0MDI2MTk4MGFkaXF6a2N4",
+      "metric": "working_capital",
+      "reason": "Keller’s 2021 report re-presents the 2020 balances. That changes 2020 working capital from £129.1M to £118.9M."
+    },
+    {
+      "document_id": "MzM4MDgxMzI5NGFkaXF6a2N4",
+      "metric": "working_capital",
+      "reason": "Keller’s 2022 report changes the 2021 balances. That changes 2021 working capital from £151.9M to £143.1M."
+    },
+    {
+      "document_id": "MzMzNzY4MDM1NmFkaXF6a2N4",
+      "metric": "cash",
+      "reason": "The 2020 figure includes Wickes and the Plumbing & Heating business. Both left the group during 2021."
+    },
+    {
+      "document_id": "MzMzNzY4MDM1NmFkaXF6a2N4",
+      "metric": "current_assets",
+      "reason": "The 2020 figure includes Wickes and the Plumbing & Heating business. Both left the group during 2021."
+    },
+    {
+      "document_id": "MzMzNzY4MDM1NmFkaXF6a2N4",
+      "metric": "current_liabilities",
+      "reason": "The 2020 figure includes Wickes and the Plumbing & Heating business. Both left the group during 2021."
+    },
+    {
+      "document_id": "MzMzNzY4MDM1NmFkaXF6a2N4",
+      "metric": "working_capital",
+      "reason": "The 2020 figure includes Wickes and the Plumbing & Heating business. Both left the group during 2021."
+    },
+    {
+      "document_id": "MzMzNzY4MDM1NmFkaXF6a2N4",
+      "metric": "current_ratio",
+      "reason": "The 2020 figure includes Wickes and the Plumbing & Heating business. Both left the group during 2021."
+    },
+    {
+      "document_id": "MzM4NDQ0MTgzMmFkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "reason": "The 2021 figure includes £127.3M from Wickes and the Plumbing & Heating business before they left the group."
+    },
+    {
+      "document_id": "MzUyNjAzNDM0MWFkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "reason": "Interest paid moved from operating to financing cash flows in the 2025 report. On that basis 2024 changes from £222.5M to £277.4M."
+    },
+    {
+      "document_id": "MzM0MDc0MDk4NGFkaXF6a2N4",
+      "metric": "current_assets",
+      "reason": "The 2020 figure includes the Oil & Gas division as held for sale. It was sold in February 2021."
+    },
+    {
+      "document_id": "MzM0MDc0MDk4NGFkaXF6a2N4",
+      "metric": "current_liabilities",
+      "reason": "The 2020 figure includes the Oil & Gas division as held for sale. It was sold in February 2021."
+    },
+    {
+      "document_id": "MzM0MDc0MDk4NGFkaXF6a2N4",
+      "metric": "working_capital",
+      "reason": "The 2020 figure includes the Oil & Gas division as held for sale. It was sold in February 2021."
+    },
+    {
+      "document_id": "MzM0MDc0MDk4NGFkaXF6a2N4",
+      "metric": "current_ratio",
+      "reason": "The 2020 figure includes the Oil & Gas division as held for sale. It was sold in February 2021."
+    },
+    {
+      "document_id": "MzM3ODM5OTk4MmFkaXF6a2N4",
+      "metric": "operating_cash_flow",
+      "reason": "The 2021 figure includes the Oil & Gas division until its sale in February 2021."
+    }
+  ],
+  "notes": [
+    {
+      "document_id": "MzQ2ODYyNjI0NWFkaXF6a2N4",
+      "published": "Operating cash flow deducts interest in this report. The 2025 report moves interest to financing.",
+      "corrected": "Operating cash flow deducts interest paid.",
+      "reason": "The published note described the 2025 report a year before the registry received it."
+    }
+  ]
+}

@@ -1923,6 +1923,8 @@ export interface components {
             citations: string[];
             /** Scope Key */
             scope_key?: string | null;
+            /** Basis Change */
+            basis_change?: string | null;
             /** Notes */
             notes: string[];
         };

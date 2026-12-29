@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6 is a draft proposal.** It gives all three markets one Company Explorer and one filing history, and has not been approved or started. If approved, run **15.6A → 15.6B → 15.6C** before 16.1.
+5. **15.6A has passed preview review and awaits release.** It corrects the UK history as `uk-v0003`. 15.6B and 15.6C, which give all three markets one Company Explorer and one filing history, are a draft proposal and have not started. If approved, run them in that order before 16.1.
 6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -312,7 +312,7 @@ Build a reproducible, versioned candidate for at least **10 issuers × 2 audited
 - **Local and private checks.** API and pipeline tests passed, with the database and private-evidence tests skipped. The private API returned 16 unchanged U.S. and Japan answers and passed day-before and day-of checks for all 20 UK reports. The archived evidence rebuilt the candidate exactly in an isolated folder, and the owner's Mac holds all 66 source files, checked by fingerprint.
 - **Activation.** The API moved first to `ftf-api-production-g154-uk`, after 21 unchanged U.S., Japan and research answers. [PR 53](https://github.com/Aadhi0105/Filing-to-Funding/pull/53), merge `e6c5d5f`, then deployed the website with the UK off. `FILING_UK_MARKET=1` was set for Production last.
 - **Public checks.** All 20 reports passed the date-boundary and value checks, and all 20 Companies House links opened. Invalid dates, years, versions and snapshots returned 422, 404 or 409. Browser tests passed (12 passed, 2 skipped) across the three-market selector, both UK years, the mobile layout and the U.S. and Japan archives. Six U.S. and Japan answers, four of them archived, were identical before and after. One UK request failed just after the switch, and its status was not captured. The full repeat had no unexpected errors.
-- **Rollback.** Set `FILING_UK_MARKET=0` for Production and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The website switch-off was rehearsed on the protected preview. The API rollback command has only been simulated.
+- **Rollback.** Set `FILING_UK_MARKET=0` for Production and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The website switch-off was rehearsed on the protected preview. The API rollback command has only been simulated. **Outdated since 15.5:** that API target would now remove all UK data. Use [the current undo steps](docs/uk_market_preview.md#undo-a-uk-release).
 - **Known gaps.** Registry receipt dates are later than the companies' own publication. Both readings of the figures came from the same assistant, with no second human check. New or replaced UK reports are not detected automatically, and no review cadence or owner is set. A second copy of the source files on separate storage is unconfirmed. The cost estimate is about US$0.01 per 1,000 UK page views, from list prices and not a bill.
 
 [Full preview, check and release record](docs/uk_market_preview.md)
@@ -356,7 +356,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
-**Status: Draft proposal, 29 December 2026.** Awaiting owner review. Nothing here is approved, built or deployed. Each part needs its own go-ahead.
+**Status: 15.6A started, 29 December 2026.** The owner authorised 15.6A only. The owner has reviewed its private preview, and it awaits release approval. 15.6B and 15.6C remain a draft proposal. Each part needs its own go-ahead.
 
 **Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
@@ -373,6 +373,17 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 **Out of scope.** Cross-market comparison or ranking, currency conversion, new companies, new metrics, and one combined database. Peer Comparison waits for 16.1 and Funding Scenarios for 16.2 and 16.3. Until then, Peer Comparison, Funding Scenarios, Research Tools and Research Briefs state that they cover U.S. companies only.
 
 #### 15.6A. Correct the UK history
+
+**Status: Preview reviewed by the owner, 29 December 2026. Pending release.** The private API version `ftf-api-rehearsal-g156-uk` passed its checks. Nothing is published, and the live site still serves `uk-v0002`. [PR #61](https://github.com/Aadhi0105/Filing-to-Funding/pull/61). Record, evidence and known gaps: [UK history corrections](docs/uk_history_corrections.md).
+
+- Built as `uk-v0003`, identity `18ede6c6605803f1…`. Costain's FY2023 figures match the original filing. The later figures come from a real restatement and are absent on 27 May 2025 and present on 28 May.
+- Charts now have 25 breaks in 300 year-to-year joins, each with a stated reason. Operating cash flow has 6 in 50, down from 30.
+- Successor rule: a new version may add later comparatives, breaks and corrected notes from a reviewed file. It may not change an original figure or date.
+- 1,025 answers from `uk-v0001` and `uk-v0002` match the previous code. The history answer gains one empty field.
+- Also corrected: a Travis Perkins note that described a report a year before it was received.
+- Outstanding: the release and a live check.
+
+The points below are the original request.
 
 A check of the live site on 29 December 2026 found these points. Settle them before the new page inherits them.
 

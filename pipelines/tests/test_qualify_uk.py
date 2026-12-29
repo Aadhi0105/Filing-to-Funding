@@ -9,8 +9,9 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 
 from pipelines.qualify_uk import (
-    CANDIDATE, CANDIDATE_ID, REVIEW, build_candidate, derived_metrics, first_amount, london_day,
-    read_candidate, replay, store_candidate, tagged_facts, validate_review,
+    CANDIDATE, CANDIDATE_ID, CORRECTED, CORRECTED_ID, CORRECTIONS, HISTORY, HISTORY_ID, HISTORY_REVIEW, REVIEW,
+    build_candidate, build_corrected_candidate, corrected_payload, derived_metrics, digest, first_amount, london_day,
+    public_report, read_candidate, replay, store_candidate, tagged_facts, validate_review,
 )
 
 TPK = "2138001I27OUBAF22K83"
@@ -172,6 +173,56 @@ class UkCandidateTest(TestCase):
                 read_candidate(path, CANDIDATE_ID)
 
 
+class UkCorrectionTest(TestCase):
+    def setUp(self):
+        self.base = read_candidate(HISTORY, HISTORY_ID)
+        self.corrected = read_candidate(CORRECTED, CORRECTED_ID)
+        self.corrections = json.loads(CORRECTIONS.read_bytes())
+
+    def test_published_files_come_from_the_reviewed_inputs(self):
+        self.assertEqual(digest(corrected_payload(self.base, self.corrections)), CORRECTED_ID)
+        reviews = [json.loads(path.read_bytes()) for path in (REVIEW, HISTORY_REVIEW)]
+        reports = {report["document_id"]: public_report(report) for review in reviews for report in review["reports"]}
+        self.assertEqual({report["document_id"]: report for report in self.base["reports"]}, reports)
+
+    def test_only_the_reviewed_corrections_differ(self):
+        changed = {"comparatives": [], "notes": []}
+        for old, new in zip(self.base["reports"], self.corrected["reports"], strict=True):
+            for key in old:
+                if old[key] != new[key]:
+                    changed[key].append(old["document_id"])
+        self.assertEqual(changed, {"comparatives": [self.corrections["comparatives"][0]["document_id"]],
+                                   "notes": [self.corrections["notes"][0]["document_id"]]})
+
+    def test_every_material_restatement_or_interest_change_breaks_the_line(self):
+        reports = {(report["lei"], report["period_end"]): report for report in self.corrected["reports"]}
+        for (lei, end), report in reports.items():
+            prior = reports.get((lei, f"{int(end[:4]) - 1}-12-31"))
+            if prior is None:
+                self.assertEqual(report["basis_changes"], [])
+                continue
+            filed = {metric: fact["amount"] for metric, fact in prior["facts"].items()}
+            restated = filed | {item["metric"]: item["amount"] for item in report["comparatives"]}
+            needed = {"operating_cash_flow"} if prior["interest_paid_in"] != report["interest_paid_in"] else set()
+            both = [derived_metrics({metric: {"amount": value} for metric, value in values.items()}) | values
+                    for values in (filed, restated)]
+            for metric in {*filed, "working_capital", "current_ratio"}:
+                old, new = (Decimal(values[metric]) for values in both)
+                if abs(new - old) >= abs(old) * Decimal("0.05"):
+                    needed.add(metric)
+            self.assertLessEqual(needed, {item["metric"] for item in report["basis_changes"]}, (lei, end))
+
+    def test_corrections_cannot_replace_published_evidence(self):
+        repeated = deepcopy(self.corrections)
+        repeated["comparatives"].append(repeated["comparatives"][0])
+        unexplained = deepcopy(self.corrections)
+        unexplained["basis_changes"][0]["reason"] = " "
+        for corrections, message in ((repeated, "already published"), (unexplained, "a reason"),
+                                     ({**self.corrections, "base_candidate_id": CANDIDATE_ID}, "different dataset")):
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                corrected_payload(self.base, corrections)
+
+
 @skipUnless(environ.get("FILING_TEST_UK_EVIDENCE"), "Requires the reviewed UK evidence folder")
 class UkEvidenceTest(TestCase):
     def setUp(self):
@@ -183,6 +234,15 @@ class UkEvidenceTest(TestCase):
         self.assertEqual(build_candidate(self.review, self.source), expected)
         self.review["reports"].reverse()
         self.assertEqual(build_candidate(self.review, self.source), expected)
+
+    def test_corrected_dataset_rebuilds_and_rejects_a_wrong_comparative(self):
+        corrections = json.loads(CORRECTIONS.read_bytes())
+        self.assertEqual(build_corrected_candidate(corrections, self.source), read_candidate(CORRECTED, CORRECTED_ID))
+        for index in range(len(corrections["comparatives"])):
+            wrong = deepcopy(corrections)
+            wrong["comparatives"][index]["amount"] = "1.0"
+            with self.subTest(index), self.assertRaisesRegex(ValueError, "comparative differs"):
+                build_corrected_candidate(wrong, self.source)
 
     def test_changed_amounts_are_rejected_for_every_report(self):
         for index, report in enumerate(self.review["reports"]):

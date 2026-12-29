@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import zipfile
+from copy import deepcopy
 from datetime import date, datetime
 from decimal import Decimal, ROUND_HALF_UP
 from io import BytesIO
@@ -23,6 +24,12 @@ from pipelines.verify_japan_pilot import normalized_page, require
 REVIEW = Path(__file__).with_name("uk_review.json")
 CANDIDATE = Path(__file__).with_name("uk_candidate.json")
 CANDIDATE_ID = "1b10503b5bcfabb399dcfd67dc5c4febb819a5686b6814bf1980558345184965"
+HISTORY_REVIEW = Path(__file__).with_name("uk_historical_review.json")
+HISTORY = Path(__file__).with_name("uk_history_candidate.json")
+HISTORY_ID = "aa6098c193d2c0537cb03e1eb3a2921e82d79155e3de1c3b8c6b180f2b0ae26b"
+CORRECTIONS = Path(__file__).with_name("uk_corrections.json")
+CORRECTED = Path(__file__).with_name("uk_corrected_candidate.json")
+CORRECTED_ID = "18ede6c6605803f139e5a2928fe13be65cffef807f328ad0a3dad47999358d5f"
 FORMAT = 1
 MIN_ISSUERS = 10
 LONDON = ZoneInfo("Europe/London")
@@ -35,6 +42,7 @@ FACTS = {
     "current_liabilities": "CurrentLiabilities",
     "operating_cash_flow": "CashFlowsFromUsedInOperatingActivities",
 }
+BASIS_METRICS = FACTS.keys() | {"working_capital", "current_ratio"}
 BASES = {"companies_house_receipt_day", "first_publication_day"}
 MONEY = re.compile(r"\(?\{?\d[\d,]*\.\d")
 THOUSANDS = re.compile(r"(?<![\d,])\(?\{?\d{1,3}(?:,\d{3})+(?![\d,])")
@@ -115,6 +123,10 @@ def validate_review(review):
                     f"{document}: missing or invalid parent report")
             require(facts <= FACTS.keys() and not (report["kind"] == "withdrawal" and facts),
                     f"{document}: unexpected facts")
+        changes = report.get("basis_changes", [])
+        require(len({item["metric"] for item in changes}) == len(changes)
+                and all(item["metric"] in BASIS_METRICS and item["reason"].strip() for item in changes),
+                f"{document}: every change of basis needs one metric and a reason")
         latest[key] = document
         documents[document] = report
         digests.add(source["sha256"])
@@ -348,13 +360,64 @@ def build_history_candidate(review, source_dir):
     return {"candidate_id": digest(payload), **payload}
 
 
+def corrected_payload(base, corrections):
+    """Add later comparatives, reviewed changes of basis and corrected notes. Every original figure and date stays as published."""
+    require(corrections["format_version"] == FORMAT and corrections["base_candidate_id"] == base["candidate_id"],
+            "UK corrections were reviewed against a different dataset")
+    payload = deepcopy({key: value for key, value in base.items() if key != "candidate_id"})
+    reports = {report["document_id"]: report for report in payload["reports"]}
+    for report in reports.values():
+        report["basis_changes"] = []
+    for name in ("comparatives", "basis_changes"):
+        for item in corrections[name]:
+            kept = {key: value for key, value in item.items() if key not in {"document_id", "issuer_page"}}
+            report = reports[item["document_id"]]
+            require(name == "basis_changes" or all(
+                (entry["metric"], entry["period_end"]) != (kept["metric"], kept["period_end"])
+                for entry in report["comparatives"]), f"{item['document_id']}: comparative already published")
+            report[name].append(kept)
+    for item in corrections["notes"]:
+        notes = reports[item["document_id"]]["notes"]
+        require(notes.count(item["published"]) == 1 and item["corrected"] and item["reason"],
+                f"{item['document_id']}: note differs from the published one")
+        notes[notes.index(item["published"])] = item["corrected"]
+    validate_review(payload)
+    return payload
+
+
+def build_corrected_candidate(corrections, source_dir):
+    """Check each added comparative against the same evidence that supports its report."""
+    base = read_candidate(HISTORY, HISTORY_ID)
+    review = json.loads(REVIEW.read_bytes())
+    added = {}
+    for item in corrections["comparatives"]:
+        added.setdefault(item["document_id"], []).append(item)
+    reviewed = {report["document_id"]: report for report in review["reports"]}
+    for document, items in added.items():
+        require(document in reviewed, f"{document}: the corrected report is not in the reviewed manifest")
+        report = {**reviewed[document], "comparatives": items}
+        issuer = review["issuers"][report["lei"]]
+        reconcile_report(report, issuer, source_dir)
+        # The issuer's own PDF is checked above. The registry copy must show the same row.
+        for item in items:
+            page = str(item["page"])
+            text = read_evidence(source_dir, f"{issuer['ticker']}-{report['period_end'][:4]}-p{page}.txt",
+                                 report["statutory"]["transcripts"][page]).decode()
+            reconcile_comparative(document, text, item["metric"], report["facts"][item["metric"]], item)
+    payload = corrected_payload(base, corrections)
+    return {"candidate_id": digest(payload), **payload}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--history-review", type=Path, help="Extend the published UK dataset with a reviewed backfill")
+    parser.add_argument("--corrections", type=Path, help="Add reviewed corrections to the published UK history")
     args = parser.parse_args()
-    if args.history_review is None:
+    if args.corrections is not None:
+        candidate = build_corrected_candidate(json.loads(args.corrections.read_bytes()), args.source_dir)
+    elif args.history_review is None:
         candidate = build_candidate(json.loads(REVIEW.read_bytes()), args.source_dir)
     else:
         candidate = build_history_candidate(json.loads(args.history_review.read_bytes()), args.source_dir)
