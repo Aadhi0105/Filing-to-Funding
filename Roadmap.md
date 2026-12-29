@@ -2,7 +2,7 @@
 
 **Status:** Planning handoff for Claude Code and Codex. The scope and ordering below record approved constraints and proposals awaiting approval. Implementation, infrastructure changes, and production publication each require explicit owner direction. The public analyst workspace rollout is outside these phases.
 
-**Source baseline:** This roadmap was drafted against `main` at `cd6a994`. The UK qualification and Phase 16 planning update uses `4c6e44a`, after the Phase 15.1 release. Recheck the latest GitHub `main`, the roadmap status, and the live catalog at the start of each approved module.
+**Source baseline:** This roadmap was drafted against `main` at `cd6a994`. The UK qualification and earlier cross-market planning used `4c6e44a`. The governed pipeline plan uses `5c916c4`, after Phase 15.7 and the UK corrections guide update. Recheck the latest GitHub `main`, roadmap status, and live catalog at the start of each approved module.
 
 ## 1. Outcome and order of work
 
@@ -11,15 +11,16 @@
 | **14A · Metric History** | Chart each qualified Company Explorer metric using its reported period, units, cutoff, and evidence. Apply the same chart to Japan’s supported annual metrics. | The chart, accessible table, and export agree exactly for the selected version and cutoff. Missing observations and accounting boundaries are visible. |
 | **14B · Daily Data Freshness** | Clear the U.S. coverage backlog and make verified filing coverage advance on completed, checked days. Use reviewed publication for changes. | A quiet day, a new filing, an amendment, a failed check, and a rollback all produce the expected public state. Measured recurring cost fits the **US$5/month** budget. |
 | **15 · International Coverage** | Put U.S. and Japanese issuers in one market-aware Overview, expand Japan to four issuers, and release a ten-issuer UK pilot. Extend UK history to FY2020–FY2025 in 15.5. | Every released UK issuer reconciles to original reports with eligible dates and permitted evidence links. All ten UK company charts and evidence tables agree. Existing U.S., Japan and UK archives still replay. |
-| **16 · Cross-market comparison and funding analysis** | Compare only eligible metrics across markets, qualify FX and benchmark context, and extend one-currency funding scenarios. | Comparisons and exports use the same pinned inputs. Eligible rates, scenarios and missing-data behavior can be reproduced without affecting the existing market archives. |
+| **16 · Governed Data Pipeline and Semantic Layer** | Prove a shared Bronze, Silver and Gold workflow and versioned metric rules in preview for one issuer per market, using current ratio and working capital. | Reproduce both metrics from evidence through API, chart and export. Verify eligibility dates, archive replay and recovery, then record a decision on production adoption. |
 
 1. Agree on the shared selection contract in section 3. Start **14A.1** and **14B.1**. The first inventories data already published. The second sizes and reconciles the backlog.
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
 5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. **15.7 is complete and live.** It makes the shared layout consistent.
-6. With 15.7 complete, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
-7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
+6. With 15.7 complete, the next planned sequence is **16.1 → 16.2 → 16.3 → 16.4**. Agree on the data and metric contracts first, prove Bronze and Silver from existing evidence, then verify Gold and the governed read path in isolation.
+7. Review the Phase 16 evidence before choosing the next scope. [Cross-market comparison and funding](#deferred-work--cross-market-comparison-and-funding-analysis) remain deferred without a phase number.
+8. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
 ## 2. Baseline and feasibility review
 
@@ -55,7 +56,7 @@ Use the following as the acceptance contract. Names for new fields and routes ar
 
 One shared format can display the result. The APIs may still read from different market adapters. Load only the selected market’s content on Overview. A market switch should apply that market’s valid defaults or restore its own saved selection and preserve back-button and share-link behavior. Unknown markets, invalid dates, and unavailable datasets should be distinguishable from a temporary source failure.
 
-Keep Phases 14A through 15 scoped to published metrics and public filing-backed research. Section 7 defines Phase 16’s planned eligible comparisons, supported currency conversion and currency-aware Funding Scenarios. Index filters, broad cross-market rankings, blended debt portfolios, public account signup and private alert dispatch remain separate work.
+Keep Phases 14A through 15 scoped to published metrics and public filing-backed research. Section 7 applies this contract to a bounded governed pipeline pilot. The [deferred work](#deferred-work--cross-market-comparison-and-funding-analysis) retains eligible comparisons, currency conversion and currency-aware Funding Scenarios. Index filters, broad cross-market rankings, blended debt portfolios, public account signup and private alert dispatch remain separate work.
 
 ## 4. Phase 14A · Metric History
 
@@ -352,7 +353,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 - Verify all 60 issuer-periods, with independent expected values for the newly added reports, deterministic rebuilds, and matching charts and evidence tables for all ten companies. Test day-before and receipt-day boundaries, a later comparative, a renamed issuer, a missing or unreadable document, and stale version pins. Verify chart selection, keyboard access, mobile layout and bounded payloads in protected preview.
 - Prove archive replay for `uk-v0001` and sample the U.S. and Japan archives. Rehearse restoring the previous UK active version if the expanded dataset fails production checks. Record the archive identity, evidence recovery, review effort and operating cost. Request explicit approval before public activation.
 
-**Gate.** The historical candidate covers all ten issuers and six annual periods with checked values, eligibility dates and permitted evidence links. The chart and table agree for the same selected snapshot and London cutoff. Phase 16 can use the added years for annual comparisons only after the history passes this gate and the metric passes Phase 16.1’s comparability rules.
+**Gate.** The historical candidate covers all ten issuers and six annual periods with checked values, eligibility dates and permitted evidence links. The chart and table agree for the same selected snapshot and London cutoff. The governed pipeline pilot can use the reviewed UK years for replay and parity. Later cross-market comparisons require their own period, scope and comparability review.
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
@@ -370,7 +371,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 | Cash, current assets, current liabilities, operating cash flow, working capital, current ratio | Yes | Yes | Yes |
 | Free cash flow, margins, borrowing metrics, debt notes | Where qualified | No | No |
 
-**Out of scope.** Cross-market comparison or ranking, currency conversion, new companies, new metrics, and one combined database. Peer Comparison waits for 16.1 and Funding Scenarios for 16.2 and 16.3. Until then, Peer Comparison, Funding Scenarios, Research Tools and Research Briefs state that they cover U.S. companies only.
+**Out of scope.** Cross-market comparison or ranking, currency conversion, new companies, new metrics, and one combined database. International Peer Comparison and Funding Scenarios are [deferred](#deferred-work--cross-market-comparison-and-funding-analysis). Peer Comparison, Funding Scenarios, Research Tools and Research Briefs state that they cover U.S. companies only.
 
 #### 15.6A. Correct the UK history
 
@@ -446,7 +447,7 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 - **Filing history.** Extend Data Quality & Filing History to list each market's reports with type, fiscal period, availability date and its basis, evidence link, and any amendment, withdrawal or later comparative. Name the date rule: SEC filing date, EDINET public record day or Companies House receipt day. Show each market's reviewed-through date. Do not suggest that Japan or the UK is checked daily.
 - **Japan Pilot.** Remove the menu entry only after Explorer and filing history cover its content. Move its government bond yields and comparison rules to a suitable page first. Redirect `/international/japan` and `/international/uk` to the matching company in Explorer and keep the version, period and cutoff. Send an old link that names no company to that market's Overview.
-- **All-company tables.** Retire the ten-company UK table and four-company Japan table with those pages. The Overview keeps the side-by-side cards, and each company page keeps every figure from its row. Side-by-side comparison returns in Peer Comparison after 16.1.
+- **All-company tables.** Retire the ten-company UK table and four-company Japan table with those pages. The Overview keeps the side-by-side cards, and each company page keeps every figure from its row. Any side-by-side international view belongs to the deferred Peer Comparison work and requires its own comparability review.
 - **Labels.** Add the U.S.-only statement to the four pages named above.
 
 **Gate.** Every Japan and UK report in the active datasets appears once with the correct date and link. Old Japan and UK addresses reach the same pinned figures. Nothing shown only on the Japan page is lost.
@@ -463,9 +464,9 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 | Decision | Recommendation |
 | --- | --- |
 | Correct the UK data before or after the new Explorer | Before, in 15.6A |
-| Where Japan's bond yields and comparison rules go | A Japan market context panel in Explorer, until 16.2 defines benchmark pages |
+| Where Japan's bond yields and comparison rules go | A Japan market context panel in Explorer. Benchmark presentation belongs to the deferred currency and benchmark work. |
 | What the separate Japan and UK evidence pages become | Redirects to the single company in Explorer after 15.6C passes. The all-company tables retire with them. |
-| Whether Research Tools and Briefs add Japan and UK lookups | Decide after 16.1, starting with metric and filing lookups |
+| Whether Research Tools and Briefs add Japan and UK lookups | Review after the governed read path is proven. Evaluate metric and filing lookups first. |
 | Who reviews new or replaced UK and Japan reports, and how often | The owner, every three months. Next review due by 29 March 2027 |
 
 ### 15.7 · Polish the shared layout
@@ -486,7 +487,7 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 - **Local checks.** The 20 new and Explorer tests pass with the setting on, as do the related filing, funding, chart and research tests. The older Japan and UK page tests pass (22) on a build that still shows those pages.
 - **Known test gap.** `coverage.spec.ts` (two), `release.spec.ts` (one) and `peer-expansion.spec.ts` (one) fail with the setting on or off, because they expect older sample data. The two `filing-assistant.spec.ts` tests also fail either way, because that page is switched off in these builds. Its green button was type-checked only.
 
-**Why now.** Peer Comparison and Funding Scenarios change in Phase 16. A consistent layout first avoids doing that work twice.
+**Why now.** Layout consistency prepares the shared views for future Peer Comparison and Funding Scenarios changes. That product work is deferred.
 
 #### 15.7A. Make the pages consistent
 
@@ -525,26 +526,91 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 | Decision | Recommendation |
 | --- | --- |
-| Do this before or after 16.1 | Before. 16.1 can then define its rules against a settled layout. |
+| Order relative to the data pipeline work | Complete layout polish first. The live layout provides a baseline for preview parity. |
 | Shorten the Treasury notice outside Funding Scenarios | Yes, for routine review delays only |
 | Include any of the later options | Decide after reviewing the 15.7 preview |
 
-## 7. Phase 16 · Cross-market comparison and funding analysis
+## 7. Phase 16 · Governed Data Pipeline and Semantic Layer
 
-**Status: Planned.** Phase 15 establishes independent, versioned market datasets. Phase 16 uses those datasets to compare eligible metrics across markets and model funding in the relevant debt currency. Validate each market’s coverage before advertising it in comparison or funding. UK production comparisons depend on Phase 15.4 signoff. GBP benchmark-linked illustrations also depend on a qualified series, permission to use it, and replayable availability. The first release is scoped to reviewed metrics and a single debt currency per scenario. Public workspace signup, index rankings, blended debt portfolios and forecasts are outside the current proposal.
+**Status: Planned.** The owner approved this roadmap scope. Each module requires separate direction to begin. The pilot runs in isolation. Any production adoption requires its own review and approval after 16.4.
 
-### 16.1 · Define comparable metrics
+**Outcome.** Prove that the three markets can use one evidence-to-metric workflow and one versioned set of metric rules while retaining their separate regulators, filing cadences, currencies, cutoff rules and release identities. The pilot covers **one issuer per market** and **two metrics**, current ratio and working capital. Select the issuers and periods in 16.1. Use enough historical evidence to test original filings, later evidence and archive replay.
+
+**Current baseline.** The U.S. uses PostgreSQL `raw`, `core` and `analytics` schemas and versioned snapshot databases. Japan and the UK publish reviewed JSON packaged with FastAPI. All three are served through the public Next.js application. Reuse existing Python adapters, SQL, reviewed manifests, release catalogs and regression evidence. The starting reference versions are `v0007`, `jp-v0003` and `uk-v0003`. Recheck those versions at the start of approved work and pin the exact snapshots used in the pilot. [Hosted architecture](docs/technical_evidence.md#hosted-architecture) · [Japan release](docs/shared_market_overview.md) · [UK corrections](docs/uk_history_corrections.md)
+
+| Responsibility | Proposed design for the pilot |
+| --- | --- |
+| **Bronze · Source evidence** | Keep original files or responses in approved evidence storage where retention is permitted. Record source and document IDs, capture time, checksum and evidence pointer. Keep independently retrievable metadata about each capture. |
+| **Silver · Qualified observations** | Use PostgreSQL to represent reviewed filings, versions, original line items and evidence references. Normalize units and issuer identities while recording native currency, fiscal dates, accounting scope and market-local eligibility. Retain amendments, replacements, withdrawals and later comparatives as dated records. |
+| **Gold · Analytical outputs** | Calculate the two pilot metrics from qualified, eligible inputs. Keep exact values and input references together with the metric definition version, market snapshot, selected date and availability status. |
+| **Semantic contract · Governed definitions and selection** | Keep reviewed definitions and executable rule implementations under version control. The contract governs Gold calculations and API selection. Use the same governed results in charts, reports and exports. Future AI tools can read the approved interface once separately scoped. |
+
+Keep existing market-specific Python extraction and reconciliation. Use PostgreSQL for deterministic selection and calculation in the isolated pilot. Reuse repository-local Docker/PostgreSQL and the existing API and web stack. Decide on additional infrastructure, a wider migration or changes to source collection frequency only when the pilot supplies evidence and the owner authorizes the scope. Cross-market rankings, FX, new benchmark series, multi-currency funding, public workspace signup and agent integration are outside the pilot.
+
+### 16.1 · Define the shared data and metric contracts
+
+**Deliverable.** A reviewed design record, a mapping from the existing three serving paths, and an evidence matrix for the pilot. Record which decisions are held for later approval. Use [the existing selection contract](#3-shared-selection-and-data-contract) and [the roadmap's archive acceptance examples](#9-acceptance-examples-for-both-implementers) as the starting point.
+
+- Inventory sources, data models and runtime owners. Trace one existing U.S. PostgreSQL metric, one Japan JSON result and one UK JSON result through the source evidence, calculation, API and view. Identify which behaviours can share a rule and which require explicit market-specific handling.
+- Select an issuer and relevant fiscal periods in each market with qualified current assets and current liabilities and retrievable evidence. Record the pinned version, snapshot ID, exact inputs and expected results. Include a useful cutoff example per market. Use Costain FY2023 and its later figures as a UK replay case where evidence permits.
+- Specify the canonical observation grain and keys. Include market-qualified issuer ID, document and revision IDs, source line or tag, financial concept, actual period dates, amount, unit and scale, currency, reporting scope, eligibility, capture and publication metadata. Keep source fact, filing and dataset identities distinct.
+- Separate a market-local eligibility date, an official timestamp when evidenced, capture time, published snapshot identity and methodology version. Preserve New York, Tokyo and London replay semantics for existing archives. Record how missing timestamps and a request beyond reviewed coverage are represented.
+- Define working capital as eligible current assets less eligible current liabilities in the same currency and reporting context. Define current ratio as those assets divided by positive eligible liabilities. Agree on precision, output rounding, eligible inputs, availability statuses and evidence expectations. Preserve differences in existing presentation precision as explicit decisions.
+- Define owners for source mapping, metric approval, operational review and publication. Record evidence retention and reuse constraints, and decide how to show a withheld observation and its reason.
+
+**Gate.** The owner approves the contracts and sample evidence matrix before 16.2. A reviewer can identify the inputs, cutoff and rule version behind each expected value and distinguish a later comparative from the original disclosure.
+
+### 16.2 · Prove shared ingestion and normalization
+
+**Deliverable.** An isolated Bronze and Silver build for three reviewed issuers using existing archived evidence. Record each source pointer, checksum, expected facts and validation result. Reuse [SEC qualification](pipelines/qualify_sec.py), [Japan ingestion](pipelines/ingest_japan.py), [UK backfill](pipelines/fetch_uk_history.py) and [UK qualification](pipelines/qualify_uk.py) where their existing behaviour applies.
+
+- Start from the reviewed local or authorized evidence files and manifests. Verify evidence access and integrity before loading. For records with restricted retention, use an approved pointer and describe the exception. An unreadable or unavailable required document leaves that case unqualified.
+- Define what identifies a capture, document and observation. Record a repeat retrieval without creating a duplicate logical filing or fact. Preserve separately dated and authorized evidence where the content, identity or reporting scope changes. Keep corrections, withdrawals and later comparatives eligible from their own dates.
+- Qualify originals against their reported period, group scope, unit and sign. Keep explicit source mappings for SEC XBRL contexts, Japan EDINET statement pages and UK Companies House PDFs or tagged facts. Use exact decimal amounts and keep the original printed scale. Preserve reconciliation evidence for the selected rows.
+- Test idempotent reruns, partial batch failure, an altered payload, a conflicting row, a missing required field and a duplicate document. A failed sample remains visible with its reason and cannot become eligible in the candidate. Confirm a repeat run yields the same normalized contents and lineage.
+- Run in local or otherwise isolated PostgreSQL with approved access. Keep source credentials and restricted evidence in authorized storage. Keep rehearsal writes separate from public snapshot readers, scheduled jobs and private workspace records.
+
+**Gate.** All three reviewed samples match independently checked expected facts and citations. A rerun adds no duplicate observations. Captured evidence can rebuild the accepted sample, and an incomplete or conflicting input remains withheld with a clear reason.
+
+### 16.3 · Build and test the governed serving path
+
+**Deliverable.** A protected-preview path from reviewed Silver facts through Gold metrics to a read-only API, chart and export for the pilot scope. Keep one implementation of each approved calculation and selection rule for this path.
+
+- Implement the 16.1 metric contracts on the scoped facts with their reporting period, currency, scope and availability checks. Return exact numeric values, typed statuses, cutoff and time zone, snapshot identity, rule version, and filing references for the numerator and denominator or the two component balances. Apply display rounding at presentation.
+- Preserve the original-versus-comparative distinction for UK replay and the existing rule for amendments that leave the selected inputs unchanged. Reuse the API's stale snapshot handling. When multiple requests form a chart and export, retain the pinned selection or return a clear conflict and refresh path.
+- Begin with bounded SQL reads and views or functions. Measure query time and payload size for the sample. Evaluate materialization only if the measurements justify it, with a specific rule for when a published, pinned result becomes available.
+- Verify API, chart and export parity for the same market, issuer, fiscal period, version and cutoff. Check missing evidence, zero and nonpositive denominators, precision, and a mismatched scope or period. Use the current public results and archives as the regression baseline. Record any deliberate methodology difference for separate review.
+- Keep the new path limited to its approved preview audience. Any future report or read-only AI tool can use the same bounded contract after its own scope review.
+
+**Gate.** Both metrics reproduce the expected values, cutoff behaviour and evidence in all three markets. The same pinned selection yields the same results through the preview API, chart and export. Requests with insufficient inputs show the expected reason.
+
+### 16.4 · Verify parity, recovery, and operating cost
+
+**Deliverable.** A signoff record with replay and recovery results, operating measurements, known gaps and a recommendation on whether to adopt the proven scope, expand the pilot or revise the design.
+
+- Run independent comparisons from the retained evidence and existing results. Include the day before and the day of a filing, the Costain later comparative, an archived version in each market, and a snapshot or rule-version mismatch. Record expected and actual exact values, visible status, citations and context across the preview outputs.
+- Rehearse a failed or partial load and a recovery into an isolated location. Rebuild the pilot from the retained evidence, reproduce its identities or record the supported equivalent checks, and confirm the last verified output can still be selected. Show how an approved future rollout would return to the previous serving path.
+- Record baseline and pilot query latency, payload and storage size, job runtime, recovery effort, projected recurring cost and any access changes needed for adoption. Compare against the existing services and budgets. Identify who reviews source updates, failures and exceptions.
+- Preserve the documented public U.S., Japan and UK version and replay checks. Summarize which cases passed, any deliberate deviations and which cases depend on private evidence. Agree whether a small production cutover is warranted or the pilot remains in preview.
+
+**Phase exit.** Reproduce **two metrics for one issuer per market** from approved evidence through the API, chart and export, and pass the cutoff, archive and recovery checks. A full roster migration, expansion to more metrics, greater automation, reporting and AI integrations remain follow-up options. A production rollout requires separate owner approval even after the phase exit passes.
+
+## Deferred work · Cross-market comparison and funding analysis
+
+**Status: Deferred, with no phase number assigned.** Retain these requirements as the earlier product plan. Revisit the order and scope after reviewing the governed pipeline pilot. Cross-market comparison needs separately approved metric comparability, eligible market coverage and a cutoff policy. Funding scenarios need separately qualified currency and benchmark context. The first proposed scope covers reviewed metrics and one debt currency per scenario. Public workspace signup, index rankings, blended debt portfolios and forecasts remain separate work.
+
+### Define comparable metrics
 
 **Deliverable.** A reviewed comparability matrix and selection contract for qualified U.S., Japan, and UK observations. Decide which metrics can be directly compared, which can be shown with a material caveat, and which should be suppressed from a common comparison or ranking. Decide this metric by metric and by reporting context.
 
 - Record metric definition, numerator and denominator, accounting framework, consolidation and continuing-operations scope, point-in-time or flow basis, fiscal start and end, currency, scale, and known presentation differences. Compare current ratio only when current asset and liability definitions and periods are sufficiently aligned, even though its units cancel. A ratio with an unavailable or invalid input carries a reason. None of the markets may supply a substitute result for that issuer.
 - Treat U.S. quarterly FCF, Japanese annual operating cash flow and UK annual operating cash flow as distinct series. A shared card layout makes navigation consistent. A shared metric key or display label alone does not establish equivalence. Compare annual operating cash flow only across compatible duration and scope. Surface material policy differences such as interest classification or a discontinued operation. Preserve actual fiscal dates even when annual periods have similar names.
 - Preserve the exact dataset version, snapshot ID, market-local cutoff, reporting period, methodology and evidence for each comparison leg. Specify whether the UI is using independent local end-of-day views or a common UTC instant. A shared calendar date at local end of day in New York, Tokyo and London represents three different instants. Label each leg explicitly and choose the policy before using it as a comparison filter.
-- Prefer a narrow first matrix with enough positive and negative examples to prove the rules. Start with current ratio and working capital where scope supports them. Add operating cash flow only with compatible annual duration and definitions. Compare working capital in native currency by default and apply 16.2 rules before presenting a common-currency amount.
+- Prefer a narrow first matrix with enough positive and negative examples to prove the rules. Start with current ratio and working capital where scope supports them. Add operating cash flow only with compatible annual duration and definitions. Compare working capital in native currency by default and apply the [currency and benchmark rules](#add-currency-and-benchmark-context) before presenting a common-currency amount.
 
 **Gate.** Independent reviewers can reproduce a permitted comparison and identify the reason a mismatched period or scope is withheld. The same pinned selection produces the same result and comparison status in the UI and export.
 
-### 16.2 · Add currency and benchmark context
+### Add currency and benchmark context
 
 **Deliverable.** A reviewed source register and presentation policy for currency, FX and benchmark context. Users can inspect the original amount, any displayed conversion, and the exact rate that produced it.
 
@@ -555,7 +621,7 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 **Gate.** A permitted conversion and benchmark selection can be reproduced from the pinned input and source rate. Missing, stale, future, or unsupported observations return a visible status. Previous markets’ native values and archived selections replay independently of later rates.
 
-### 16.3 · Extend funding scenarios
+### Extend funding scenarios
 
 **Deliverable.** Keep the existing calculator’s scenario model and support one explicitly selected debt currency per scenario. Separate the simple rate-sensitivity calculation from the optional benchmark-linked coupon illustration. Land the relevant data contracts before changing caller behavior. [Existing methodology](docs/funding_scenario.md)
 
@@ -566,7 +632,7 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 **Gate.** Existing USD scenarios reproduce their results. Approved new currencies pass independent signed-shock and coupon checks, reject mismatched or unsupported benchmarks and never reuse a stale principal after a currency switch.
 
-### 16.4 · Verify comparisons and exports
+### Verify comparisons and exports
 
 **Deliverable.** A private signoff with parity, replay, availability and compatibility evidence. Agree separately on any later public release.
 
@@ -598,7 +664,9 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | U.S. metrics and public UI | [Explorer API](apps/api/tests/test_explorer_api.py), [public boundary](apps/api/tests/test_public_boundary.py), [Explorer browser](apps/web/tests/explorer.spec.ts), [period SQL](database/tests/fiscal_period_metrics.sql), [filing revisions](database/tests/filing_revisions.sql) | Selected metric parity, sparse coverage, preserved legacy CSV, stale pins, decimal precision, scope and cutoff boundaries |
 | Freshness and release | [Refresh](pipelines/tests/test_refresh_dataset.py), [hosted source check](pipelines/tests/test_hosted_source_check.py), [watchdog](pipelines/tests/test_hosted_heartbeat.py), [publication](pipelines/tests/test_publish_dataset.py) | Quiet day vs partial day, delayed or corrected filings, independent Treasury status, complete roster, lease/pointer races, dry runs, rollback and old archives |
 | Japan and regional Overview | [Japan ingest](pipelines/tests/test_ingest_japan.py), [Japan API](apps/api/tests/test_japan.py), [Japan browser](apps/web/tests/japan-pilot.spec.ts), [peer expansion browser](apps/web/tests/peer-expansion.spec.ts) | Multi-issuer and multi-year compatibility, unavailable filings in cards and details, evidence links, market switching, failed catalog load, old routes |
-| UK and cross-market | [Japan ingest](pipelines/tests/test_ingest_japan.py), [Japan API](apps/api/tests/test_japan.py), [funding methodology and checks](docs/funding_scenario.md) | Twenty original UK report periods and date evidence, London cutoffs, comparative vintages, unsupported pairs, future rates, currency switches, pinned dashboard and export parity |
+| UK history and replay | [UK qualifier](pipelines/tests/test_qualify_uk.py), [UK API](apps/api/tests/test_uk.py), [UK charts](apps/web/tests/uk-history.spec.ts) | Source lineage, London cutoffs, dated comparatives, accounting breaks, snapshot identity and archived version replay |
+| Governed pipeline pilot | [Publication](pipelines/tests/test_publish_dataset.py), [Japan ingest](pipelines/tests/test_ingest_japan.py), [UK qualification](pipelines/tests/test_qualify_uk.py), [Explorer browser](apps/web/tests/company-explorer.spec.ts) | Duplicate captures, deterministic rebuild, failed loads and recovery, pinned API/chart/export parity for the three-issuer sample |
+| Deferred comparison and funding | [Shared selection contract](#3-shared-selection-and-data-contract), [funding methodology and checks](docs/funding_scenario.md) | Unsupported pairs, period and scope compatibility, future rates, currency switches and pinned comparison/export parity |
 | Hosted regression | [Performance and release readiness](docs/performance_and_release_readiness.md), [public release](docs/peer_public_release.md), [private pilot signoff](docs/hosted_pilot_recovery_and_monitoring.md) | Preview and production separation, public request bounds, no access widening, latency and budget, backup and rollback, private dispatch stays paused |
 
 ### Handoff between Claude Code and Codex
@@ -621,9 +689,12 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | Before 15.5 public rollout | Sixty reconciled original UK reports, all ten company charts, London cutoff evidence, preserved archives, recovery drill, measured cost and explicit approval |
 | Before 15.6C publication | `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
 | Before 15.7 | Owner approval of the scope and the three decisions in 15.7 |
-| Before 16.1–16.2 | Market dataset eligibility, comparator matrix boundaries, selection cutoffs, FX and benchmark sources, terms and availability |
-| Before 16.3 | Approved currency and tenor coverage, principal provenance, manual versus filing-backed path, formula and export compatibility |
-| Before any Phase 16 public release | Pinned UI and export parity, archive regressions, access and cost review, feature-disable or rollback rehearsal, explicit approval |
+| Before 16.1 | Explicit owner direction and current repo, roadmap and live catalog baseline |
+| Before 16.2 | Approved data and metric contracts, issuer and period sample, evidence access, pinned expected results and isolation plan |
+| Before 16.3 | Reproducible Bronze and Silver sample, lineage checks, duplicate and failed-input evidence, approved precision and status rules |
+| Before 16.4 signoff | Pinned API, chart and export parity, snapshot and cutoff regressions, evidence restore, operating measurements and a recommendation on adoption |
+| Before any Phase 16 production adoption | Separate owner approval, protected preview, rollback evidence, access and cost review, and explicit rollout scope |
+| Before deferred comparison and funding | Approved comparability matrix, cutoff policy, FX and benchmark terms and availability, approved tenor coverage and principal provenance, and export compatibility |
 
 ## 9. Acceptance examples for both implementers
 
@@ -643,6 +714,9 @@ Run these against the pinned archive or an isolated fixture where indicated. Rec
 | **New market qualification stops** | If a representative filing has only a submission timestamp and no defensible public availability evidence, or its reuse terms remain unresolved, record the gap and keep the new market out of the public selector. Complete the U.S. and Japan regression checks independently. |
 | **UK comparative-vintage boundary** | In `uk-v0001`, Travis Perkins’s FY2024 operating cash flow is **£222.5m** from its Companies House receipt day, **3 June 2025**. At the **8 June 2026** London cutoff, the **£277.4m** comparative is withheld. At the **9 June 2026** cutoff, the FY2025 report’s registry receipt day, the comparative appears separately with its own evidence. The original stays at **£222.5m**. [Registry receipt evidence](docs/uk_dataset_qualification.md#evidence-ledger) |
 | **UK cohort below launch floor** | A candidate with nine fully verified issuers stays private. An independently reconciled reserve can restore the cohort to ten. |
-| **Different periods and cash-flow definitions** | U.S. quarterly FCF cannot join an annual JP or UK OCF ranking. A permitted current ratio comparison shows both actual balance sheet dates, the status, and the pinned calculation inputs. |
-| **Funding and delay** | 150 million × 30% repricing × 100 bp × one year gives 450,000 in the debt currency. Switching currency requires principal confirmation. An observation dated before a selected cutoff but published after it cannot prefill a benchmark coupon. |
+| **Governed pipeline · Duplicate capture and failed load** | Reprocessing the same source document and contents preserves the capture trail and creates no duplicate qualified fact. A changed or unreadable required input stops the affected sample and leaves the prior verified result available. A replay from the same accepted evidence reproduces the facts and citations. |
+| **Governed pipeline · Costain comparative and London cutoff** | In `uk-v0003`, FY2023 current assets and liabilities remain **£324.5m** and **£233.0m** as originally filed. The later **£398.1m** and **£306.6m** figures are absent on 27 May 2025 and appear separately on 28 May with the FY2024 filing as evidence. Working capital is **£91.5m** on both bases. Current ratio is **1.39×** on the original basis and approximately **1.30×** if recomputed from the restated inputs. A selected archived version continues to use its own reviewed evidence. [UK corrections](docs/uk_history_corrections.md#costain-fy2023-gbp-millions) |
+| **Governed pipeline · Pinned result and withheld value** | For the same market, issuer, fiscal period, snapshot, rule version and cutoff, API and export agree exactly. The chart applies the recorded display precision and points to the same evidence. In an isolated fixture with eligible current liabilities of zero, current ratio is unavailable with an explanatory status. An observed numeric zero stays distinct from a missing fact. |
+| **Deferred comparison · Different periods and cash-flow definitions** | U.S. quarterly FCF cannot join an annual JP or UK OCF ranking. A permitted current ratio comparison shows both actual balance sheet dates, the status, and the pinned calculation inputs. |
+| **Deferred funding · Funding and delay** | 150 million × 30% repricing × 100 bp × one year gives 450,000 in the debt currency. Switching currency requires principal confirmation. An observation dated before a selected cutoff but published after it cannot prefill a benchmark coupon. |
 | **UK history backfill and London cutoff** | In the successor dataset, Genuit’s FY2020 point is dated 31 December 2020 and linked to the report under its former name, Polypipe Group plc. It is absent at the 6 June 2021 London cutoff and appears at the 7 June 2021 cutoff, when Companies House received the accounts. A pinned `uk-v0001` selection still contains only FY2024–FY2025. [Registry evidence](https://find-and-update.company-information.service.gov.uk/company/06059130/filing-history?page=2) |
