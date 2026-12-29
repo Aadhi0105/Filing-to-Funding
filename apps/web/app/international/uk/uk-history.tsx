@@ -14,6 +14,7 @@ export function UkHistoryPanel({ history }: { history: History }) {
   const { points, unit } = history.metrics.find((series) => series.metric === metric) ?? history.metrics[0];
   const name = labelFor(metric);
   const reported = points.filter((point) => point.status === "available").length;
+  const breaks = points.filter((point) => point.basis_change);
   const chartPoints: ChartPoint[] = points.map((point) => {
     const year = Number(point.period_end.slice(0, 4));
     return {
@@ -21,6 +22,7 @@ export function UkHistoryPanel({ history }: { history: History }) {
       period_start: point.period_start, period_end: point.period_end,
       value: point.value, status: point.status, reporting_basis: "consolidated",
       scope_key: point.scope_key ?? "Consolidated", source_accessions: [],
+      basis_label: "Consolidated, as first filed" + (point.basis_change ? "\nNew line: " + point.basis_change : ""),
     };
   });
 
@@ -46,6 +48,10 @@ export function UkHistoryPanel({ history }: { history: History }) {
     <p className="chart-summary" role="status">{reported} of {points.length} annual periods have a value at this cutoff.</p>
     {reported ? <MetricChart points={chartPoints} unit={unit} name={name} />
       : <div className="chart-empty"><p>{name} is unavailable at this cutoff.</p></div>}
+    {breaks.length > 0 && <div className={styles.notes} role="note" aria-label="Why the line breaks">
+      <strong>Why the line breaks</strong> Years on either side of a gap are not directly comparable.
+      <ul>{breaks.map((point) => <li key={point.period_end}>FY{point.period_end.slice(0, 4)}: {point.basis_change}</li>)}</ul>
+    </div>}
     <div className="table-wrap" tabIndex={0} role="region" aria-label={`${history.name} ${name} by year`}>
       <table className={styles.metrics}>
         <thead><tr><th scope="col">Year ended</th><th scope="col">{name}</th><th scope="col">Status</th>

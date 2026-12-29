@@ -13,7 +13,8 @@ RUN pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements.lock.txt
 
 COPY apps/api/*.py apps/api/
 COPY apps/api/data/japan/march-2025.json apps/api/data/japan/roster-preview.json apps/api/data/japan/
-COPY pipelines/*.py pipelines/uk_candidate.json pipelines/uk_history_candidate.json pipelines/
+COPY pipelines/*.py pipelines/uk_candidate.json pipelines/uk_history_candidate.json \
+    pipelines/uk_corrected_candidate.json pipelines/
 COPY apps/web/app/international/japan/japan-v0001.json apps/web/app/international/japan/
 COPY docs/sec_filing_inventory.csv docs/
 COPY testdata/reconciled/debt_note_pilot.json testdata/reconciled/

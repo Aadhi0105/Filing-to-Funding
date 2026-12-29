@@ -18,7 +18,7 @@ Status: the owner signed off the protected preview and approved the release requ
 | `FILING_UK_DATASETS=1` | API | UK routes answer 404 |
 | `FILING_UK_MARKET=1` | Website, with the shared Overview enabled | No UK market, evidence page or public UK proxy route |
 
-Turn on the API first and the website second. To roll back, turn the website off first. `uk-v0001` is the only UK version, so a rollback removes the UK market and restores no earlier one. U.S. and Japan versions do not change.
+Turn on the API first and the website second. To roll back, turn the website off first. When this was written `uk-v0001` was the only UK version, so a rollback removed the UK market. See [Undo a UK release](#undo-a-uk-release) for the current steps. U.S. and Japan versions do not change.
 
 ## Local checks
 
@@ -86,14 +86,25 @@ Known gaps:
 - The roster was chosen from companies with suitable reports. It is not a market sample.
 - There are no UK history charts, sterling interest rates, research tools, briefs or peer comparisons.
 
-Release order, with each step stopping on a failed check:
+Release order used on 28 December 2026, with each step stopping on a failed check:
 
 1. `infrastructure/release_uk.py prepare` adds `ftf-api-production-g154-uk` with no public traffic and compares it with the current version.
 2. `infrastructure/release_uk.py live` repeats the comparison and moves API traffic. The website still shows no UK option.
 3. Merge the module to `main`. The public site redeploys with the UK still off, and the U.S. and Japan pages are checked.
 4. Set `FILING_UK_MARKET=1` for Production, redeploy, and check the selector, both years, the date boundaries, evidence links and the U.S. and Japan archives.
 
-Rollback target: turn off `FILING_UK_MARKET` and redeploy, then run `infrastructure/release_uk.py rollback` to return to `ftf-api-production-g151-live`. The active versions are then U.S. `v0007` and Japan `jp-v0003`, with no UK market. The `prepare` and `live` stages passed on Google Cloud. The `rollback` stage has only been simulated.
+The rollback target at that time was `ftf-api-production-g151-live`, with no UK market. **Do not use it now.** It would remove all UK data.
+
+## Undo a UK release
+
+Run `python3 infrastructure/release_uk.py rollback`. It steps back one UK release from whichever version is serving, and leaves the website and the UK market on. Phase 15.6A changed this script. It no longer targets `g151-live`.
+
+| Serving now | Steps back to | Active UK version afterwards |
+| --- | --- | --- |
+| `ftf-api-production-g156-uk`, once 15.6A is released | `ftf-api-production-g155-uk-history` | `uk-v0002` |
+| `ftf-api-production-g155-uk-history` | `ftf-api-production-g155-uk-compat` | `uk-v0001`, with its two-year charts |
+
+From any other version the script stops and changes nothing. To hide the UK entirely, turn off `FILING_UK_MARKET` on the website and redeploy.
 
 ## Live result
 
