@@ -17,8 +17,8 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. Phase 15 is complete.
-6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. 15.7, a layout polish module, is a draft proposal and has not started.
+6. After Phase 15, or after 15.7 if the owner authorizes it, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
 ## 2. Baseline and feasibility review
@@ -468,6 +468,53 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 | Whether Research Tools and Briefs add Japan and UK lookups | Decide after 16.1, starting with metric and filing lookups |
 | Who reviews new or replaced UK and Japan reports, and how often | The owner, every three months. Next review due by 29 March 2027 |
 
+### 15.7 · Polish the shared layout
+
+**Status: Draft proposal, 29 December 2026. Not started.** It follows a review of the live pages at 1280 px and the U.S. Overview and Explorer at 390 px. It needs the owner's go-ahead.
+
+**Why now.** Peer Comparison and Funding Scenarios change in Phase 16. A consistent layout first avoids doing that work twice.
+
+#### 15.7A. Make the pages consistent
+
+- **Amounts.** Japan and UK Overview cards show plain numbers such as "51.3". Show the currency and unit, as U.S. cards do, and give the three markets the same emphasis. Keep each figure's published precision and the interest-paid row.
+- **Dropdowns.** Use Explorer's dropdown arrow on every page. The Japan and UK Overviews, Peer Comparison, Funding Scenarios, U.S. filing history, Research Tools and Research Briefs lack it.
+- **Buttons.** Give each form one green main button. "Calculate scenario" is white today.
+- **Inputs.** Enter share repricing as a percentage and show principal with thousands separators. The API still receives the same values, and old links and exports keep their meaning.
+- **Wording.** Replace "cash capex outflow" with the metric's display name. Match page titles to the menu.
+- **Tables.** Right-align figures and shorten large amounts on screen. Exports keep exact values.
+
+**Gate.** Each displayed amount matches the API value at its stated precision on all three markets. Exports and saved links are unchanged.
+
+#### 15.7B. Make the figures easier to reach and understand
+
+- **Calculated figures.** Show the steps when the U.S. evidence combines filings. For example, Illinois Tool Works' operating cash flow for FY2026 Q3 is nine months ($2.3B) minus six months ($1.35B), which gives $953M. Show steps only when they reproduce the published value from the listed filings. Otherwise list the filings as today.
+- **Status notice.** Keep the full Treasury notice on Funding Scenarios. Elsewhere show one short line with the verified-through date and a link to the details. A failed or late check keeps its full warning on every U.S. page.
+- **Filters.** Combine Explorer's tabs and filters into a more compact bar. Today the U.S. company name starts 596 px down the page at 1280 px wide and 1,087 px down on a phone. The aim is under 450 px and 800 px.
+- **Peer chart.** Add a bar chart above the Peer Comparison table, using the same rows. Leave out companies the table marks as not comparable and state the reason beside the chart. Do not rank them or add a market average.
+
+**Gate.** Every calculation shown reproduces its published value. Every warning the page shows today can still be reached, and failed checks stay prominent. The chart matches the table for every metric. Keyboard use, screen readers and phone width pass.
+
+#### Later options, not in this module
+
+- Small trend lines on Overview cards and a compact table view.
+- A collapsible phone menu and shorter phone cards.
+- CSV export for Japan and the UK.
+- An example result in Research Tools and Research Briefs.
+
+#### Release and rollback
+
+- Website only. No API, database, schedule or dataset change is expected. If a calculation step needs data the API does not return, stop and ask the owner.
+- Put both parts behind one website setting that is off by default. Rehearse turning it off in a protected preview.
+- Release 15.7A and 15.7B together. The owner reviews the preview and approves publication separately.
+
+#### Decisions for the owner
+
+| Decision | Recommendation |
+| --- | --- |
+| Do this before or after 16.1 | Before. 16.1 can then define its rules against a settled layout. |
+| Shorten the Treasury notice outside Funding Scenarios | Yes, for routine review delays only |
+| Include any of the later options | Decide after reviewing the 15.7 preview |
+
 ## 7. Phase 16 · Cross-market comparison and funding analysis
 
 **Status: Planned.** Phase 15 establishes independent, versioned market datasets. Phase 16 uses those datasets to compare eligible metrics across markets and model funding in the relevant debt currency. Validate each market’s coverage before advertising it in comparison or funding. UK production comparisons depend on Phase 15.4 signoff. GBP benchmark-linked illustrations also depend on a qualified series, permission to use it, and replayable availability. The first release is scoped to reviewed metrics and a single debt currency per scenario. Public workspace signup, index rankings, blended debt portfolios and forecasts are outside the current proposal.
@@ -559,6 +606,7 @@ The local API suite needs prepared read-only snapshot databases. Browser tests n
 | Before 15.4 public rollout | Protected-preview report, at least ten qualified issuers, twenty reconciled original reports and replay dates, exact version and source catalog, restore and rollback results, operator ownership, budget, explicit approval |
 | Before 15.5 public rollout | Sixty reconciled original UK reports, all ten company charts, London cutoff evidence, preserved archives, recovery drill, measured cost and explicit approval |
 | Before 15.6C publication | `uk-v0003` rule for later comparatives, U.S. address and export baseline, protected preview, rollback rehearsal and separate publication approval |
+| Before 15.7 | Owner approval of the scope and the three decisions in 15.7 |
 | Before 16.1–16.2 | Market dataset eligibility, comparator matrix boundaries, selection cutoffs, FX and benchmark sources, terms and availability |
 | Before 16.3 | Approved currency and tenor coverage, principal provenance, manual versus filing-backed path, formula and export compatibility |
 | Before any Phase 16 public release | Pinned UI and export parity, archive regressions, access and cost review, feature-disable or rollback rehearsal, explicit approval |
