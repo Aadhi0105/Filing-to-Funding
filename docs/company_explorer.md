@@ -115,6 +115,21 @@ Set `NEXT_PUBLIC_FILING_SHARED_FILINGS=1` to list Japan and UK reports in Data Q
 FILING_TEST_SHARED_FILINGS=1 npm --prefix apps/web run test:e2e -- market-filings
 ```
 
+## Polished layout
+
+Set `NEXT_PUBLIC_FILING_POLISHED_LAYOUT=1` to turn on the consistent layout for every market. It is off by default and does not depend on the other settings.
+
+- **Amounts.** Japan and UK Overview cards show the currency and unit with the published precision. Tables right-align figures, and Explorer's Period metrics shorten large U.S. amounts. Chart data and exports keep exact values.
+- **Funding inputs.** Share repricing is entered as a percentage and the principal shows thousands separators. `funding-inputs.ts` converts both to the values the API already accepts, without rounding.
+- **How this is calculated.** `calculation-steps.ts` combines the filed amounts listed as evidence. The steps appear only when they give the published value exactly for amounts, or to nine significant digits for ratios.
+- **Status line.** A routine review delay is one line with the full notice under Details. Funding Scenarios keeps the full notice. Failed, late, held, corrected or unknown checks and old filing coverage keep the full warning on every U.S. page.
+- **Peer chart.** Bars use the comparison table's rows, in the same order. Companies without a comparable value are listed with the table's reason.
+- **Turn it off.** Set it to 0 and redeploy. No data changes.
+
+```sh
+FILING_TEST_POLISHED_LAYOUT=1 npm --prefix apps/web run test:e2e -- polished-layout
+```
+
 ## Verify
 
 With the two services running, run the API and browser checks from the repository root.

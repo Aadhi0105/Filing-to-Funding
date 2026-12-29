@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AlertCircle, BarChart3, Database, FileText, GitCompareArrows, Landmark, LayoutDashboard, MessageSquareText, TrendingUp, LockKeyhole, Search, BookOpen, Globe2 } from "lucide-react";
 import type { components } from "./api-types";
 import { coverageEnd } from "./coverage";
-import { analystWorkspaceEnabled, filingAssistantEnabled, japanPilotEnabled, publicResearchEnabled, sharedFilingsEnabled } from "./feature-flags";
+import { analystWorkspaceEnabled, filingAssistantEnabled, japanPilotEnabled, polishedLayoutEnabled, publicResearchEnabled, sharedFilingsEnabled } from "./feature-flags";
 
 const japanLink = ["/international/japan", "Japan Pilot", Globe2] as const;
 const assistantLink = ["/filing-assistant", "Filing Assistant", MessageSquareText] as const;
@@ -63,7 +63,22 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
   if (active && refresh?.treasury_coverage_stale) {
     notices.push(`Treasury coverage ends ${dateLabel.format(new Date(active.treasury_end))}.`);
   }
-  return <div className="workspace">
+  // Only a routine review delay may be shortened. Funding Scenarios uses the rates, so it keeps the full notice.
+  const routine = refresh?.source_status === "review_required" && !refresh.source_check_overdue && !refresh.filing_coverage_stale &&
+    refresh.publication_status !== "failed" && refresh.coverage_outcome !== "held" && refresh.coverage_outcome !== "corrected";
+  const shortNotice = polishedLayoutEnabled && routine && !archived && active?.verified_through && route !== "/funding" && !privateView;
+  const status = <>
+    {active && !archived && notices.length > 0 && <p className="refresh-notice">
+      <AlertCircle size={18} aria-hidden="true" />
+      <span><strong>Showing verified dataset {active.version}.</strong> {notices.join(" ")}</span>
+    </p>}
+    {active?.verified_through && !archived && <p className="coverage-line">
+      SEC filings verified through {dateLabel.format(new Date(active.verified_through))}
+      {" · "}Treasury rates through {dateLabel.format(new Date(active.treasury_end))}
+      {refresh?.source_success_at && ` · Last checked ${checkedLabel.format(new Date(refresh.source_success_at))} New York`}
+    </p>}
+  </>;
+  return <div className={polishedLayoutEnabled ? "workspace polished" : "workspace"}>
     <a className="skip" href="#main-content">Skip to content</a>
     <aside className="sidebar" aria-label="Workspace navigation">
       <Link className="brand" href={hostedAnalyst ? "https://filing-to-funding.vercel.app/overview" : `/overview${overviewQuery ?? query ?? ""}`}>
@@ -90,15 +105,11 @@ export function Workspace({ children, route, version, query, catalog, snapshotLa
       </header>
       <main id="main-content" className="content">
         <div role="status">
-          {active && !archived && notices.length > 0 && <p className="refresh-notice">
-            <AlertCircle size={18} aria-hidden="true" />
-            <span><strong>Showing verified dataset {active.version}.</strong> {notices.join(" ")}</span>
-          </p>}
-          {active?.verified_through && !archived && <p className="coverage-line">
-            SEC filings verified through {dateLabel.format(new Date(active.verified_through))}
-            {" · "}Treasury rates through {dateLabel.format(new Date(active.treasury_end))}
-            {refresh?.source_success_at && ` · Last checked ${checkedLabel.format(new Date(refresh.source_success_at))} New York`}
-          </p>}
+          {shortNotice && active?.verified_through ? <details className="status-line">
+            <summary>SEC filings verified through {dateLabel.format(new Date(active.verified_through))} · New data awaiting review
+              {" "}<span>Details</span></summary>
+            {status}
+          </details> : status}
         </div>
         {children}
       </main>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "../components/ui/button";
 import type { components } from "./api-types";
+import { polishedLayoutEnabled } from "./feature-flags";
 
 type Question = components["schemas"]["AssistantQuestion"];
 type Answer = components["schemas"]["AssistantResponse"];
@@ -95,7 +96,7 @@ export function FilingAssistantForm({ query }: { query: string }) {
             onChange={(event) => setUseModel(event.target.checked)} />
           Use Vercel AI Gateway to match an unfamiliar question. The question text may be sent to the model.
         </label>}
-      <Button disabled={pending || !question.trim()} type="submit">Ask the filing assistant</Button>
+      <Button variant={polishedLayoutEnabled ? "primary" : "outline"} disabled={pending || !question.trim()} type="submit">Ask the filing assistant</Button>
     </form>
     {pending && <p className="panel notice research-section" role="status">Checking reviewed filings…</p>}
     {error && <p className="panel notice error research-section" role="alert">{error}</p>}

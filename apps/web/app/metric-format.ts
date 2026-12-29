@@ -1,4 +1,5 @@
 import type { components } from "./api-types";
+import { polishedLayoutEnabled } from "./feature-flags";
 
 type Model = components["schemas"];
 export type HistoryMetric = Model["MetricHistory"]["metric"];
@@ -20,6 +21,10 @@ const metricLabels: Record<string, string> = {
   cash: "Cash and cash equivalents", current_assets: "Current assets", current_liabilities: "Current liabilities",
   working_capital: "Working capital", borrowing_debt: "Borrowing debt", net_borrowing_debt: "Net borrowing debt",
   cash_to_debt: "Cash to borrowing debt", debt_to_assets: "Borrowing debt to assets",
+};
+/** Filed inputs that use another name on screen. */
+const filedConcepts: Record<string, string> = {
+  cash_capex_outflow: "Cash capital expenditure", cash_and_equivalents: "Cash and cash equivalents",
 };
 export const scopeLabels: Record<string, string> = {
   historical_balance_sheet: "Reported balance sheet",
@@ -70,7 +75,10 @@ export function statusLabel(value: string) {
 }
 
 export function labelFor(metric: string) {
-  return metricLabels[metric] || metric.replaceAll("_", " ");
+  if (metricLabels[metric]) return metricLabels[metric];
+  const words = metric.replaceAll("_", " ");
+  if (!polishedLayoutEnabled) return words;
+  return filedConcepts[metric] || words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function displayValue(value: string | null, unit: string, compact = false, precise = false) {
@@ -81,7 +89,7 @@ export function displayValue(value: string | null, unit: string, compact = false
     const [whole, fractional] = value.split(".");
     const sign = whole.startsWith("-") ? "−" : "";
     const digits = BigInt(whole.replace("-", "")).toLocaleString("en-GB");
-    return `${sign}£${digits}${fractional && Number(fractional) ? `.${fractional}` : ""}M`;
+    return `${sign}£${digits}${fractional && (polishedLayoutEnabled || Number(fractional)) ? `.${fractional}` : ""}M`;
   }
   if (unit === "USD") {
     if (compact && Math.abs(amount) >= 1e6) {

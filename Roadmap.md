@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. 15.7, a layout polish module, is a draft proposal and has not started.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. **15.7 is built and awaits its preview.**
 6. After Phase 15, or after 15.7 if the owner authorizes it, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -470,7 +470,16 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 ### 15.7 · Polish the shared layout
 
-**Status: Draft proposal, 29 December 2026. Not started.** It follows a review of the live pages at 1280 px and the U.S. Overview and Explorer at 390 px. It needs the owner's go-ahead.
+**Status: Built and checked locally, 29 December 2026. Pending.** The owner authorised the module and its three recommendations. Protected preview, switch-off rehearsal and publication approval are outstanding. Production is unchanged.
+
+- **Change.** Website only, behind `NEXT_PUBLIC_FILING_POLISHED_LAYOUT`, off by default. No API, database, schedule or dataset change.
+- **Calculation steps.** Worked out from the filed amounts already listed as evidence. For the ten companies' latest quarter, trailing and annual periods, steps appeared for every published cash flow, margin, conversion and liquidity figure that combines inputs. Dover and Rockwell debt figures use a reviewed debt basis, so they list the filings as before.
+- **Company name position.** 394 px at 1280 px wide (was 596) and 792 px at 390 px wide (was 1,087), measured with the short status line. A full warning moves it lower.
+- **Status line.** Only a routine review delay is shortened. Tests cover failed, late, held, corrected and unknown checks, a failed publication and old filing coverage.
+- **Peer chart.** Matches the table for all three metrics on offer, for the default quarter.
+- **Setting off.** Text matches the live site on ten pages. Positions match too, apart from one invisible wrapper on Explorer.
+- **Local checks.** The 20 new and Explorer tests pass with the setting on, as do the related filing, funding, chart and research tests. The older Japan and UK page tests pass (22) on a build that still shows those pages.
+- **Known test gap.** `coverage.spec.ts` (two), `release.spec.ts` (one) and `peer-expansion.spec.ts` (one) fail with the setting on or off, because they expect older sample data. The two `filing-assistant.spec.ts` tests also fail either way, because that page is switched off in these builds. Its green button was type-checked only.
 
 **Why now.** Peer Comparison and Funding Scenarios change in Phase 16. A consistent layout first avoids doing that work twice.
 

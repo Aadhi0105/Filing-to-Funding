@@ -20,3 +20,6 @@ export const sharedExplorerEnabled = sharedMarketOverviewEnabled && process.env.
 /** One filing history for every market, in place of the Japan Pilot and UK evidence pages. Off by default.
  *  The menu is also drawn in the browser, so this is a public setting. The build stops if the settings it needs are off. */
 export const sharedFilingsEnabled = japanDatasetsEnabled && process.env.NEXT_PUBLIC_FILING_SHARED_FILINGS === "1";
+
+/** Consistent amounts, inputs and tables, calculation steps, compact filters and the peer chart. Off by default. */
+export const polishedLayoutEnabled = process.env.NEXT_PUBLIC_FILING_POLISHED_LAYOUT === "1";

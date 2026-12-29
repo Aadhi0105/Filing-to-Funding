@@ -1,6 +1,7 @@
 "use client";
 
 import { UsOnlyNote, Workspace } from "./workspace";
+import { polishedLayoutEnabled } from "./feature-flags";
 import type { components } from "./api-types";
 import { useResource } from "./research-workspace";
 import { submitBrief, submitTool } from "./research-request";
@@ -18,7 +19,7 @@ export function PublicResearch({ view }: { view: "tools" | "briefs" }) {
   return <Workspace route={brief ? "/research-briefs" : "/research-tools"}
     version={catalog.value?.active_version} catalog={catalog.value}>
     <header className="page-heading"><div>
-      <h1>{brief ? "Research briefs" : "Research tools"}</h1>
+      <h1>{brief ? (polishedLayoutEnabled ? "Research Briefs" : "Research briefs") : polishedLayoutEnabled ? "Research Tools" : "Research tools"}</h1>
       <p>{brief
         ? "Compare a financial metric across two or three companies and trace the figures to SEC filings."
         : "Search SEC filings, inspect a financial metric, or run a funding scenario against a published snapshot."}</p>

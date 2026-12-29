@@ -110,13 +110,13 @@ export function CompanyView({ company, address, metric: requested }: {
       <details className="chart-details">
         <summary>View chart data</summary>
         <div className="table-wrap" tabIndex={0} role="region" aria-label={`${name} chart data`}><table>
-          <thead><tr><th scope="col">Fiscal year</th><th scope="col">{name}</th><th scope="col">Status</th>
+          <thead><tr><th scope="col">Fiscal year</th><th scope="col" className="num">{name}</th><th scope="col">Status</th>
             <th scope="col">End date</th><th scope="col">Availability</th><th scope="col">Filings</th></tr></thead>
           <tbody>{points.map((point) => <tr key={point.period_end} data-testid="chart-data-row">
             <th scope="row"><button type="button" className="text-button"
               aria-pressed={evidenceFor.metric === metric && evidenceFor.end === point.period_end}
               aria-label={`Show filing evidence for ${point.label}`} onClick={() => showEvidence(metric, point.period_end)}>{point.label}</button></th>
-            <td data-value={point.value ?? ""}>{displayValue(point.value, unit, false, true)}</td>
+            <td className="num" data-value={point.value ?? ""}>{displayValue(point.value, unit, false, true)}</td>
             <td>{point.status_text}{point.notes.map((note) => <small key={note}>{note}</small>)}</td>
             <td>{dateLabel(point.period_end)}</td>
             <td>{point.available}</td>
@@ -130,7 +130,7 @@ export function CompanyView({ company, address, metric: requested }: {
       <section className="panel data-panel" aria-labelledby="metrics-heading">
         <div className="panel-heading"><div><h2 id="metrics-heading">Period metrics</h2>
           <p>{company.selected.label} · Select a metric to inspect its filing evidence.</p></div></div>
-        <div className="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
+        <div className="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col" className="num">Value</th><th scope="col">Status</th></tr></thead>
           <tbody>
             {company.series.map((series) => {
               const found = pointAt(series.metric, company.selected.end);
@@ -138,11 +138,11 @@ export function CompanyView({ company, address, metric: requested }: {
                 <th scope="row"><button type="button" className="text-button"
                   aria-pressed={evidenceFor.metric === series.metric && evidenceFor.end === company.selected.end}
                   onClick={() => showEvidence(series.metric, company.selected.end)}>{labelFor(series.metric)}</button></th>
-                <td data-value={found.point.value ?? ""}>{shown(found.point, series.unit)}</td><td>{found.point.status_text}</td>
+                <td className="num" data-value={found.point.value ?? ""}>{shown(found.point, series.unit)}</td><td>{found.point.status_text}</td>
               </tr>;
             })}
             {company.extra.map((row) => <tr key={row.label}>
-              <th scope="row">{row.label}</th><td>{row.value}</td><td>{row.detail}</td></tr>)}
+              <th scope="row">{row.label}</th><td className="num">{row.value}</td><td>{row.detail}</td></tr>)}
           </tbody></table></div>
       </section>
       <section id="filing-evidence" className="panel data-panel sources" aria-labelledby="evidence-heading">

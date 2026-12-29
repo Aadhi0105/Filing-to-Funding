@@ -6,7 +6,9 @@ import {
   Download, ExternalLink, FileText, Layers3,
 } from "lucide-react";
 import type { components } from "../api-types";
+import { calculationSteps } from "../calculation-steps";
 import { coverageEnd } from "../coverage";
+import { polishedLayoutEnabled } from "../feature-flags";
 import {
   basisLabels, dateLabel, displayValue, fiscalLabel, historyMetric, labelFor, periodKey, scopeLabels, statusLabel,
   type HistoryMetric,
@@ -220,6 +222,10 @@ export default function UsExplorer({ markets }: { markets?: ReactNode }) {
   const evidencePeriod = evidencePoint || analysis?.period;
   const evidence = (evidencePoint ? history?.sources : analysis?.sources)
     ?.filter(({ fact_id }) => primary?.fact_ids.includes(fact_id)) || [];
+  const steps = polishedLayoutEnabled && analysis && primary && evidencePeriod?.period_end ? calculationSteps({
+    metric: evidenceFor.metric, value: primary.value, unit: "unit" in primary ? primary.unit : history?.unit ?? "USD",
+    facts: evidence, duration: analysis.duration, periodEnd: evidencePeriod.period_end,
+  }) : [];
   const company = loading ? undefined : result?.company;
   const hasDebtNotes = catalog?.versions.some(({ version, reviewed_debt_notes }) =>
     version === result?.context.dataset_version && reviewed_debt_notes === true) ?? false;
@@ -263,13 +269,15 @@ export default function UsExplorer({ markets }: { markets?: ReactNode }) {
             {result?.exportUrl && !loading && !switching && <Button asChild><a href={result.exportUrl}><Download size={16} /> Export CSV</a></Button>}
           </header>
 
+          <div className="explorer-tabs">
           {markets}
           <div className="segmented explorer-sections" role="group" aria-label="Company Explorer section">
             {sections.map(([value, label]) => <button type="button" key={value} aria-pressed={controls.section === value}
               onClick={() => { if (controls.section !== value) change({ section: value }); }}>{label}</button>)}
           </div>
+          </div>
 
-          <section className="panel controls" aria-label="Explorer filters">
+          <section className="panel controls us-controls" aria-label="Explorer filters">
             <div className="controls-row">
               <div className="field">
                 <label htmlFor="company">Company</label>
@@ -280,13 +288,19 @@ export default function UsExplorer({ markets }: { markets?: ReactNode }) {
                     <option key={cik} value={cik}>{ticker} — {name}</option>)}
                 </select><ChevronDown size={16} /></div>
               </div>
-              <div className="field mode-field">
+              {polishedLayoutEnabled ? <div className="field">
+                <label htmlFor="view">Reporting view</label>
+                <div className="select-wrap"><select id="view" value={controls.mode}
+                  onChange={(event) => change({ mode: event.target.value as Mode })}>
+                  {modes.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                </select><ChevronDown size={16} /></div>
+              </div> : <div className="field mode-field">
                 <label id="view-label">Reporting view</label>
                 <div className="segmented" role="group" aria-labelledby="view-label">
                   {modes.map(([value, name]) => <button type="button" key={value} aria-pressed={controls.mode === value}
                     onClick={() => change({ mode: value })}>{name}</button>)}
                 </div>
-              </div>
+              </div>}
               {controls.mode === "filed_by" && <div className="field">
                 <label htmlFor="filed-by">Filed by date</label>
                 <input type="date" id="filed-by" value={controls.filedBy || coverageEnd(active)}
@@ -302,13 +316,19 @@ export default function UsExplorer({ markets }: { markets?: ReactNode }) {
               </div>}
             </div>
             {controls.section === "statements" && <div className="controls-row period-row">
-              <div className="field">
+              {polishedLayoutEnabled ? <div className="field">
+                <label htmlFor="duration">Period type</label>
+                <div className="select-wrap"><select id="duration" value={controls.duration}
+                  onChange={(event) => change({ duration: event.target.value as Duration, period: "" })}>
+                  {durations.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                </select><ChevronDown size={16} /></div>
+              </div> : <div className="field">
                 <label id="duration-label">Period type</label>
                 <div className="segmented" role="group" aria-labelledby="duration-label">
                   {durations.map(([value, name]) => <button type="button" key={value} aria-pressed={controls.duration === value}
                     onClick={() => change({ duration: value, period: "" })}>{name}</button>)}
                 </div>
-              </div>
+              </div>}
               <div className="field">
                 <label htmlFor="period">Fiscal period</label>
                 <div className="select-wrap"><select id="period" value={result?.analysis ? periodKey(result.analysis.period) : ""}
@@ -367,11 +387,12 @@ export default function UsExplorer({ markets }: { markets?: ReactNode }) {
               <section className="panel data-panel" aria-labelledby="metrics-heading">
                 <div className="panel-heading"><div><h2 id="metrics-heading">Period metrics</h2>
                   <p>Select a metric to inspect its filing evidence.</p></div></div>
-                <div className="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
+                <div className="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col" className="num">Value</th><th scope="col">Status</th></tr></thead>
                   <tbody>{analysis.metrics.map((metric: Metric) => <tr key={metric.metric} data-testid="metric-row">
                     <th scope="row"><button type="button" className="text-button" aria-pressed={!evidencePoint && evidenceFor.metric === metric.metric}
                       onClick={() => setEvidenceFor({ metric: metric.metric })}>{labelFor(metric.metric)}</button></th>
-                    <td data-value={metric.value ?? ""}>{displayValue(metric.value, metric.unit)}</td><td>{statusLabel(metric.status)}</td>
+                    <td className="num" data-value={metric.value ?? ""}
+                      title={polishedLayoutEnabled && metric.value !== null ? displayValue(metric.value, metric.unit) : undefined}>{displayValue(metric.value, metric.unit, polishedLayoutEnabled)}</td><td>{statusLabel(metric.status)}</td>
                   </tr>)}</tbody></table></div>
               </section>
               <section id="filing-evidence" className="panel data-panel sources" aria-labelledby="evidence-heading">
@@ -379,6 +400,10 @@ export default function UsExplorer({ markets }: { markets?: ReactNode }) {
                   <p aria-live="polite">{labelFor(evidenceFor.metric)} · {evidencePeriod && fiscalLabel(evidencePeriod.fiscal_year, evidencePeriod.quarter)} · {analysis.context.dataset_version}</p></div><FileText size={19} /></div>
                 <div className="evidence-body">
                   {!evidence.length && <p>{statusLabel(primary?.status || "No filing evidence for this selection")}</p>}
+                  {steps.length > 0 && <div className="calculation" role="group" aria-labelledby="calculation-heading">
+                    <h3 id="calculation-heading">How this is calculated</h3>
+                    <dl>{steps.map((step) => <div key={step.label}><dt>{step.label}</dt><dd>{step.text}</dd></div>)}</dl>
+                  </div>}
                   {evidence.map((fact) => <article key={fact.fact_id} className="fact">
                     <div><strong>{labelFor(fact.concept)}</strong><span>{displayValue(fact.value, fact.unit, true)}</span></div>
                     <p>Filed {dateLabel(fact.filed_on)} · period ends {dateLabel(fact.period_end)}</p>
