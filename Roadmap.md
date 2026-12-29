@@ -17,8 +17,8 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. **15.7 has passed its previews and awaits publication approval.**
-6. After Phase 15, or after 15.7 if the owner authorizes it, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. **15.7 is complete and live.** It makes the shared layout consistent.
+6. With 15.7 complete, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
 ## 2. Baseline and feasibility review
@@ -470,9 +470,12 @@ See the [Explorer guide](docs/company_explorer.md#japan-and-uk-companies).
 
 ### 15.7 · Polish the shared layout
 
-**Status: Previews approved, 29 December 2026. Pending publication.** The owner authorised the module and its three recommendations. Publication needs separate approval. Production is unchanged.
+**Status: Complete and live, 29 December 2026.** [PR 68](https://github.com/Aadhi0105/Filing-to-Funding/pull/68), merge commit `ad8fc8c`, production deployment `dpl_8oHu87H2E9W81oYC5zRyBGuhQDVZ`. The owner authorised the module and its three recommendations, and approved publication separately.
 
-- **Change.** Website only, behind `NEXT_PUBLIC_FILING_POLISHED_LAYOUT`, off by default. No API, database, schedule or dataset change.
+- **Live checks.** 47 browser tests passed and nine were skipped. Vercel showed no runtime errors just after release. Active versions are unchanged: `v0007`, `jp-v0003` and `uk-v0003`.
+- **Live page time.** Three loads each: UK Overview 0.25 to 0.46 seconds; Explorer, Peer Comparison and Funding Scenarios 0.14 to 0.21.
+
+- **Change.** Website only, behind `NEXT_PUBLIC_FILING_POLISHED_LAYOUT`, off by default and on in production. No API, database, schedule or dataset change.
 - **Protected previews.** The owner checked and approved the preview with the setting on (`dpl_DbvGZ8FhMJdVW7iwE3zZiPyQ7Csm`) and the switch-off preview of the same commit, `3562fe0` (`dpl_G4aowPN4QqRkdv9RfneHn8Pfg6WD`). Automated tests did not run against them.
 - **Undo.** Set the setting to 0 in production and redeploy.
 - **Calculation steps.** Worked out from the filed amounts already listed as evidence. For the ten companies' latest quarter, trailing and annual periods, steps appeared for every published cash flow, margin, conversion and liquidity figure that combines inputs. Dover and Rockwell debt figures use a reviewed debt basis, so they list the filings as before.
