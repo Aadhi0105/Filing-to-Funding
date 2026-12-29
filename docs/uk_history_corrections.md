@@ -1,6 +1,6 @@
 # UK history corrections (`uk-v0003`)
 
-Status: built, checked locally and running on the private service on 29 December 2026. Awaiting owner review. Not published. The live site still serves `uk-v0002`.
+Status: built, checked locally and running on the private service on 29 December 2026. The owner reviewed the preview. Not published. The live site still serves `uk-v0002`.
 
 ## What changes
 
@@ -80,6 +80,7 @@ U.S. and Japan data in the browser tests came from the live public API through a
 - All 60 reports were withheld the day before receipt and matched on the receipt day. Costain's later figures were absent on 27 May 2025 and present on 28 May. The reviewed breaks matched, and anonymous access was blocked. Median answer 0.15 seconds.
 - The 18 archived UK answers matched both the public version and the previous private version.
 - The first run reported six U.S. differences. The script had compared the private service with the public one, but the private service holds a rehearsal copy of `v0007` (`a443040f`, where the public one is `c17de104`). Against the previous private version, all 16 U.S. and Japan answers matched. `release_uk.py` now uses that baseline for `preview`. `prepare` still compares with the public version.
+- **Owner review, 29 December 2026.** On the [protected preview](https://filing-to-funding-84h5d7lpz-psat0501-5187.vercel.app/overview?market=uk), the owner supplied screenshots of the Costain and Travis Perkins operating cash flow charts. They match the reviewed breaks and reasons. The owner also reported that Keller has no breaks, the hover text works, and the U.S. and Japan load. The owner did not mention the 27 and 28 May 2025 view, which the API and local browser tests cover.
 
 ## Known gaps
 
