@@ -17,7 +17,7 @@
 2. Build **14A.2 → 14A.3** on existing immutable snapshots while **14B.2 → 14B.3** build and rehearse the coverage and publication workflow in isolation.
 3. Run **14A.4 and 14B.4** as a joint release gate. Release compatible API changes before a frontend depends on them. Review hosted activation separately from code merge.
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
-5. **15.6A has passed preview review and awaits release.** It corrects the UK history as `uk-v0003`. 15.6B and 15.6C, which give all three markets one Company Explorer and one filing history, are a draft proposal and have not started. If approved, run them in that order before 16.1.
+5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. 15.6B and 15.6C, which give all three markets one Company Explorer and one filing history, are a draft proposal and have not started. If approved, run them in that order before 16.1.
 6. After Phase 15, proceed **16.1 → 16.2 → 16.3 → 16.4**, subject to separate direction. Comparability rules come before conversion and benchmark selection. UK participation depends on its verified dataset, and GBP coupon illustrations have their own benchmark gate.
 7. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
@@ -326,7 +326,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.5 · UK Annual History and Company Charts
 
-**Status: Complete and live.** The public UK catalog serves `uk-v0002` with ten issuers and FY2020–FY2025 annual history. Companies House supplied 40 original reports for FY2020–FY2023. The snapshot contains 60 company-years, 240 statement inputs and 120 derived values. Its identity is `aa6098c193d2c0537cb03e1eb3a2921e82d79155e3de1c3b8c6b180f2b0ae26b`. `uk-v0001` remains selectable with the original identity `1b10503b5bcfabb399dcfd67dc5c4febb819a5686b6814bf1980558345184965`. [Live UK Overview](https://filing-to-funding.vercel.app/overview?market=uk) · [Normalized snapshot](pipelines/uk_history_candidate.json)
+**Status: Complete and live.** Superseded by `uk-v0003` in [15.6A](#156a-correct-the-uk-history). At release the public UK catalog served `uk-v0002` with ten issuers and FY2020–FY2025 annual history. Companies House supplied 40 original reports for FY2020–FY2023. The snapshot contains 60 company-years, 240 statement inputs and 120 derived values. Its identity is `aa6098c193d2c0537cb03e1eb3a2921e82d79155e3de1c3b8c6b180f2b0ae26b`. `uk-v0001` remains selectable with the original identity `1b10503b5bcfabb399dcfd67dc5c4febb819a5686b6814bf1980558345184965`. [Live UK Overview](https://filing-to-funding.vercel.app/overview?market=uk) · [Normalized snapshot](pipelines/uk_history_candidate.json)
 
 **Release.** The owner approved publication after protected preview verification. [PR #58](https://github.com/Aadhi0105/Filing-to-Funding/pull/58) packaged the exact reviewed snapshot in the API image and merged at `f6a75d9`. Cloud Run served `g155-uk-compat` while the website rolled out, keeping `uk-v0001` active and supporting the chart requests. Vercel deployment `dpl_EiUXwaQk1JF8Ar7DjoghcvKm2sjE` became ready on the production alias before API traffic moved to `ftf-api-production-g155-uk-history`. The two revisions denied anonymous direct requests. Restore the former UK catalog and charts by routing the production API back to `ftf-api-production-g155-uk-compat`. The earlier `g154-uk` revision remains available for emergency recovery.
 
@@ -356,7 +356,7 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 ### 15.6 · One Company Explorer and filing history for all markets
 
-**Status: 15.6A started, 29 December 2026.** The owner authorised 15.6A only. The owner has reviewed its private preview, and it awaits release approval. 15.6B and 15.6C remain a draft proposal. Each part needs its own go-ahead.
+**Status: 15.6A complete and live, 29 December 2026.** The owner authorised 15.6A only. 15.6B and 15.6C remain a draft proposal. Each part needs its own go-ahead.
 
 **Problem.** Company Explorer covers the ten U.S. companies only. UK charts exist but open only through a second link on the evidence page, so visitors miss them. A UK card opens a table of all ten companies, and a Japan card opens a table of all four. Japan has its own menu entry although its companies are already in the Overview.
 
@@ -374,14 +374,17 @@ Deliver protected UK preview signoff and, after explicit approval, a public vers
 
 #### 15.6A. Correct the UK history
 
-**Status: Preview reviewed by the owner, 29 December 2026. Pending release.** The private API version `ftf-api-rehearsal-g156-uk` passed its checks. Nothing is published, and the live site still serves `uk-v0002`. [PR #61](https://github.com/Aadhi0105/Filing-to-Funding/pull/61). Record, evidence and known gaps: [UK history corrections](docs/uk_history_corrections.md).
+**Status: Complete and live, 29 December 2026.** The public UK catalog serves `uk-v0003`. Record, evidence and known gaps: [UK history corrections](docs/uk_history_corrections.md). [PR #61](https://github.com/Aadhi0105/Filing-to-Funding/pull/61).
 
 - Built as `uk-v0003`, identity `18ede6c6605803f1…`. Costain's FY2023 figures match the original filing. The later figures come from a real restatement and are absent on 27 May 2025 and present on 28 May.
 - Charts now have 25 breaks in 300 year-to-year joins, each with a stated reason. Operating cash flow has 6 in 50, down from 30.
 - Successor rule: a new version may add later comparatives, breaks and corrected notes from a reviewed file. It may not change an original figure or date.
 - 1,025 answers from `uk-v0001` and `uk-v0002` match the previous code. The history answer gains one empty field.
 - Also corrected: a Travis Perkins note that described a report a year before it was received.
-- Outstanding: the release and a live check.
+- **Release.** The owner approved the merge and publication. PR #61 merged at `08867a8`, and Vercel deployed the website. `release_uk.py prepare` and `live` then passed on Google Cloud. Public API traffic moved to `ftf-api-production-g156-uk`, which uses the previewed image. The database and scheduled jobs were not changed.
+- **Live check.** On the public site all 60 reports match the reviewed figures. Costain's later figures are absent on 27 May 2025 and present on 28 May. `uk-v0001` and `uk-v0002` remain selectable. The 13 UK chart browser tests passed against the live site, covering all ten companies, the break reasons, hover text and phone layout. U.S. `v0007` and Japan `jp-v0003` are unchanged.
+- **Undo.** `python3 infrastructure/release_uk.py rollback` returns the API to `ftf-api-production-g155-uk-history` and `uk-v0002`. This stage has only been simulated.
+- **Follow-ups.** No second person has checked the break reasons or the 5% level. `docs/uk_history_corrections.md` still says "Not published" and needs that line updated in the next change that is not roadmap-only.
 
 The points below are the original request.
 
