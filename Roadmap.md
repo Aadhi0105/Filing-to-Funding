@@ -19,7 +19,7 @@
 4. **15.1–15.4 are complete.** The public Overview includes the expanded Japan roster and ten UK companies for FY2024–FY2025. **15.5 is complete.** The live UK Overview and company charts now cover FY2020–FY2025.
 5. **15.6A is complete and live.** It corrected the UK history as `uk-v0003`. **15.6B is complete and live.** All 24 companies open in Company Explorer. **15.6C is complete and live.** The three markets share one filing history, and Japan Pilot is retired. **15.7 is complete and live.** It makes the shared layout consistent.
 6. With 15.7 complete, the next planned sequence is **16.1 → 16.2 → 16.3 → 16.4**. Agree on the data and metric contracts first, prove Bronze and Silver from existing evidence, then verify Gold and the governed read path in isolation.
-7. Review the Phase 16 evidence before choosing the next scope. [Cross-market comparison and funding](#deferred-work--cross-market-comparison-and-funding-analysis) remain deferred without a phase number.
+7. Review the Phase 16 evidence before choosing the next scope. [Cross-market comparison and funding](#deferred-work--cross-market-comparison-and-funding-analysis) remain deferred without a phase number. An [AI proposal](#draft-proposal--ai-assisted-evidence-review-and-research-access) is an initial draft, not approved work.
 8. Start only the module the owner authorizes. Roadmap approval, code merge, preview signoff and production activation are separate milestones.
 
 ## 2. Baseline and feasibility review
@@ -641,6 +641,79 @@ Keep existing market-specific Python extraction and reconciliation. Use PostgreS
 - Verify public UI accessibility and restrained request volume, export precision, private workspace boundaries and costs in protected preview. Capture the rollback or feature-disable path and recheck existing U.S., Japan and any live UK archive views. Review what the feature exposes against the approved source licences and scope before asking for release approval.
 
 **Gate.** A different reviewer can recreate the comparison and scenario from the pinned evidence, and unavailable inputs fail safely. Publish only after explicit approval once all relevant dataset and benchmark gates pass.
+
+## Draft proposal · AI-assisted evidence review and research access
+
+**Status: Initial draft for discussion, 30 December 2026. Not approved, not scheduled and not started.** It has no phase number. Everything below can change. Merging this text approves nothing, and each part needs separate owner direction.
+
+**Idea.** Use AI first where the input is messy and the answer can be checked, which is reading filings. Then let outside AI clients query the published results. Build an agent into the site only if real use shows a need.
+
+| Part | Question it answers | Website change |
+| --- | --- | --- |
+| **A · Evidence reviewer** | Does a separate reading of the UK reports support the recorded line breaks? | None |
+| **B · Read-only MCP server** | Do Claude Code and Codex answer filing questions better with our tools than without them? | One endpoint, off by default |
+| **C · Claim checker** | Is it useful to check a written claim against the evidence at a chosen date? | None at first |
+
+**Suggested order.** A, then B, then C only if B passes. A and B do not depend on each other or on Phase 16. Phase 16 excludes agent work, so this proposal stays outside its modules and gates. If 16.3 later changes the governed contract, B adopts it in a separate change.
+
+### Part A · Evidence reviewer
+
+**Why.** The same assistant made and corrected the UK review, and no second person has checked the reasons. The owner's next report review is due by 29 March 2027. [Known gaps](docs/uk_history_corrections.md#known-gaps)
+
+- **Scope.** One run outside the website. Cover the 25 recorded breaks at Costain, Essentra, Keller, Travis Perkins and Weir. Add Morgan and Marshalls, which have none, to test for false alarms.
+- **Separate reading.** Use a different model family from the original review. Give it the reports, the metric definitions and the three break rules. Withhold the recorded answers. It must not reach this repository, the live site or the web, because all three could reveal them.
+- **Output.** For each company, year and metric: break or no break, the rule applied, both amounts, and the document and page. "Could not determine" is a valid answer.
+- **Checks in code.** Recalculate every percentage and confirm that quoted amounts appear on the cited page. Code compares the results with the recorded review.
+- **Limits.** Agreement between two models is supporting evidence, not proof, and does not replace a person. The reviewer cannot edit or publish data. A confirmed error becomes a separate correction with its own approval.
+
+**Gate.** Every recorded break and every control has a result with a page reference. The owner decides each disagreement against the report. Record missed breaks, false alarms, unresolved cases, cost and the owner's review time.
+
+**If it passes.** Consider using the same method to draft figures from new UK and Japan reports for the quarterly review. That needs its own scope.
+
+### Part B · Read-only MCP server
+
+**Why.** `search_filings`, `get_metric` and `calculate_funding_scenario` are already public through the website and need no sign-in. A thin MCP endpoint can reuse them. [Research Tools](docs/research_tools.md)
+
+- **Scope.** Published U.S. data only. Offer those three tools and one that lists covered companies and dataset versions. Test in Claude Code and Codex.
+- **Placement.** Prefer a website route that reuses the existing connection to the API. It should need no new cloud service, database access or model key. Confirm this before building.
+- **Pinned answers.** Every result names its dataset version, snapshot ID, cutoff, period, unit, status and SEC links. The current contract keeps version and snapshot outside the model's arguments. Decide how a client that keeps no session will carry them.
+- **Limits to design for.** Each API process handles one research request at a time, so parallel calls can be refused as busy. The tools cover eight metrics. Six of the ten companies have reviewed debt maturities.
+- **What it cannot promise.** The tools respect the cutoff. An outside AI client can still search the web or recall later figures. Measure the tool's accuracy and the final answer's accuracy separately.
+- **Safety.** No writes, SQL, file access, private workspace data or general web fetch. Treat filing text as data. Keep request limits and one setting that turns the endpoint off.
+
+**Test.** Fix about 25 questions and their answers before building. Include the day before and the day of a filing, zero, missing and unavailable results, unsupported companies and metrics, and ambiguous wording. Run each client with and without the server. One known case: Illinois Tool Works' FY2026 Q2 free cash flow has no eligible result on 5 August 2026 and is $631 million on 6 August.
+
+**Gate.** Tool results match the existing API exactly, with no cutoff errors. Both clients can connect and complete the set. Answers with the server are clearly better than without it, against a target agreed beforehand. Rehearse switching it off in a protected preview. Publication needs separate approval.
+
+### Part C · Claim checker
+
+**Why.** The site cannot currently take a written paragraph and check it. The model only splits the text into claims. The published tools supply the evidence.
+
+- **Scope.** Start as a saved prompt that uses Part B, with no website feature. For each claim, return supported, contradicted, not covered or unclear, with the period, cutoff and filing.
+- **Known limit.** Many claims will be "not covered", because the data has ten U.S. companies and eight metrics.
+
+**Gate.** Test on a fixed set of true, false and unsupported claims. It must not mark an unsupported claim as supported. Consider a website version only if the owner uses it repeatedly.
+
+### Stop conditions
+
+- **A.** Checking its false alarms takes longer than reviewing the reports directly.
+- **B.** Answers do not clearly improve, or a client cannot connect reliably.
+- **C.** Most real claims are not covered, or the owner does not return to it.
+
+### Outside this proposal
+
+An in-app chat agent, a chatbot over raw PDFs, automatic publication, investment recommendations, credit ratings, forecasts, private or paid access, and Japan or UK tools. A refinancing memo and a debt-note reader are possible later ideas.
+
+### Decisions for the owner
+
+| Decision | Starting recommendation |
+| --- | --- |
+| Main goal | More reliable evidence first. If a portfolio demonstration matters more, start with Part B. |
+| Start before or after Phase 16 | A and B can start before it. The owner sets the order. |
+| Which model reviews the UK reports, and may the report files be sent to its provider | Codex, after checking the source terms and the provider's data settings |
+| Who settles disagreements in Part A | The owner. A second qualified person would be stronger. |
+| Public MCP endpoint or one with sign-in | Public, because the same tools are already public. Confirm that both clients accept it. |
+| Spending limit | No new recurring cost. Agree a limit for any billed model use before Part A runs. |
 
 ## 8. Verification and agent handoff
 
